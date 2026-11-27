@@ -15,6 +15,7 @@ import { isKnit } from "@/lib/knit";
 import { compileChart, type Chart, type ChartKey } from "@/lib/crochetChart";
 import { chartFor } from "@/lib/stitchCharts";
 import { chartFromSteps } from "@/lib/stitchGrammar";
+import { placeMotif } from "@/lib/motif";
 import type { WallStitch, YarnMaterial, YarnPattern, YarnShape, YarnStand } from "./engine";
 
 /** the pattern's own fields the engine reads (Draft and Project both have them) */
@@ -180,6 +181,8 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
   // 보틀백 (Kim: 병 모양 받침 위에): the bottle it is made for stands in it, drawn to the bag's own width
   if (p.item === "bottlebag" && p.object === "bag" && !p.free) { const d = p.bottleD && p.bottleD > 0 ? p.bottleD : Math.max(2, p.a - 1), h = p.bottleH && p.bottleH > 0 ? p.bottleH : (p.h ?? 16) / .75; stand = { kind: "bottle", prof: bottleProfile(d / 2, h), fitTo: d }; }
   const pack = p.item === "backpack" && p.object === "bag" && !p.free;
+  // 칸으로 그리기 (lib/motif): each drawn course's stitches in the colours laid on its row
+  const motif = p.motif && !worn ? motifCourses(p, pp, shape) : null;
   // the stitch pattern picked, on a bag's body (the bottom stays plain, as it is worked)
   // (an edging round in a stitch pattern - 폰 크로스백: that round alone in its own stitches)
   const wc = p.object === "bag" && !p.free && !isKnit(p) && !worn ? (p.crochetChart ? wallOfRounds(p.crochetChart, pp, netArch(p)) : p.rimChart && pp.rows.some(r => r.part === "rim" && r.wall) ? wallOfRounds(p.rimChart, pp)
@@ -213,7 +216,7 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
     ...(p.object === "bag" && p.flapCm && p.flapCm > 0 && !GH ? { flap: { cm: p.flapCm, shape: p.taper === "both" ? "triangle" as const : p.taper === "left" ? "slant-l" as const : p.taper === "right" ? "slant-r" as const : p.flapShape ?? "half", ...(p.taper ? { tip: flapTip } : {}), ...(stairs ? { shape: "square" as const, tip: flapTip, steps: stairs } : {}), ...(p.flapOver === "top" ? { over: true } : {}), ...(p.flapColor ? { color: p.flapColor } : {}) } } : {}),
     ...(p.crochetStitch && p.crochetStitch !== "sc" ? { stitchH: CROCHET[p.crochetStitch].h } : {}),
     ...(p.crochetStitch === "blo" || (p.object === "bag" && p.build === "ribbed") ? { ridge: true } : {}),
-    ...(wall ? { wall } : {}),
+    ...(wall ? { wall } : {}), ...(motif ? { motif } : {}),
     ...(p.handleColor && p.handle !== "none" ? { strapColor: p.handleColor } : {}),
     // (와이어 코어 holds the shape it is given: it does not hang, it does not slump - Kim)
     ...(p.drape && !wire ? { gravity: true } : {}), ...(wire ? { softK: .3 } : {}),
@@ -263,6 +266,30 @@ function wallOfChart(ch: Chart): { W: number; H: number; t: WallStitch[][]; c: n
   const t: WallStitch[][] = Array.from({ length: H }, () => Array<WallStitch>(W).fill("ch")), c = Array.from({ length: H }, () => Array<number>(W).fill(0));
   gs.forEach(s => { const [i, j] = s.g!; t[j][i] = WALL_OF[s.type] ?? "sc"; c[j][i] = s.c ?? 0; });
   return { W, H, t, c };
+}
+
+/** 칸으로 그리기: the colours of each course the engine draws (its `ci`), in the order the engine sets its
+ *  stitches. A round's course goes round the way it is worked (right to left seen from the front), so its stitches
+ *  are in chart order; a flat row's stitches are set from its left end, so the chart's row (from the right-hand
+ *  stitch) is turned round. Courses
+ *  of the bottom and the body follow drawnRounds (a taller round drawn as more than one keeps its row's colours).
+ *  null: the shape has no rows the motif can follow (a painted picture, a chart, a worn form). */
+function motifCourses(p: YarnSource, pp: Plan, shape: YarnShape): { rows: (number[] | null)[]; colors: string[] } | null {
+  const m = p.motif!, placed = placeMotif(m, pp), idx = (...parts: string[]) => pp.rows.map((r, i) => (parts.includes(r.part) ? i : -1)).filter(i => i >= 0);
+  const of = (ri: number, flat: boolean) => { const row = placed.rows[ri]; return row ? (flat ? [...row].reverse() : row) : null; };
+  let rows: (number[] | null)[];
+  if (shape.kind === "round" || shape.kind === "oval" || shape.kind === "rect") {
+    const bottom = idx("bottom"), body = idx("body", "rim");
+    rows = [...bottom.map(i => of(i, false)), ...(p.object === "bag" ? drawnRounds(body.map(i => pp.rows[i])).map(x => of(body[x.at], false)) : [])];
+  } else if (shape.kind === "rows") {
+    // a flat piece lies with its rows going away from the viewer (along x when it is long - the engine's swap), so
+    // the board is seen the right way round from the front: row 1 nearest, stitch 1 at the right - never mirrored
+    rows = idx("rows").map(i => of(i, true));
+    if (!(shape.hCm > shape.wCm)) rows.reverse();
+  }
+  else if (shape.kind === "tube") rows = idx("rounds").map(i => of(i, false));
+  else return null;
+  return rows.some(Boolean) ? { rows, colors: m.palette.map(c => c.hex) } : null;
 }
 
 /** a chart repeated nx across and ny up */

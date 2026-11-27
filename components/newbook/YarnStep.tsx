@@ -271,7 +271,7 @@ function ColorList({ draft, patch, open, toggle }: { draft: Draft; patch: Patch;
 export function SuppliesPage({ draft, item, pp, stitchMm, measureNote }: { draft: Draft; item: Item; pp: Plan; stitchMm: number; measureNote: string }) {
   const colors = colorsOf(draft).filter(c => c.hex || c.name);
   const mm = draft.hook ? hookMmOf(draft) : NaN;
-  const use = yarnUse(pp, { weight: draft.weight, yarnMm: draft.yarnMm, yarnMode: draft.yarnMode, skeinG: draft.skeinG, skeinM: draft.skeinM, skeins: draft.skeins, colors: Math.max(1, colors.length), materials: draft.materials });
+  const use = yarnUse(pp, { weight: draft.weight, yarnMm: draft.yarnMm, yarnMode: draft.yarnMode, skeinG: draft.skeinG, skeinM: draft.skeinM, skeins: draft.skeins, colors: Math.max(1, colors.length), materials: draft.materials, motif: draft.motif });
   const basisText = use.basis === "label" ? "실 라벨" : use.basis === "mm" ? `실 굵기 ${draft.yarnMm}mm` : "실 굵기";
   const yarnLine = [draft.yarn, draft.materials?.join(" · ")].filter(Boolean).join(" · ");
   const label = draft.skeinG && draft.skeinM ? `한 타래 ${draft.skeinG}g · ${draft.skeinM}m 기준` : draft.skeinG ? `한 타래 ${draft.skeinG}g 기준` : draft.skeinM ? `한 타래 ${draft.skeinM}m 기준` : "";
@@ -290,7 +290,8 @@ export function SuppliesPage({ draft, item, pp, stitchMm, measureNote }: { draft
         <span className="nb-sup-use-lbl">예상 실 양</span>
         {/* grams first (how yarn is bought and weighed); the length as a small line under it */}
         <p className="nb-sup-use-num">약 <b>{use.g}g</b></p>
-        <p className="nb-sup-use-sub">{use.perColor ? `색마다 약 ${Math.ceil(use.g / Math.max(1, colors.length))}g · ` : ""}길이로는 약 {use.m}m</p>
+        {/* 칸으로 그리기: each colour's own amount, from its stitches (lib/yarnUse byColor) */}
+        <p className="nb-sup-use-sub">{use.byColor ? `${use.byColor.map(c => `${c.name} 약 ${c.g}g`).join(" · ")} · ` : use.perColor ? `색마다 약 ${Math.ceil(use.g / Math.max(1, colors.length))}g · ` : ""}길이로는 약 {use.m}m</p>
         {use.skeins != null && <p className="nb-sup-use-sub">{label}으로 <b>{use.skeins}타래</b>{draft.skeins ? ` · 가지고 있는 ${draft.skeins}타래` : ""}</p>}
         {use.short && <p className="nb-warn" role="status">가지고 있는 실이 조금 모자랄 수 있습니다. 같은 LOT로 한 타래 더 준비해 두십시오.</p>}
         {use.labelOdd && <p className="nb-warn" role="status">적어 주신 라벨 정보({draft.skeinG}g · {draft.skeinM}m)는 실 한 타래로 보기 어려워서 빼고 계산했습니다. 무게와 길이 칸이 바뀌지 않았는지 확인해 주십시오.</p>}

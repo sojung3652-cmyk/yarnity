@@ -9,6 +9,7 @@
 import { withKorean } from "./koreanNotation";
 import { phrased } from "./phrasing";
 import { partKo, isKnit, plan, withChains, type Part, type Plan, type PlanInput, type Row } from "./pattern";
+import { withMotif } from "./motif";
 
 export interface KnitStitch {
   key: string; ko: string; en: string;
@@ -91,7 +92,8 @@ export function withKnit(pp: Plan, p: { stitch?: string | null; a?: number }): P
  *  same counts, written another way; a knitted piece reads the same either way. */
 export function shownPlan(p: PlanInput & { item?: string; stitch?: string | null }, style: "plain" | "korean" = "plain"): Plan {
   // (도안 글 규칙 - lib/phrasing: 반복 문구, 마커를 거는 이유)
-  return phrased(isKnit(p) ? withKnit(plan(p), p) : style === "korean" ? withKorean(plan(p), p) : withChains(plan(p)));
+  // (칸으로 그리기 - lib/motif: each row's colours written after its stitches, in the order they are worked)
+  return phrased(withMotif(isKnit(p) ? withKnit(plan(p), p) : style === "korean" ? withKorean(plan(p), p) : withChains(plan(p)), p));
 }
 /** A part's heading: a knitted piece starts with 코잡기, not a chain. */
 export const partName = (part: Part, p: { item?: string }) => (part === "start" && isKnit(p) ? "코잡기" : partKo(part, p.item));

@@ -211,7 +211,8 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
     const focusF = requestAnimationFrame(() => backRef.current?.querySelector("button")?.focus());
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof Element && e.target.closest(".aic-root")) return;
-      const pop = root.current?.querySelector<HTMLElement>(".yw-leave, .sk-pop");
+      // (.mg: 칸으로 그리기's board over this screen - its own Esc closes it, Tab stays in it)
+      const pop = root.current?.querySelector<HTMLElement>(".yw-leave, .sk-pop, .mg");
       if (e.key === "Escape") { if (pop && !leavingRef.current) return; e.preventDefault(); e.stopPropagation(); if (leavingRef.current) setLeaving(false); else tryCloseRef.current(); return; }
       if (e.key !== "Tab" || !root.current) return;
       e.stopPropagation();

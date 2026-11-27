@@ -23,6 +23,7 @@
 //   cotton and linen are heavier than wool / acrylic of the same thickness: 0.75x the length per 100g
 //   (worsted cotton ~150-170m/100g vs acrylic ~200m) when not from the label
 import { CROCHET, type Plan, type Weight } from "./pattern";
+import { motifYarn, placeMotif, type Motif } from "./motif";
 
 export const M_PER_100G: Record<Weight, number> = { thin: 300, medium: 200, thick: 120 };
 const BY_MM: [number, number][] = [[1, 800], [2, 400], [3, 210], [4, 150], [6, 100], [10, 45]];
@@ -44,9 +45,12 @@ export interface YarnUse {
   m: number; g: number; skeins: number | null; perColor: number | null; short: boolean;
   /** the length per 100g used, where it came from, and whether the label's numbers were left out */
   per100: number; basis: "label" | "mm" | "level"; labelOdd: boolean;
+  /** 칸으로 그리기 (Kim: 팔레트 색마다 칸 수 x 한 코 실 길이): each colour's stitches and yarn; the first (바탕) also
+   *  works every stitch no colour is laid on - the total less the others */
+  byColor?: { name: string; hex: string; st: number; m: number; g: number }[];
 }
 
-export function yarnUse(pp: Plan, d: { weight: Weight | string; yarnMm?: number | null; yarnMode?: string; skeinG?: number | null; skeinM?: number | null; skeins?: number | null; colors?: number; materials?: string[] }): YarnUse {
+export function yarnUse(pp: Plan, d: { weight: Weight | string; yarnMm?: number | null; yarnMode?: string; skeinG?: number | null; skeinM?: number | null; skeins?: number | null; colors?: number; materials?: string[]; motif?: Motif | null }): YarnUse {
   const w = pp.g.w;
   let cm = 0;
   for (const r of pp.rows) {
@@ -67,6 +71,11 @@ export function yarnUse(pp: Plan, d: { weight: Weight | string; yarnMm?: number 
   // skeins needed: by length when the label gives it, else by weight (only label numbers that make sense)
   const skeins = labelOk || !fromLabel ? (d.skeinM ? Math.ceil(m / d.skeinM) : d.skeinG ? Math.ceil(g / d.skeinG) : null) : null;
   const n = Math.max(1, d.colors ?? 1);
-  return { m, g, skeins, perColor: n > 1 ? Math.ceil(m / n) : null, short: skeins != null && d.skeins != null && d.skeins > 0 && d.skeins < skeins,
+  let byColor: YarnUse["byColor"];
+  if (d.motif?.palette.length) {
+    const placed = placeMotif(d.motif, pp), each = motifYarn(placed.counts, pp.g), others = each.slice(1).reduce((a, b) => a + b, 0);
+    byColor = d.motif.palette.map((c, i) => { const mm = i === 0 ? Math.max(each[0] ?? 0, m - others) : each[i] ?? 0; return { name: c.name, hex: c.hex, st: placed.counts[i] ?? 0, m: mm, g: Math.ceil((mm / per100) * 100) }; });
+  }
+  return { ...(byColor ? { byColor } : {}), m, g, skeins, perColor: n > 1 ? Math.ceil(m / n) : null, short: skeins != null && d.skeins != null && d.skeins > 0 && d.skeins < skeins,
     per100, basis, labelOdd: fromLabel != null && !labelOk };
 }

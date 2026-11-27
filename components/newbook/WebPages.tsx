@@ -24,6 +24,11 @@ import { GROUPS, ITEM, ITEMS, type Item, type ItemId } from "@/lib/items";
 import { Fold, useOneOpen } from "./Fold";
 import { ItemArt } from "./ItemArt";
 import { COLORS, ColorEditor } from "./YarnStep";
+import { MotifGrid } from "./MotifGrid";
+import { usePhone } from "@/components/mobile/useMobile";
+import { createPortal } from "react-dom";
+import type { Plan } from "@/lib/pattern";
+import { motifParts } from "@/lib/motif";
 
 type Patch = (p: Partial<Draft>) => void;
 
@@ -559,13 +564,19 @@ function KnitChartPicture({ c }: { c: Chart }) {
  *  choice, the needle's families as tabs, every named pattern of the family as a tile - a picture where the 3D
  *  draws it, its name alone where it does not yet - and under them how the picked one is worked. Picking one
  *  sets what the 3D and the pattern use (Draft.stitch for knitting, crochetStitch / crochetChart for crochet). */
-export function WebStitchByNeedle({ draft, patch, n, craft, flatOnly, fit }: { draft: Draft; patch: Patch; n: number; craft: "crochet" | "knit"; flatOnly?: boolean; /** the note when the count was fitted to the pattern (lib/pattern fitNote) */ fit?: string | null }) {
+export function WebStitchByNeedle({ draft, patch, n, craft, flatOnly, fit, pp }: { draft: Draft; patch: Patch; n: number; craft: "crochet" | "knit"; flatOnly?: boolean; /** the note when the count was fitted to the pattern (lib/pattern fitNote) */ fit?: string | null; /** the piece's plan: 칸으로 그리기 lays its colours on it (none: the switch is not offered) */ pp?: Plan }) {
   const fams = familiesOf(craft);
   const cur = (draft.pattern && PATTERN_BY_ID[draft.pattern]?.needle === craft ? PATTERN_BY_ID[draft.pattern] : null)
     ?? STITCH_PATTERNS.find(p => p.needle === craft && p.draw === (craft === "knit" ? "kn:" + (draft.stitch ?? "stock") : draft.crochetChart ? "ch:" + draft.crochetChart : "st:" + (draft.crochetStitch ?? "sc")))!;
   const [tab, setTab] = useState<string>(cur?.fam ?? fams[0]);
   const fam = fams.includes(tab) ? tab : fams[0], list = STITCH_PATTERNS.filter(p => p.needle === craft && p.fam === fam);
+  // 무늬 고르기 | 칸으로 그리기 (Kim): the board opens over the work screen; a pattern picked takes the drawn colours off
+  const [mode, setMode] = useState<"pick" | "grid">(draft.motif ? "grid" : "pick"), [board, setBoard] = useState(false);
+  // (phones: the board waits for Kim's phone 시안 - until then a phone shows the pattern picker, and says so when
+  // colours drawn on a wide screen are on the piece)
+  const phone = usePhone() === true, grid = !!pp && !phone;
   const pick = (p: StitchPattern) => {
+    if (draft.motif) patch({ motif: undefined });
     const [k, v] = (p.draw ?? ":").split(":");
     if (craft === "knit") patch({ pattern: p.id, ...(k === "kn" ? { stitch: v } : k === "cc" ? { stitch: undefined } : {}) });
     else patch({ pattern: p.id, ...(k === "st" ? { crochetStitch: v === "sc" ? undefined : v as CrochetStitch, crochetChart: undefined } : k === "ch" ? { crochetChart: v as ChartKey, crochetStitch: undefined } : k === "cc" ? { crochetChart: undefined, crochetStitch: undefined } : {}) });
@@ -588,6 +599,26 @@ export function WebStitchByNeedle({ draft, patch, n, craft, flatOnly, fit }: { d
         </div>
         {flatOnly && <p className="nb-help nb-needle-note">대바늘 도안은 목도리처럼 평평하게 뜨는 편물에서 만들어집니다. 이 모양의 도안은 코바늘로 계산하고, 무늬는 3D 실 설정에서 볼 수 있습니다.</p>}
       </div>
+      {pp && phone && draft.motif && <p className="nb-patfit">칸으로 그린 무늬가 작품에 입혀져 있습니다. 칸 판은 넓은 화면에서 고칠 수 있습니다.</p>}
+      {grid && <div className="nb-mgmode">
+        <div className="nb-needle" role="radiogroup" aria-label="무늬 정하는 방법">
+          {([["pick", "무늬 고르기"], ["grid", "칸으로 그리기"]] as const).map(([k, t]) => <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => { setMode(k); if (k === "grid") setBoard(true); }}>{t}</button>)}
+        </div>
+        <small>칸 하나 = {craft === "knit" ? "겉뜨기 1코" : "짧은뜨기 1코"}</small>
+      </div>}
+      {grid && board && typeof document !== "undefined" && createPortal(<MotifGrid draft={draft} patch={patch} pp={pp} craft={craft} onClose={to => { setBoard(false); if (to === "pick") setMode("pick"); }} />, document.querySelector(".yw") ?? document.body)}
+      {grid && mode === "grid" ? (
+        <div className="nb-wg nb-mgsum" aria-live="polite">
+          {draft.motif ? <>
+            <p className="nb-patfit">{`작품에 칸 무늬를 입혔습니다. 반복 단위 ${draft.motif.rep[2]}코 × ${draft.motif.rep[3]}단, 색 ${draft.motif.palette.length}가지, ${(motifParts(pp, draft.item).find(q => q[0] === draft.motif!.part) ?? ["", "전체"])[1]}에 들어갑니다.`}</p>
+            <p className="nb-help">{`작품은 ${craft === "knit" ? "메리야스(겉뜨기)" : "짧은뜨기"}로 뜨고, 도안의 단마다 색 순서가 적힙니다.`}</p>
+          </> : <p className="nb-help">칸 판에서 색을 칠하고 작품에 입히기를 누르면 3D와 도안에 들어갑니다.</p>}
+          <div className="try-btns">
+            <button type="button" className="try-btn" onClick={() => setBoard(true)}>칸 판 열기</button>
+            {draft.motif && <button type="button" className="try-btn is-sub" onClick={() => patch({ motif: undefined })}>입힌 무늬 빼기</button>}
+          </div>
+        </div>
+      ) : <>
       <div className="nb-tabs nb-famtabs" role="tablist" aria-label={(craft === "knit" ? "대바늘" : "코바늘") + " 무늬 종류"}>
         {fams.map(f => <button key={f} type="button" role="tab" aria-selected={f === fam} onClick={() => setTab(f)}>{f}</button>)}
       </div>
@@ -612,6 +643,7 @@ export function WebStitchByNeedle({ draft, patch, n, craft, flatOnly, fit }: { d
         </div>
       )}
       {craft === "crochet" && <OwnSteps draft={draft} patch={patch} />}
+      </>}
     </div>
   );
 }

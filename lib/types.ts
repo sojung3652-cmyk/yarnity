@@ -195,6 +195,11 @@ export interface Draft {
   chainLoops?: boolean;
   cinched?: boolean;
   motifColors?: "one" | "alt" | "ring";
+  /** 칸으로 그리기 (Kim): the colour pattern put on the piece with 작품에 입히기 (lib/motif) - the 3D, the pattern's
+   *  words, the symbol chart and the yarn of each colour read it; `motifEdit` the board as last drawn (kept so
+   *  nothing drawn is lost; nothing else reads it) */
+  motif?: import("./motif").Motif;
+  motifEdit?: import("./motif").Motif;
 }
 
 export interface YarnColor { hex?: string; name?: string; no?: string; lot?: string;

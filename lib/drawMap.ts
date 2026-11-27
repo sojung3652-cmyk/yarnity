@@ -3,7 +3,8 @@
 // around it, each turned to grow outward; rows and tubes as rows of + with their chains / slip stitches.
 // Browser-only: reads CSS colour tokens from :root.
 import { CHART_MULT } from "./crochetChart";
-import { dots, NET, outline, paintMask, paintSize, type PaintShape, type Plan, type Row, type Shape } from "./pattern";
+import { dots, isKnit, NET, outline, paintMask, paintSize, type PaintShape, type Plan, type Row, type Shape } from "./pattern";
+import { placeMotif, type Placed } from "./motif";
 import { drawSym, type StitchSym } from "./stitchSymbols";
 import { isChainRow, pieceLayout, pieceOf, pieceRows } from "./structure";
 import type { Project } from "./types";
@@ -327,10 +328,51 @@ function drawHandle(cv: HTMLCanvasElement, p: Project, pp: Plan, at: number) {
   });
 }
 
+/** 칸으로 그리기 (Kim: 기호도안에는 칸 색을 그대로): the rows the colour pattern is laid on, a square a stitch in
+ *  its colour as the board has it - stitch 1 at the right-hand edge, row 1 at the bottom - a 짧은뜨기 symbol in
+ *  each square for crochet (an empty square is a 겉뜨기 in knitting charts). Rows done are full, the row being
+ *  made is framed, rows to come are pale; the colours and their names above. */
+function drawMotifColors(cv: HTMLCanvasElement, p: Project, pp: Plan, placed: Placed) {
+  const { ctx, W, H } = setup(cv), m = p.motif!, small = W < 430, fs = small ? 9.5 : 11, fam = getComputedStyle(document.body).fontFamily || "serif";
+  const knit = isKnit(p), span = placed.span, ci = Math.max(0, Math.min(p.current, pp.rows.length - 1)), at = Math.max(0, span.indexOf(ci));
+  const CAP = small ? 30 : 40, from = span.length > CAP ? Math.max(0, Math.min(at - CAP / 2, span.length - CAP)) : 0, shown = span.slice(from, from + CAP);
+  const maxN = Math.max(1, ...shown.map(i => pp.rows[i].n)), left = small ? 28 : 44, top = 34;
+  const cell = Math.max(2, Math.min(22, (W - left - 24) / maxN, (H - top - 70) / shown.length)), bw = cell * maxN, x0 = left + (W - left - 24 - bw) / 2, y1 = H - 58;
+  shown.forEach((ri, k) => {
+    const r = pp.rows[ri], n = Math.round(r.n), row = placed.rows[ri], st: St = ri < p.current ? "done" : ri === p.current ? "now" : "future", y = y1 - (k + 1) * cell, off = (maxN - n) / 2;
+    for (let c = 0; c < n; c++) {
+      const x = x0 + (maxN - 1 - c - off) * cell, col = m.palette[row ? row[c] : 0]?.hex ?? p.color ?? "#EFE6D4";
+      ctx.globalAlpha = st === "future" ? .35 : 1; ctx.fillStyle = col; ctx.fillRect(x, y, cell, cell);
+      if (cell >= 5) { ctx.globalAlpha = st === "future" ? .15 : .35; ctx.strokeStyle = NOTE_INK; ctx.lineWidth = .5; ctx.strokeRect(x + .25, y + .25, cell - .5, cell - .5); }
+      if (!knit && cell >= 10) { ctx.globalAlpha = st === "future" ? .25 : .55; drawSym(ctx, "sc", x + cell / 2, y + cell / 2, cell * .62, 0, NOTE_INK, 1); }
+    }
+    ctx.globalAlpha = 1;
+    if (st === "now") { ctx.strokeStyle = css("--dot-now"); ctx.lineWidth = 1.8; ctx.strokeRect(x0 + off * cell - 1, y - 1, n * cell + 2, cell + 2); }
+    const no = rowNo(r);
+    if (k === 0 || Number(no) % 5 === 0 || st === "now") { ctx.font = `${st === "now" ? "600 " : ""}${fs}px ${fam}`; ctx.fillStyle = NOTE_INK; ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(no, x0 - 6, y + cell / 2); }
+  });
+  // the stitches' numbers from the right, every fifth ringed; the start at the right, the way the work goes
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let c = 0; c < maxN; c++) {
+    const fifth = (c + 1) % 5 === 0; if (!fifth && (small || cell < 15)) continue; if (cell < 6 && (c + 1) % 10) continue;
+    const t = String(c + 1), xx = x0 + (maxN - 1 - c + .5) * cell; ctx.font = `${fifth ? fs : fs - 1}px ${fam}`; ctx.fillStyle = NOTE_INK; ctx.globalAlpha = fifth ? 1 : .7; ctx.fillText(t, xx, y1 + 18);
+    if (fifth) { ctx.globalAlpha = 1; ctx.strokeStyle = RIM_INK; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(xx, y1 + 18, Math.max(fs * .78, ctx.measureText(t).width / 2 + 3), 0, Math.PI * 2); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1; ctx.font = `${fs}px ${fam}`; ctx.fillStyle = NOTE_INK; ctx.textAlign = "right"; const xe = x0 + bw; ctx.fillText("시작", xe, y1 + 38);
+  const ax = xe - ctx.measureText("시작").width - 8; ctx.strokeStyle = NOTE_INK; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(ax, y1 + 38); ctx.lineTo(ax - 30, y1 + 38); ctx.moveTo(ax - 23, y1 + 34); ctx.lineTo(ax - 30, y1 + 38); ctx.lineTo(ax - 23, y1 + 42); ctx.stroke();
+  // the colours, named as the pattern's words name them
+  let lx = left; ctx.textAlign = "left"; ctx.font = `${fs}px ${fam}`;
+  m.palette.forEach((c, i) => { ctx.fillStyle = c.hex; ctx.fillRect(lx, 12, 11, 11); ctx.strokeStyle = NOTE_INK; ctx.globalAlpha = .4; ctx.lineWidth = .6; ctx.strokeRect(lx + .3, 12.3, 10.4, 10.4); ctx.globalAlpha = 1; ctx.fillStyle = NOTE_INK; const t = `${c.name || (i ? `배색 ${i}` : "바탕")} ${placed.counts[i] ?? 0}코`; ctx.fillText(t, lx + 16, 18); lx += 16 + ctx.measureText(t).width + 14; });
+  cv.setAttribute("aria-label", `배색 기호도안, ${span.length}단 중 ${Math.min(span.length, at + 1)}단째, 색 ${m.palette.length}가지`);
+  cv.dataset.colors = String(m.palette.length); cv.dataset.lines = String(span.length);
+}
+
 export function drawTrack(cv: HTMLCanvasElement, p: Project, pp: Plan) {
   delete cv.dataset.folds; delete cv.dataset.lines; delete cv.dataset.colors;
   if (p.paint) return drawPaint(cv, p, pp);
   const ci = Math.max(0, Math.min(p.current, pp.rows.length - 1)), cur = pp.rows[ci];
+  // 칸으로 그리기: while the row being made is one the colours are laid on, the colour chart of those rows
+  if (p.motif) { const placed = placeMotif(p.motif, pp); if (placed.span.includes(ci) && placed.rows.some(Boolean)) return drawMotifColors(cv, p, pp, placed); }
   if (cur && cur.part === "handle" && !cur.grown && !cur.own) return drawHandle(cv, p, pp, ci);
   if (cur && cur.part === "handle" && cur.border && ci > 0 && !pp.rows[ci - 1].own) return drawHandle(cv, p, pp, ci);
   if (cur && cur.border === "loop" && cur.part === "rim" && pp.rows.some(r => r.part === "panel")) return drawPiece(cv, p, pp);

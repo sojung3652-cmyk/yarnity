@@ -197,6 +197,8 @@ export interface PlanInput {
   chainLoops?: boolean | null;
   cinched?: boolean | null;
   motifColors?: "one" | "alt" | "ring" | null;
+  /** 칸으로 그리기 (lib/motif): colours laid on the rows - the counts stay; the words, the chart and the 3D colour them */
+  motif?: import("./motif").Motif | null;
 }
 
 /** items that are knitted with needles (the rest is crochet) */

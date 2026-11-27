@@ -963,7 +963,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
       </div>
     );
     // 무늬 by the needle (Kim): the needle picked here or under 바늘 is the same choice
-    oneStitch = <WebStitchByNeedle draft={draft} patch={patch} n={pp.last} craft={craftNow} flatOnly={craftNow === "knit" && !knitNow} fit={fitText} />;
+    oneStitch = <WebStitchByNeedle draft={draft} patch={patch} n={pp.last} craft={craftNow} flatOnly={craftNow === "knit" && !knitNow} fit={fitText} pp={draft.free || draft.paint ? undefined : pp} />;
     oneSize = (
       <div className="nb-web">
         {draft.free && <div className="nb-wg"><Head note="직접 그린 모양">높이</Head>

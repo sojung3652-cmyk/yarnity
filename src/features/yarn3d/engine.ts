@@ -147,6 +147,9 @@ export interface YarnPattern {
    *  row first - each cell the stitch worked there (sc, hdc, dc, tr, pop a bobble, ch a chain over a gap: a hole)
    *  and its colour (an index into `colors` here); the body's rounds take it round after round */
   wall?: { W: number; H: number; t: WallStitch[][]; c?: number[][]; colors?: string[] };
+  /** 칸으로 그리기 (lib/motif): for each course (its `ci`) the colour of every stitch, in the order the course sets
+   *  them (null: the course in its own colour); a course drawn with fewer stitches takes them proportionally */
+  motif?: { rows: (number[] | null)[]; colors: string[] };
   /** the stand under or inside the piece (a head, a bottle), in a very pale colour */
   stand?: YarnStand;
   /** 링 손잡이백: two metal rings standing over the opening, front and back (their diameter, cm) */
@@ -359,6 +362,9 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
   withHeld();
   const IT = { view: "yarn" as "yarn" | "holo", data: null as ItemData | null };
   const colorOf = (ci: number) => pat.colors[Math.max(0, Math.min(ci, pat.colors.length - 1))] || "#EFE6D4";
+  // 칸으로 그리기: a course's stitch colours (null: none laid on it), and the colour of its i-th of n drawn stitches
+  const motifRow = (ci: number) => pat.motif?.rows[ci] ?? null;
+  const motifColor = (row: number[], i: number, n: number) => pat.motif!.colors[row[Math.min(row.length - 1, Math.floor((i + .5) * row.length / Math.max(1, n)))] ?? 0] ?? pat.motif!.colors[0] ?? "#EFE6D4";
 
   // ---------- level of detail from the stitch count (the page's preview is lighter than the full screen)
   const VERT_BUDGET = page ? (opts.phone ? 220_000 : 350_000) : opts.phone ? 320_000 : 1_400_000, BASE_VPS = 187; // ~17 points x 11 ring vertices per stitch at full detail
@@ -966,14 +972,14 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       // in columns as stockinette does; in rib (겉 1 안 1) the purl stitches are a bump across, set back
       const knitSt = !!(c.kn && c.bot && loops);
       if (c.bot && loops) {
-        const color = colorOf(c.ci), wr = wl && c.body ? (bodyN++ * (D.skip?.row ?? 1)) % wl.H : -1;
+        const color = colorOf(c.ci), wr = wl && c.body ? (bodyN++ * (D.skip?.row ?? 1)) % wl.H : -1, mrow = motifRow(c.ci);
         for (let i = 0; i < c.idx.length; i++) {
           if ((i & 7) === 7) { if (postV > 30_000) flushPosts(); if (over()) yield; }
           const n = c.idx[i];
           // the stitch worked here: the pattern's on the body (a drawn round standing for k of the pattern's takes
           // the repeat's row it starts on), else the piece's own stitch
           const ty: WallStitch = c.ty ? (typeof c.ty === "string" ? c.ty : c.ty[i] ?? "sc") : wr >= 0 ? (wl!.t[wr]?.[(i * (D.skip?.stitch ?? 1)) % wl!.W] ?? "sc") : sH < 1.4 ? "sc" : sH < 2 ? "hdc" : "dc";
-          const col = c.cols ? colorOf(c.cols[i] ?? c.ci) : wr >= 0 && wl!.c && wl!.colors ? (wl!.colors[wl!.c[wr]?.[(i * (D.skip?.stitch ?? 1)) % wl!.W] ?? 0] ?? color) : color;
+          const col = mrow ? motifColor(mrow, i, c.idx.length) : c.cols ? colorOf(c.cols[i] ?? c.ci) : wr >= 0 && wl!.c && wl!.colors ? (wl!.colors[wl!.c[wr]?.[(i * (D.skip?.stitch ?? 1)) % wl!.W] ?? 0] ?? color) : color;
           const t = D.P[n].clone(), b0 = lp(c.bot![i]), nx = D.P[c.idx[(i + 1) % c.idx.length]], pv = D.P[c.idx[(i - 1 + c.idx.length) % c.idx.length]];
           const along0 = c.closed || i < c.idx.length - 1 ? nx.clone().sub(t) : t.clone().sub(pv), alongV = c.cen ? along0 : flatY(along0), sw = c.cen ? Math.min(D.sw * 1.6, Math.max(D.sw * .45, alongV.length())) : Math.max(D.sw * .6, alongV.length());
           const al = alongV.lengthSq() < 1e-12 ? new THREE.Vector3(1, 0, 0) : alongV.normalize();
@@ -1555,8 +1561,22 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
         else { const al = (j - (K.H - 1) / 2) * K.rk - lp, x = ac - K.W * w / 2, y = d - dz + relief; pts.push(K.swap ? new THREE.Vector3(al, y, x) : new THREE.Vector3(x, y, al)); }
       }
       // as many points round the strand as the crochet's, so its plies twist here too (Kim: 대바늘도)
-      const cv = new THREE.CatmullRomCurve3(pts, tb), g = buildYarn(cv.getSpacedPoints(Math.ceil(cv.getLength() / (R * .5 * LOD.step))), R, { M: LOD.M, closed: tb, color: colorOf(rowC[j]?.ci ?? j) }), m = new THREE.Mesh(g, mat);
-      m.castShadow = true; m.receiveShadow = false; group.add(m); meshes.push(m); geos.push(g);
+      // 칸으로 그리기: a row of more than one colour is drawn as one strand per run of a colour, each run's points from
+      // the stitches of that colour (the next run starts where this one ends, so the row stays one line of yarn)
+      const mrow = motifRow(rowC[j]?.ci ?? j), runs: [THREE.Vector3[], string][] = [];
+      if (mrow) {
+        const first = tb ? 0 : -q;
+        pts.forEach((p, k) => {
+          const s = Math.max(0, Math.min(K.W - 1, Math.floor((first + k) / per))), col = motifColor(mrow, s, K.W), last = runs[runs.length - 1];
+          if (last && last[1] === col) last[0].push(p); else { const prevPt = last ? last[0][last[0].length - 1] : null; runs.push([prevPt ? [prevPt, p] : [p], col]); }
+        });
+      } else runs.push([pts, colorOf(rowC[j]?.ci ?? j)]);
+      const closed = tb && runs.length === 1;
+      for (const [rp, col] of runs) {
+        if (rp.length < 2) continue;
+        const cv = new THREE.CatmullRomCurve3(rp, closed), g = buildYarn(cv.getSpacedPoints(Math.max(2, Math.ceil(cv.getLength() / (R * .5 * LOD.step)))), R, { M: LOD.M, closed, color: col }), m = new THREE.Mesh(g, mat);
+        m.castShadow = true; m.receiveShadow = false; group.add(m); meshes.push(m); geos.push(g);
+      }
     }
   }
   function sizeInfo(D: ItemData) {
