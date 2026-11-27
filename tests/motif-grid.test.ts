@@ -156,3 +156,34 @@ describe("3D: the colours land on the piece's stitches", () => {
     expect(y.motif!.rows.length).toBe(pp.rows.filter(r => r.part === "rows").length);
   });
 });
+
+describe("그림 · 반복 칸 · 샘플 (Kim: 앞판에 토끼, 찍으면 다른 칸에도 바로)", () => {
+  it("a picture's board is the part, each cell on its own stitch, once", async () => {
+    const { pictureDims, frontCol } = await import("@/lib/motif");
+    const pp = plan(bag), [W, H] = pictureDims(pp, "body"), body = pp.rows.filter(r => r.part === "body");
+    expect(W).toBe(Math.max(...body.map(r => r.n))); expect(H).toBe(body.length);
+    const m: Motif = { ...blankMotif("#EFE6D4", G, W, H), part: "body", kind: "picture", rep: [0, 0, W, H] };
+    m.palette.push({ hex: "#C9A45C", name: "골드" });
+    m.cells[2 * W + 5] = 1; m.cells[0] = 2;
+    const placed = placeMotif(m, pp), ri = pp.rows.findIndex(r => r.part === "body");
+    expect(placed.rows[ri]![0]).toBe(2); expect(placed.rows[ri + 2]![5]).toBe(1);
+    expect(placed.rows[ri + 1]).toBeNull(); // a row with nothing drawn: no colour change
+    expect(placed.counts.reduce((a, b) => a + b, 0)).toBe(placed.total);
+    expect(fitNote(m, placed)).toBeNull();
+    expect(frontCol(pp, "body", "minibag")).toBe(Math.round(W / 4));
+  });
+  it("반복 무늬: a square painted anywhere goes to the unit's own square, mirror undone", async () => {
+    const { unitCell, shownCells } = await import("@/lib/motif");
+    const m = board(["12."], { rep: [0, 0, 3, 1] });
+    expect(unitCell(m, 4, 0)).toEqual([1, 0]); expect(unitCell(m, 7, 3)).toEqual([1, 0]);
+    expect(unitCell({ ...m, mirror: "lr" }, 3, 0)).toEqual([2, 0]); // the second copy is mirrored
+    const shown = shownCells(m); expect(shown.slice(0, 6)).toEqual([0, 2, 1, 0, 2, 1]);
+  });
+  it("samples are read right to left, bottom up, as the board is", async () => {
+    const { PICTURES, PATTERNS, sampleCells } = await import("@/lib/motifSamples");
+    const heart = sampleCells(PICTURES.find(s => s.id === "heart")!);
+    expect([heart.w, heart.h]).toEqual([11, 10]);
+    expect(heart.cells[5]).toBe(1); // the bottom row's middle stitch: the heart's point
+    for (const s of [...PICTURES, ...PATTERNS]) { const c = sampleCells(s); expect(Math.max(...c.cells)).toBeLessThanOrEqual(s.colors.length); expect(c.cells.some(v => v > 0)).toBe(true); }
+  });
+});

@@ -128,3 +128,20 @@
 .mg-phone .mg-col{grid-template-columns:24px minmax(0,1fr) auto auto 22px;gap:7px}
 .mg-phone .mg-segrow{grid-template-columns:30px minmax(0,1fr)}
 .mg-phone .mg-seg button{min-width:40px;height:30px;padding:0 6px;font-size:12px}
+/* 샘플: pictures and repeats as small tiles, then the engine's charts as a list */
+.mg-libh{margin:10px 0 4px;font-size:12px;font-weight:600;color:#3A322D}
+.mg-libh:first-child{margin-top:0}
+.mg-libh small{margin-left:6px;font-weight:400;color:#8B7D75}
+.mg-libgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.mg .mg-libgrid button{flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:12px;text-align:center}
+/* 반복 단위 크기: square steppers */
+.mg-unit{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#3A322D}
+.mg-step{display:inline-flex;align-items:center;box-shadow:inset 0 0 0 1px #CDBFB4;border-radius:3px;background:#FFFDF8}
+.mg-step button{width:26px;height:28px;border:0;background:none;font-size:15px;color:#5B4B45;cursor:pointer}
+.mg-step button:hover{background:#F8EEEA}
+.mg-step b{min-width:22px;text-align:center;font-weight:600}
+/* phone, 그림: every colour under the tools */
+.mgp-inks{display:flex;align-items:center;gap:9px;padding:4px 12px 10px;overflow-x:auto}
+.mgp-inks .mg-dot{flex:none}
+.mgp-add{flex:none;height:26px;padding:0 9px;border:1px dashed #C9B8A8;border-radius:3px;background:none;font-size:11.5px;color:#6B5C55;white-space:nowrap}
+

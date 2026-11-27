@@ -635,7 +635,7 @@ export function MotifSwitch({ draft, patch, pp, craft, firstPart, children }: { 
   return (<>
     <div className="nb-mgmode">
       <div className="nb-needle" role="radiogroup" aria-label="무늬 정하는 방법">
-        {([["pick", "무늬 고르기"], ["grid", "칸으로 그리기"]] as const).map(([k, t]) => <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => { setMode(k); if (k === "grid") setBoard(true); }}>{t}</button>)}
+        {([["pick", "기법 고르기"], ["grid", "무늬 그리기"]] as const).map(([k, t]) => <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => { setMode(k); if (k === "grid") setBoard(true); }}>{t}</button>)}
       </div>
       <small>칸 하나 = {craft === "knit" ? "겉뜨기 1코" : "짧은뜨기 1코"}</small>
     </div>
@@ -645,7 +645,7 @@ export function MotifSwitch({ draft, patch, pp, craft, firstPart, children }: { 
         {draft.motif ? <>
           <p className="nb-patfit">{`작품에 칸 무늬를 입혔습니다. 반복 단위 ${draft.motif.rep[2]}코 × ${draft.motif.rep[3]}단, 색 ${draft.motif.palette.length}가지, ${(motifParts(pp, draft.item).find(q => q[0] === draft.motif!.part) ?? ["", "전체"])[1]}에 들어갑니다.`}</p>
           <p className="nb-help">{`작품은 ${craft === "knit" ? "메리야스(겉뜨기)" : "짧은뜨기"}로 뜨고, 도안의 단마다 색 순서가 적힙니다.`}</p>
-        </> : <p className="nb-help">칸 판에서 색을 칠하고 작품에 입히기를 누르면 3D와 도안에 들어갑니다.</p>}
+        </> : <p className="nb-help">칸 판에 무늬나 그림을 칠하고 작품에 입히기를 누르면 3D와 도안에 들어갑니다.</p>}
         <div className="try-btns">
           <button type="button" className="try-btn" onClick={() => setBoard(true)}>칸 판 열기</button>
           {draft.motif && <button type="button" className="try-btn is-sub" onClick={() => patch({ motif: undefined })}>입힌 무늬 빼기</button>}

@@ -1235,14 +1235,14 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
           {partNow === "stitch" && <>
             {/* 무늬 (Kim: 모양에서 무늬 적용): the stitches that are worked round a bag - each written into the body's
                 rounds with its own stitch multiple (lib/pattern bodyPattern), and seen on the 3D at once */}
-            <h3>무늬<small>{base ? "몸통에 들어갑니다" : "칸으로 그려 입힙니다"}</small></h3>
+            <h3>기법과 무늬<small>{base ? "몸통에 들어갑니다" : "칸에 그려 입힙니다"}</small></h3>
             {/* 칸으로 그리기 here too (Kim: 가방에 무늬 넣으려 했더니 없는데 - 모든 항목에): the same switch as 실 설정's 무늬 */}
             <MotifSwitch draft={draft} patch={patch} pp={pp} craft={draft.craft ?? (knitNow ? "knit" : "crochet")} firstPart="body">{base ? <>
             <Tiles label="무늬" value={draft.pattern && BAG_STITCHES.some(([id]) => id === draft.pattern) ? draft.pattern : "c2"} cols={2}
               onPick={id => { const [k, v] = (PATTERN_BY_ID[id].draw ?? "st:sc").split(":"); patch({ pattern: id, craft: "crochet", ...(k === "st" ? { crochetStitch: v === "sc" ? undefined : v as CrochetStitch, crochetChart: undefined } : { crochetChart: v as ChartKey, crochetStitch: undefined }) }); }}
               options={BAG_STITCHES.map(([id, sub]) => [id, PATTERN_BY_ID[id].ko.replace(/ \(.*\)$/, ""), sub])} />
             <p className="nb-help">{draft.crochetChart ? `바닥 마지막 단에서 한 바퀴를 ${CHART_MULT[draft.crochetChart][0]}코 단위로 맞춘 뒤 몸통에 무늬를 뜨고, 테두리에서 다시 짧은뜨기로 정리합니다. 무늬 몸통은 코를 늘리지 않고 곧게 올라갑니다.` : draft.crochetStitch && draft.crochetStitch !== "sc" ? "바닥과 몸통을 모두 이 코로 뜹니다. 코가 높을수록 단 수가 줄어듭니다." : "바닥부터 몸통까지 짧은뜨기로 촘촘하게 뜹니다."}</p>
-            </> : <p className="nb-patfit">이 모양의 무늬(코)는 실 설정의 무늬 테스트해보기에서 고릅니다.</p>}</MotifSwitch>
+            </> : <p className="nb-patfit">이 모양의 기법(코)은 실 설정의 기법과 무늬에서 고릅니다.</p>}</MotifSwitch>
           </>}
           {partNow === "extra" && extrasGroup}
         </div>
@@ -1313,7 +1313,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
     sections: !yarnSet ? [
       { id: "yarn", title: "실", body: <><ColorStudio draft={draft} patch={patch} /><div className="yw-sub">{oneYarn}</div></> },
       { id: "needle", title: "바늘", body: oneHook },
-      { id: "stitch", title: "무늬 테스트해보기", note: "선택", body: oneStitch },
+      { id: "stitch", title: "기법과 무늬", note: "선택", body: oneStitch },
     ] : [
       { id: "draw", title: "모양", note: picked ? itemLabel : undefined, body: oneAsm },
       // the last step (Kim): another yarn tried on the piece, taken if it is liked better; and how limp it is

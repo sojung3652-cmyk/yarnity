@@ -24,6 +24,9 @@ export interface Motif {
   mirror: "none" | "lr" | "ud";
   /** the part it goes on ("all" = the whole piece), and where on it when it does not fill it */
   part: string; at: "bottom" | "middle" | "top";
+  /** 반복 무늬 (the unit repeated, as above) or 그림 (Kim: 앞판에 토끼 - a picture, once): the board is the part
+   *  itself, W stitches by H rows, each cell the stitch it stands on; repeat, mirror and place do not apply */
+  kind?: "repeat" | "picture";
 }
 
 export const MOTIF_W = 32, MOTIF_H = 24;
@@ -110,8 +113,26 @@ export interface Placed {
  *  a worn piece's - a hat, a hood, a top, a sock - at the back (half way round) */
 export const frontOf = (item?: string | null) => (item && WORN.has(item) ? .5 : .25);
 const WORN = new Set(["knitfold", "knittop", "buckethat", "motifhat", "hoodscarf", "earflap", "kerchief", "bonnet", "bustier", "halter", "balaclava", "motifscarf", "bigsocks"]);
+/** 그림: the board as big as the part - its widest row's stitches by its rows (kept to what a board can hold) */
+export function pictureDims(pp: Plan, part: string): [number, number] {
+  const span = spanRows(pp, part);
+  return [Math.max(4, Math.min(240, ...span.map(i => Math.round(pp.rows[i].n)))), Math.max(2, Math.min(200, span.length))];
+}
+/** 그림 on a part worked round: the column of the front's middle (to draw it where it will be seen), else null */
+export function frontCol(pp: Plan, part: string, item?: string | null): number | null {
+  const span = spanRows(pp, part), round = span.filter(i => roundPart(pp.rows[i].part)).length > span.length / 2;
+  return round ? Math.round(pictureDims(pp, part)[0] * frontOf(item)) : null;
+}
+/** a board made the size of another (a picture moved to another part): what fits is kept, from the first stitch and row */
+export function resized(m: Motif, W: number, H: number): number[] {
+  const out = new Array<number>(W * H).fill(0);
+  for (let r = 0; r < Math.min(H, m.H); r++) for (let c = 0; c < Math.min(W, m.W); c++) out[r * W + c] = m.cells[r * m.W + c];
+  return out;
+}
+
 /** the motif laid on the plan's rows (`item`: where its front is, frontOf) */
 export function placeMotif(m: Motif, pp: Plan, item?: string | null): Placed {
+  if (m.kind === "picture") return placePicture(m, pp);
   const front = frontOf(item);
   const span = spanRows(pp, m.part), [, , , h] = repOf(m), up = upOf(span.length, h, m.up, m.at);
   const rows: (number[] | null)[] = pp.rows.map(() => null), counts = new Array<number>(m.palette.length).fill(0);
@@ -127,8 +148,22 @@ export function placeMotif(m: Motif, pp: Plan, item?: string | null): Placed {
   return { rows, span, up, ref, counts, total };
 }
 
+/** 그림: the board's row j on the part's row j, its column i on the row's stitch i (chart order) */
+function placePicture(m: Motif, pp: Plan): Placed {
+  const span = spanRows(pp, m.part), rows: (number[] | null)[] = pp.rows.map(() => null), counts = new Array<number>(m.palette.length).fill(0);
+  let total = 0;
+  span.forEach((ri, j) => {
+    const n = Math.max(0, Math.round(pp.rows[ri].n)); total += n;
+    if (j >= m.H) { counts[0] += n; return; }
+    const row = Array.from({ length: n }, (_, i) => (i < m.W ? m.cells[j * m.W + i] ?? 0 : 0));
+    if (row.some(v => v > 0)) { rows[ri] = row; row.forEach(c => { counts[c] = (counts[c] ?? 0) + 1; }); } else counts[0] += n;
+  });
+  return { rows, span, up: { R: span.length, reps: 1, start: 0 }, ref: null, counts, total };
+}
+
 /** the line under the board when the repeat does not divide the round (Kim's words) */
 export function fitNote(m: Motif, p: Placed): string | null {
+  if (m.kind === "picture") return null;
   const a = p.ref; if (!a) return null;
   const w = repOf(m)[2];
   if (a.reps === 0) return `반복 단위(${w}코)가 이 부품의 한 단(${a.n}코)보다 넓습니다. 반복 단위를 ${a.n}코 이하로 줄여 주십시오.`;
@@ -233,6 +268,19 @@ export function lineCells(c0: number, r0: number, c1: number, r1: number): [numb
   for (;;) { out.push([c, r]); if (c === c1 && r === r1) break; const e2 = 2 * err; if (e2 > -dy) { err -= dy; c += sx; } if (e2 < dx) { err += dx; r += sy; } }
   return out;
 }
+/** what the board shows in 반복 무늬 (Kim: 찍으면 다른 칸에도 바로): every cell the unit's, repeated (mirrored as set);
+ *  in 그림 the cells as they are */
+export const shownCells = (m: Motif): number[] => (m.kind === "picture" ? m.cells : tileBoard(m));
+/** where a cell painted on the board goes: in 반복 무늬 the unit's own cell it repeats (the mirror undone) */
+export function unitCell(m: Motif, c: number, r: number): [number, number] {
+  if (m.kind === "picture") return [c, r];
+  const [c0, r0, w, h] = repOf(m), sx = c - c0, sy = r - r0, kx = Math.floor(sx / w), ky = Math.floor(sy / h);
+  let rx = ((sx % w) + w) % w, ry = ((sy % h) + h) % h;
+  if (m.mirror === "lr" && kx % 2) rx = w - 1 - rx;
+  if (m.mirror === "ud" && ky % 2) ry = h - 1 - ry;
+  return [c0 + rx, r0 + ry];
+}
+
 /** cells of each colour on the board */
 export const boardCounts = (m: Motif) => m.palette.map((_, i) => m.cells.reduce((k, v) => k + (v === i ? 1 : 0), 0));
 
