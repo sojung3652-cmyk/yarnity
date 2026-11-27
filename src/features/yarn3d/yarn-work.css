@@ -653,3 +653,14 @@ body:has(.yw) .aic-root{z-index:460}
 .yw .yw-bar.is-moved{align-items:flex-start}
 /* moved into the lower half: the ⋯ list opens upward, so it stays on the stage */
 .yw .yw-bar.is-low{flex-direction:column-reverse}
+/* Kim: the stage's bar and its ⋯ list a little bigger (they were drawn at three quarters) */
+.yw .yw-dock.yw-bar>*{zoom:.9}
+.yw .yw-bar .yw-dock-tools .yw-opt,.yw .yw-bar .yw-dock-tools .yw-act{font-size:13.5px}
+.yw .yw-bar .yw-dock-tools .yw-grp-n{font-size:12px}
+/* 모양's 실 설정으로 돌아가기 · 다른 것 고르기 · 처음 값으로 (Kim: 가시적으로): small square-cornered buttons in one row */
+.asm-yarn,.asm-again{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px}
+.asm-again{margin-left:8px}
+.asm-btn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border:0;border-radius:4px;background:#FFFDF8;box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1px #CDBFB4;font:500 13px "Noto Serif KR",serif;color:#3A322D;cursor:pointer;white-space:nowrap}
+.asm-btn:hover{box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1.5px #A39A92;background:#FBF3EE}
+.asm-btn span{color:#8E5F64}
+

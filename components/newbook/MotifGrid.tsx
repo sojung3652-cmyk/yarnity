@@ -54,9 +54,9 @@ function engineBoards(craft: "crochet" | "knit"): { id: string; ko: string; W: n
   return out;
 }
 
-export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false }: { draft: Draft; patch: Patch; pp: Plan; craft: "crochet" | "knit"; /** "pick": 무늬 고르기 was pressed */ onClose: (to?: "pick") => void; /** a phone: Kim's 시안 A */ phone?: boolean }) {
+export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, firstPart }: { draft: Draft; patch: Patch; pp: Plan; craft: "crochet" | "knit"; /** "pick": 무늬 고르기 was pressed */ onClose: (to?: "pick") => void; /** a phone: Kim's 시안 A */ phone?: boolean; /** the part a new board starts on */ firstPart?: string }) {
   const base = draft.color || "#EFE6D4", g = pp.g;
-  const [m, setM] = useState<Motif>(() => { const s = draft.motifEdit ?? draft.motif; return s ? { ...s, cw: g.w, ch: g.h } : blankMotif(base, g); });
+  const [m, setM] = useState<Motif>(() => { const s = draft.motifEdit ?? draft.motif; return s ? { ...s, cw: g.w, ch: g.h } : { ...blankMotif(base, g), ...(firstPart && motifParts(pp, draft.item).some(q => q[0] === firstPart) ? { part: firstPart } : {}) }; });
   const [tool, setTool] = useState<Tool>("paint"), [ink, setInk] = useState(1), [row, setRow] = useState(0);
   const [zoom, setZoom] = useState(1), [pan, setPan] = useState<[number, number]>([0, 0]), [lib, setLib] = useState(false);
   const undo = useRef<Motif[]>([]), redo = useRef<Motif[]>([]), [, bump] = useState(0);

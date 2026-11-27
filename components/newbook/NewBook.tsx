@@ -40,7 +40,7 @@ import { DrawPad } from "./DrawPad";
 import { PaintPad } from "./PaintPad";
 import { GoldX } from "@/components/GoldX";
 import { SuppliesPage, YarnPage, yarnStepOk, yarnThickOk } from "./YarnStep";
-import { Head, PanelYarn, Slide, Tiles, WebCheck, WebHook, WebItems, WebStitch, WebStitchByNeedle, WebYarn } from "./WebPages";
+import { Head, MotifSwitch, PanelYarn, Slide, Tiles, WebCheck, WebHook, WebItems, WebStitch, WebStitchByNeedle, WebYarn } from "./WebPages";
 import { isKnit, stitchOf } from "@/lib/knit";
 import { yarnUse } from "@/lib/yarnUse";
 import { hookLabel, hookMmOf, yarnWeightText } from "@/lib/yarn";
@@ -1029,14 +1029,14 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
         return (draft.shape === "circle" ? `바닥을 ${pp.bottomRounds}단 동안 늘려 한 바퀴 ${pp.last}코` : `시작 사슬 ${pp.c - 1}코, 바닥 ${pp.bottomRounds}단에 한 바퀴 ${pp.last}코`) + `, 몸통은 ${pp.bodyRows}단${N !== pp.last ? `, 입구는 ${N}코` : ""}입니다.`
           + (flap.length ? ` 덮개는 ${flap[0].n}코로 ${flap.length}단입니다.` : "") + (ringRow ? ` 앞뒤 가운데 ${ringRow.n}코씩을 링에 감쌉니다.` : ""); })();
     const railParts: [string, string, boolean][] = kit
-      ? [...kit.map((p): [string, string, boolean] => [p.key, p.title, true]), ...(isWear(item.id) && item.id !== "bonnet" ? [] : [["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)] as [string, string, boolean]])]
+      ? [...kit.map((p): [string, string, boolean] => [p.key, p.title, true]), ["stitch", "무늬", !!(draft.motif || draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))] as [string, string, boolean], ...(isWear(item.id) && item.id !== "bonnet" ? [] : [["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)] as [string, string, boolean]])]
       : built
-      ? [["shape", "판", true], built === "panels" ? ["strip", "띠", true] : built === "ribbed" ? ["hole", "손잡이 구멍", (draft.holeW ?? 10) >= 1] : ["strap", "끈", true], ["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)]]
+      ? [["shape", "판", true], built === "panels" ? ["strip", "띠", true] : built === "ribbed" ? ["hole", "손잡이 구멍", (draft.holeW ?? 10) >= 1] : ["strap", "끈", true], ["stitch", "무늬", !!(draft.motif || draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))], ["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)]]
       : base
       // every part for every piece with walls (Kim: 뭘 뜰지에 따라 소환하지 말고, 전체적으로 다) - a pouch can have a
       // wrist loop, a basket a flap
-      ? [["bottom", "바닥", true], ["body", "몸통", true], ["handle", "손잡이", draft.handle !== "none"], ["top", "입구", hasFlap || closureNow !== "open" || !!exNow.zipper], ["stitch", "무늬", !!(draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))], ["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)]]
-      : [["size", "크기", true], ["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)]];
+      ? [["bottom", "바닥", true], ["body", "몸통", true], ["handle", "손잡이", draft.handle !== "none"], ["top", "입구", hasFlap || closureNow !== "open" || !!exNow.zipper], ["stitch", "무늬", !!(draft.motif || draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))], ["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)]]
+      : [["size", "크기", true], ["stitch", "무늬", !!(draft.motif || draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))], ["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)]];
     const partNow = railParts.some(([k]) => k === asmPart) ? asmPart : railParts[0][0];
     const setBody = (f: Partial<typeof form>) => apply(bodyPatch(draft, { ...form, ...f }));
     const setBottom = (k: "a" | "b" | "h", v0: number) => { const v = snapOf(draft, k, v0), nd = { ...draft, [k]: v }; apply({ [k]: v, ...(draft.asm && (draft.asm.belly >= .03 || k === "a") ? bodyPatch(nd, draft.asm.belly < .03 && draft.topA == null ? { ...draft.asm, top: nd.a } : draft.asm) : {}) }); };
@@ -1064,7 +1064,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
           {railParts.map(([k, t, on]) => <button key={k} type="button" role="tab" aria-selected={partNow === k} className={on ? "" : "is-off"} onClick={() => setAsmPart(k)}>{t}</button>)}
         </div>
         <div className="asm-card" role="tabpanel">
-          {kit && kitPart && partNow !== "extra" && <>
+          {kit && kitPart && partNow !== "extra" && partNow !== "stitch" && <>
             <h3>{kitPart.title}<small>{kitPart.sub}</small></h3>
             {/* 사이즈 (Kim: S/M/L) - on the first card of a piece that comes in sizes; 직접 is the slider's own */}
             {kitPart === kit[0] && SIZES[item.id] && (s => <Tiles label="사이즈" value={SIZE_KEYS[sizeOf(draft) ?? -1] ?? "own"} cols={4}
@@ -1235,11 +1235,14 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
           {partNow === "stitch" && <>
             {/* 무늬 (Kim: 모양에서 무늬 적용): the stitches that are worked round a bag - each written into the body's
                 rounds with its own stitch multiple (lib/pattern bodyPattern), and seen on the 3D at once */}
-            <h3>무늬<small>몸통에 들어갑니다</small></h3>
+            <h3>무늬<small>{base ? "몸통에 들어갑니다" : "칸으로 그려 입힙니다"}</small></h3>
+            {/* 칸으로 그리기 here too (Kim: 가방에 무늬 넣으려 했더니 없는데 - 모든 항목에): the same switch as 실 설정's 무늬 */}
+            <MotifSwitch draft={draft} patch={patch} pp={pp} craft={draft.craft ?? (knitNow ? "knit" : "crochet")} firstPart="body">{base ? <>
             <Tiles label="무늬" value={draft.pattern && BAG_STITCHES.some(([id]) => id === draft.pattern) ? draft.pattern : "c2"} cols={2}
               onPick={id => { const [k, v] = (PATTERN_BY_ID[id].draw ?? "st:sc").split(":"); patch({ pattern: id, craft: "crochet", ...(k === "st" ? { crochetStitch: v === "sc" ? undefined : v as CrochetStitch, crochetChart: undefined } : { crochetChart: v as ChartKey, crochetStitch: undefined }) }); }}
               options={BAG_STITCHES.map(([id, sub]) => [id, PATTERN_BY_ID[id].ko.replace(/ \(.*\)$/, ""), sub])} />
             <p className="nb-help">{draft.crochetChart ? `바닥 마지막 단에서 한 바퀴를 ${CHART_MULT[draft.crochetChart][0]}코 단위로 맞춘 뒤 몸통에 무늬를 뜨고, 테두리에서 다시 짧은뜨기로 정리합니다. 무늬 몸통은 코를 늘리지 않고 곧게 올라갑니다.` : draft.crochetStitch && draft.crochetStitch !== "sc" ? "바닥과 몸통을 모두 이 코로 뜹니다. 코가 높을수록 단 수가 줄어듭니다." : "바닥부터 몸통까지 짧은뜨기로 촘촘하게 뜹니다."}</p>
+            </> : <p className="nb-patfit">이 모양의 무늬(코)는 실 설정의 무늬 테스트해보기에서 고릅니다.</p>}</MotifSwitch>
           </>}
           {partNow === "extra" && extrasGroup}
         </div>
@@ -1250,10 +1253,10 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
     );
     oneAsm = (
       <div className="nb-web">
-        <button type="button" className="nb-link asm-yarn" onClick={() => window.dispatchEvent(new Event("yw:yarncheck"))}>실 설정으로 돌아가기</button>
+        <button type="button" className="asm-btn asm-yarn" onClick={() => window.dispatchEvent(new Event("yw:yarncheck"))}><span aria-hidden="true">←</span>실 설정으로 돌아가기</button>
         {picked && !repick && !draft.free && !draft.paint && <span className="asm-again">
-          <button type="button" className="nb-link" onClick={() => setRepick(true)}>다른 것 고르기</button>
-          <button type="button" className="nb-link" onClick={resetItem}>처음 값으로</button>
+          <button type="button" className="asm-btn" onClick={() => setRepick(true)}>다른 것 고르기</button>
+          <button type="button" className="asm-btn" onClick={resetItem}>처음 값으로</button>
         </span>}
         {/* Kim: 모양 starts with two ways only - Yarni와 대화하기, 기본형으로 시작하기 (AskInline) - then the parts */}
         {asmPanel}

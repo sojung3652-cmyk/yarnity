@@ -570,10 +570,7 @@ export function WebStitchByNeedle({ draft, patch, n, craft, flatOnly, fit, pp }:
     ?? STITCH_PATTERNS.find(p => p.needle === craft && p.draw === (craft === "knit" ? "kn:" + (draft.stitch ?? "stock") : draft.crochetChart ? "ch:" + draft.crochetChart : "st:" + (draft.crochetStitch ?? "sc")))!;
   const [tab, setTab] = useState<string>(cur?.fam ?? fams[0]);
   const fam = fams.includes(tab) ? tab : fams[0], list = STITCH_PATTERNS.filter(p => p.needle === craft && p.fam === fam);
-  // 무늬 고르기 | 칸으로 그리기 (Kim): the board opens over the work screen; a pattern picked takes the drawn colours off
-  const [mode, setMode] = useState<"pick" | "grid">(draft.motif ? "grid" : "pick"), [board, setBoard] = useState(false);
-  // (phones: Kim's 시안 A - the same board laid out for a narrow screen)
-  const phone = usePhone() === true, grid = !!pp;
+  // (a pattern picked takes the drawn colours off - 무늬 고르기 | 칸으로 그리기, MotifSwitch)
   const pick = (p: StitchPattern) => {
     if (draft.motif) patch({ motif: undefined });
     const [k, v] = (p.draw ?? ":").split(":");
@@ -598,25 +595,7 @@ export function WebStitchByNeedle({ draft, patch, n, craft, flatOnly, fit, pp }:
         </div>
         {flatOnly && <p className="nb-help nb-needle-note">대바늘 도안은 목도리처럼 평평하게 뜨는 편물에서 만들어집니다. 이 모양의 도안은 코바늘로 계산하고, 무늬는 3D 실 설정에서 볼 수 있습니다.</p>}
       </div>
-      {grid && <div className="nb-mgmode">
-        <div className="nb-needle" role="radiogroup" aria-label="무늬 정하는 방법">
-          {([["pick", "무늬 고르기"], ["grid", "칸으로 그리기"]] as const).map(([k, t]) => <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => { setMode(k); if (k === "grid") setBoard(true); }}>{t}</button>)}
-        </div>
-        <small>칸 하나 = {craft === "knit" ? "겉뜨기 1코" : "짧은뜨기 1코"}</small>
-      </div>}
-      {grid && board && typeof document !== "undefined" && createPortal(<MotifGrid draft={draft} patch={patch} pp={pp} craft={craft} phone={phone} onClose={to => { setBoard(false); if (to === "pick") setMode("pick"); }} />, document.querySelector(".yw") ?? document.body)}
-      {grid && mode === "grid" ? (
-        <div className="nb-wg nb-mgsum" aria-live="polite">
-          {draft.motif ? <>
-            <p className="nb-patfit">{`작품에 칸 무늬를 입혔습니다. 반복 단위 ${draft.motif.rep[2]}코 × ${draft.motif.rep[3]}단, 색 ${draft.motif.palette.length}가지, ${(motifParts(pp, draft.item).find(q => q[0] === draft.motif!.part) ?? ["", "전체"])[1]}에 들어갑니다.`}</p>
-            <p className="nb-help">{`작품은 ${craft === "knit" ? "메리야스(겉뜨기)" : "짧은뜨기"}로 뜨고, 도안의 단마다 색 순서가 적힙니다.`}</p>
-          </> : <p className="nb-help">칸 판에서 색을 칠하고 작품에 입히기를 누르면 3D와 도안에 들어갑니다.</p>}
-          <div className="try-btns">
-            <button type="button" className="try-btn" onClick={() => setBoard(true)}>칸 판 열기</button>
-            {draft.motif && <button type="button" className="try-btn is-sub" onClick={() => patch({ motif: undefined })}>입힌 무늬 빼기</button>}
-          </div>
-        </div>
-      ) : <>
+      <MotifSwitch draft={draft} patch={patch} pp={pp} craft={craft}><>
       <div className="nb-tabs nb-famtabs" role="tablist" aria-label={(craft === "knit" ? "대바늘" : "코바늘") + " 무늬 종류"}>
         {fams.map(f => <button key={f} type="button" role="tab" aria-selected={f === fam} onClick={() => setTab(f)}>{f}</button>)}
       </div>
@@ -641,9 +620,39 @@ export function WebStitchByNeedle({ draft, patch, n, craft, flatOnly, fit, pp }:
         </div>
       )}
       {craft === "crochet" && <OwnSteps draft={draft} patch={patch} />}
-      </>}
+      </></MotifSwitch>
     </div>
   );
+}
+
+/** 무늬 고르기 | 칸으로 그리기 (Kim): the two ways, side by side; the board opens over the work screen (a phone's
+ *  laid out as Kim's 시안 A). `children`: what 무늬 고르기 shows. Without a plan only the children. `firstPart`: the
+ *  part a new board starts on (모양's 무늬: the body) */
+export function MotifSwitch({ draft, patch, pp, craft, firstPart, children }: { draft: Draft; patch: Patch; pp?: Plan; craft: "crochet" | "knit"; firstPart?: string; children: ReactNode }) {
+  const [mode, setMode] = useState<"pick" | "grid">(draft.motif ? "grid" : "pick"), [board, setBoard] = useState(false);
+  const phone = usePhone() === true;
+  if (!pp) return <>{children}</>;
+  return (<>
+    <div className="nb-mgmode">
+      <div className="nb-needle" role="radiogroup" aria-label="무늬 정하는 방법">
+        {([["pick", "무늬 고르기"], ["grid", "칸으로 그리기"]] as const).map(([k, t]) => <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => { setMode(k); if (k === "grid") setBoard(true); }}>{t}</button>)}
+      </div>
+      <small>칸 하나 = {craft === "knit" ? "겉뜨기 1코" : "짧은뜨기 1코"}</small>
+    </div>
+    {board && typeof document !== "undefined" && createPortal(<MotifGrid draft={draft} patch={patch} pp={pp} craft={craft} phone={phone} firstPart={firstPart} onClose={to => { setBoard(false); if (to === "pick") setMode("pick"); }} />, document.querySelector(".yw") ?? document.body)}
+    {mode === "grid" ? (
+      <div className="nb-wg nb-mgsum" aria-live="polite">
+        {draft.motif ? <>
+          <p className="nb-patfit">{`작품에 칸 무늬를 입혔습니다. 반복 단위 ${draft.motif.rep[2]}코 × ${draft.motif.rep[3]}단, 색 ${draft.motif.palette.length}가지, ${(motifParts(pp, draft.item).find(q => q[0] === draft.motif!.part) ?? ["", "전체"])[1]}에 들어갑니다.`}</p>
+          <p className="nb-help">{`작품은 ${craft === "knit" ? "메리야스(겉뜨기)" : "짧은뜨기"}로 뜨고, 도안의 단마다 색 순서가 적힙니다.`}</p>
+        </> : <p className="nb-help">칸 판에서 색을 칠하고 작품에 입히기를 누르면 3D와 도안에 들어갑니다.</p>}
+        <div className="try-btns">
+          <button type="button" className="try-btn" onClick={() => setBoard(true)}>칸 판 열기</button>
+          {draft.motif && <button type="button" className="try-btn is-sub" onClick={() => patch({ motif: undefined })}>입힌 무늬 빼기</button>}
+        </div>
+      </div>
+    ) : children}
+  </>);
 }
 
 const OWN_EX = "1단: 짧은뜨기 1, (2코 건너뛰고 한 코에 한길긴뜨기 5, 2코 건너뛰고 짧은뜨기 1)을 끝까지\n2단: 사슬 3, 첫 코에 한길긴뜨기 2, (부채 가운데에 짧은뜨기 1, 짧은뜨기에 한길긴뜨기 5)를 끝까지\n1단과 2단을 반복";
