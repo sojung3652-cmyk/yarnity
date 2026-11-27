@@ -4,11 +4,11 @@
   /* home book: tune here. Lavender book cloth (pastel, no more saturated than the photo's crochet motif),
      its shaded tone, shadow darkness (1 = as designed), film grain over the book and the photo, and the
      softening of the book's rendered edges */
-  --book-lav:#EEBDC7; --book-lav-shade:#DFA6B1; /* the 3D book's cloth: baby pink, as the UI's signature (Kim; it was lavender) */ --book-shadow:1; --grain:.035; --book-soften:.35px;
+  --book-lav:#EBBEC7; --book-lav-shade:#DBA7B1; /* the 3D book's cloth: baby pink, as the UI's signature (Kim; it was lavender) */ --book-shadow:1; --grain:.035; --book-soften:.35px;
   --book-saturate:.68; /* the whole closed book's colour strength (1 = as rendered) */
-  --bg:#F7ECEA; --surface:#FFFFFF; --ink:#3E3430; --muted:#73665F; --line:#EADFD6; --soft:#F2E8E0;
-  --accent:#DBA7B2; --btn:#3A322F; --on-btn:#FFFFFF;
-  --dot:#D3CBC5; --dot-now:#2B2523; --dot-future:#EFEAE5; color-scheme:light;
+  --bg:#F6ECEA; --surface:#FFFFFF; --ink:#3D3430; --muted:#726660; --line:#E9DFD7; --soft:#F1E8E1;
+  --accent:#D8A8B2; --btn:#39322F; --on-btn:#FFFFFF;
+  --dot:#D2CBC6; --dot-now:#2B2523; --dot-future:#EFEAE5; color-scheme:light;
   --sans:"Newsreader","Noto Serif KR",Georgia,"AppleMyungjo",serif;
   --serif:"Newsreader","Noto Serif KR",Georgia,"AppleMyungjo",serif;
 }
@@ -47,7 +47,7 @@ a{color:inherit}
 .lot-copy{margin-left:auto;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
 .pcard-lot .lot-copy{margin-left:2px}
 .lot-copy:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.sw-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(60,40,30,.18)}
+.sw-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(59,40,31,.18)}
 .nav-links{display:flex;gap:4px;align-items:center}
 .nav-links a.l{text-decoration:none;color:var(--ink);opacity:.72;font-size:13px;padding:8px 10px}
 .nav-links a.l:hover,.nav-links a.l[aria-current="page"]{color:var(--ink)}
@@ -73,7 +73,7 @@ a{color:inherit}
 .shot .cap{position:absolute;left:20px;bottom:16px;font-size:12px;color:var(--muted)}
 .hero-foot{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:22px}
 .down{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
-.tagline{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:normal;font-size:13px;font-weight:500;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:#3F3531} /* same type as the "INTELLIGENT CROCHET" captions */
+.tagline{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:normal;font-size:13px;font-weight:500;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:#3E3531} /* same type as the "INTELLIGENT CROCHET" captions */
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-block:40px 0}
 .trio div{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:18px}
 .trio .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -200,31 +200,31 @@ html{overflow-x:clip}
 .hero-desk.is-hidden{visibility:hidden;pointer-events:none}
 /* the book opened over another page (새 도안, Kim: "책만 아래서부터 뜨게"): no home backdrop or logo - the page
    stays, dimmed, and the book alone rises from the bottom (0.55s, ease-out); the page does not scroll */
-.hero-desk.is-overlay{position:fixed;inset:0;left:0;z-index:60;width:100vw;height:100svh;background:rgba(58,46,41,.3);animation:stage-in .5s ease-out}
+.hero-desk.is-overlay{position:fixed;inset:0;left:0;z-index:60;width:100vw;height:100svh;background:rgba(57,46,42,.3);animation:stage-in .5s ease-out}
 .hero-desk.is-overlay .hero-stage{display:none}
 .hero-desk.is-overlay .book3d,.hero-desk.is-overlay .book-css-slot{animation:book-up .9s var(--float-ease)}
-@keyframes stage-in{from{background-color:rgba(58,46,41,0)}}
+@keyframes stage-in{from{background-color:rgba(57,46,42,0)}}
 @keyframes book-up{from{transform:translateY(100svh)}}
 /* closing a floating book: it sinks back down and the dim lifts, then the page it came from is shown */
 .hero-desk.is-sinking{animation:stage-out .7s ease-in forwards}
 .hero-desk.is-sinking .book3d,.hero-desk.is-sinking .book-css-slot{animation:book-down .7s cubic-bezier(.55,0,.75,.4) forwards}
 @keyframes book-down{to{transform:translateY(100svh)}}
-@keyframes stage-out{to{background-color:rgba(58,46,41,0)}}
+@keyframes stage-out{to{background-color:rgba(57,46,42,0)}}
 @media (prefers-reduced-motion:reduce){.hero-desk.is-overlay,.hero-desk.is-overlay .book3d,.hero-desk.is-overlay .book-css-slot,.hero-desk.is-sinking,.hero-desk.is-sinking .book3d,.hero-desk.is-sinking .book-css-slot{animation:none}}
 body:has(.hero-desk.is-overlay){overflow:hidden}
 /* the nav's two buttons as small woven labels in the menu book's colours (Book.css .pg-link): 새 도안 =
    도안 만들기's pastel yellow, 나의 도안집 = its pink; the same weave and stitch colours */
 .nav-links{gap:10px}
-.nav-label{--tilt:-1deg;--lb:#F6EDCB;--ls:#D2BC78;display:inline-flex;padding:3px 2px;border:0;background:none;font:inherit;text-decoration:none;cursor:pointer}
-.nav-label+.nav-label{--tilt:.8deg;--lb:#F5E2E0;--ls:#D9AFAA}
-.nav-label>span{position:relative;display:inline-flex;align-items:center;height:34px;padding:0 20px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13px;font-weight:500;color:#4A3D38;white-space:nowrap;
-  background:repeating-linear-gradient(0deg,rgba(120,90,80,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,80,.045) 0 1px,transparent 1px 3px),var(--lb);
-  box-shadow:0 1px 2px rgba(70,50,40,.14),0 5px 12px rgba(70,50,40,.07);transform:rotate(var(--tilt));transition:transform .18s ease}
+.nav-label{--tilt:-1deg;--lb:#F5EDCE;--ls:#D0BC7D;display:inline-flex;padding:3px 2px;border:0;background:none;font:inherit;text-decoration:none;cursor:pointer}
+.nav-label+.nav-label{--tilt:.8deg;--lb:#F4E2E0;--ls:#D6B0AB}
+.nav-label>span{position:relative;display:inline-flex;align-items:center;height:34px;padding:0 20px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13px;font-weight:500;color:#493D39;white-space:nowrap;
+  background:repeating-linear-gradient(0deg,rgba(118,90,81,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(118,90,81,.045) 0 1px,transparent 1px 3px),var(--lb);
+  box-shadow:0 1px 2px rgba(69,50,41,.14),0 5px 12px rgba(69,50,41,.07);transform:rotate(var(--tilt));transition:transform .18s ease}
 .nav-label>span::before,.nav-label>span::after{content:"";position:absolute;top:6px;bottom:6px;border-left:1.5px dashed var(--ls)}
 .nav-label>span::before{left:7px}.nav-label>span::after{right:7px}
 .nav-label:hover>span,.nav-label[aria-current="page"]>span{transform:rotate(0) translateY(-1px)}
 .nav-label:focus-visible{outline:none}
-.nav-label:focus-visible>span{outline:2px solid #4A3D38;outline-offset:3px}
+.nav-label:focus-visible>span{outline:2px solid #493D39;outline-offset:3px}
 @media (max-width:640px){.nav-label>span{height:30px;padding:0 14px;font-size:12px}.nav-links{gap:4px}}
 @media (prefers-reduced-motion:reduce){.nav-label>span{transition:none}}
 .book-stage-space{height:100svh}
@@ -233,14 +233,14 @@ body:has(#view-new .book-stage-space){overflow:hidden}
 body:has(#view-new .book-stage-space) .wrap > footer{display:none}
 .nav{position:relative;z-index:5}
 /* "만들던 도안을 저장할까요?" (BookProvider): a small paper card over a dimmed desk */
-.leave-bg{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:16px;background:rgba(58,46,41,.28)}
-.leave{width:min(100%,380px);box-sizing:border-box;padding:28px 28px 18px;border-radius:6px;background:#FBF3EA;color:#4A3D38;font-family:"Noto Serif KR",serif;text-align:center;
-  box-shadow:0 20px 50px -20px rgba(50,35,25,.5),0 0 0 1px rgba(222,186,193,.6)}
+.leave-bg{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:16px;background:rgba(57,46,42,.28)}
+.leave{width:min(100%,380px);box-sizing:border-box;padding:28px 28px 18px;border-radius:6px;background:#FAF3EB;color:#493D39;font-family:"Noto Serif KR",serif;text-align:center;
+  box-shadow:0 20px 50px -20px rgba(49,35,26,.5),0 0 0 1px rgba(220,187,193,.6)}
 .leave h2{margin:0 0 10px;font-size:18px;font-weight:600}
-.leave p{margin:0 0 22px;font-size:13.5px;line-height:1.6;color:#6B5C55}
+.leave p{margin:0 0 22px;font-size:13.5px;line-height:1.6;color:#6A5C56}
 .leave-btns{display:flex;flex-direction:column;gap:8px}
 .leave-btns .btn{width:100%;justify-content:center}
-.leave-stay{margin-top:10px;padding:8px 12px;border:0;background:none;font:inherit;font-size:13px;color:#6B5C55;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.leave-stay{margin-top:10px;padding:8px 12px;border:0;background:none;font:inherit;font-size:13px;color:#6A5C56;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* wizard: the same open book as the menu, so the same backdrop as the open menu (.is-open rules below);
    no nav either (Nav.tsx), the book takes the whole screen. The book's soft 0.35px blur is off here: the
    pages are flat paper, and the blur thinned the text pictured on a turning leaf (it then read lighter
@@ -257,8 +257,8 @@ body:has(#view-new .book-stage-space) .wrap > footer{display:none}
    comes close to the photo's border), so no seam shows. */
 .hero-bg{position:absolute;left:23.624%;top:13.317%;width:73.165%;z-index:0;transition:filter .8s ease,transform .8s ease,opacity .8s ease}
 .hero-bg-img{position:static!important;width:100%!important;height:auto!important;display:block;
-  -webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 3%,#000 94%,transparent);
-  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 6%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 3%,#000 94%,transparent);mask-composite:intersect}
+  -webkit-mask-image:linear-gradient(to right,transparent,#000000 6%,#000000 96%,transparent),linear-gradient(to bottom,transparent,#000000 3%,#000000 94%,transparent);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000000 6%,#000000 96%,transparent),linear-gradient(to bottom,transparent,#000000 3%,#000000 94%,transparent);mask-composite:intersect}
 .hero-desk.is-open .hero-bg{filter:brightness(.94) blur(2px);transform:scale(1.02)}
 /* logo block (comp): mark 12.1% from the left, 17.2% wide, centred at 46% of the height; caption under
    it; the text button from 12.1%, 17.2% wide, at 63% of the height */
@@ -268,12 +268,12 @@ body:has(#view-new .book-stage-space) .wrap > footer{display:none}
 .hero-desk.is-open .hero-copy-desk > *{pointer-events:none}
 .hero-logo{position:absolute;margin:0;line-height:0;left:12.1%;width:17.2%;top:calc(46% - 17.2cqw * 579 / 1170 / 2)}
 .hero-logo img,.hero-logo .hero-foil{width:100%;height:auto;display:block;overflow:visible}
-.hero-caption{position:absolute;left:12.1%;width:17.2%;top:calc(46% + 17.2cqw * 579 / 1170 / 2 + 8px);margin:0;text-align:center;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:normal;font-size:max(11px,.6cqw);font-weight:500;line-height:1;letter-spacing:.3em;text-transform:uppercase;color:#3F3531;padding-left:.3em;white-space:nowrap} /* centred on the logo, 8px under it; padding-left balances the trailing letter-spacing */
-.hero-start{position:absolute;left:12.1%;width:max-content;min-width:17.2%;box-sizing:border-box;top:63%;transform:translateY(-50%);margin:0;background:none;border:0;padding:0;border:0;color:#7A6C66;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:italic;font-weight:500;letter-spacing:0;font-size:max(18px,1cqw);line-height:1.1;cursor:pointer;white-space:nowrap;display:flex;align-items:baseline;justify-content:space-between;gap:.6em;transition:color .2s,border-color .2s}
-.hero-start:hover{color:#3E3430} /* soft by default, darkens on hover; no underline. At least the logo's width, grows to fit the label (Kim's call) */
+.hero-caption{position:absolute;left:12.1%;width:17.2%;top:calc(46% + 17.2cqw * 579 / 1170 / 2 + 8px);margin:0;text-align:center;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:normal;font-size:max(11px,.6cqw);font-weight:500;line-height:1;letter-spacing:.3em;text-transform:uppercase;color:#3E3531;padding-left:.3em;white-space:nowrap} /* centred on the logo, 8px under it; padding-left balances the trailing letter-spacing */
+.hero-start{position:absolute;left:12.1%;width:max-content;min-width:17.2%;box-sizing:border-box;top:63%;transform:translateY(-50%);margin:0;background:none;border:0;padding:0;border:0;color:#796C67;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:italic;font-weight:500;letter-spacing:0;font-size:max(18px,1cqw);line-height:1.1;cursor:pointer;white-space:nowrap;display:flex;align-items:baseline;justify-content:space-between;gap:.6em;transition:color .2s,border-color .2s}
+.hero-start:hover{color:#3D3430} /* soft by default, darkens on hover; no underline. At least the logo's width, grows to fit the label (Kim's call) */
 .hero-start .arrow{display:inline-block;flex:none;width:1.05em;height:.53em;align-self:baseline;transition:transform .2s ease}
 .hero-start:hover .arrow{transform:translateX(4px)}
-.hero-start:focus-visible{outline:2px solid #3E3430;outline-offset:6px;border-radius:2px}
+.hero-start:focus-visible{outline:2px solid #3D3430;outline-offset:6px;border-radius:2px}
 /* the 3D book fills the hero; its camera puts the book at its spot on the stage */
 .book3d{position:absolute;inset:0;z-index:2;opacity:0;transition:opacity .6s ease}
 .book3d.ready{opacity:1}
@@ -288,7 +288,7 @@ body:has(#view-new .book-stage-space) .wrap > footer{display:none}
   .hero-stage{left:0;top:0;transform:none;width:100%;height:100%;aspect-ratio:auto}
   .hero-bg{left:0;top:auto;bottom:0;width:100%;height:42svh}
   .hero-bg-img{height:100%!important;object-fit:cover;object-position:70% center;
-    -webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%);-webkit-mask-composite:source-over;mask-image:linear-gradient(to bottom,transparent,#000 30%);mask-composite:add}
+    -webkit-mask-image:linear-gradient(to bottom,transparent,#000000 30%);-webkit-mask-composite:source-over;mask-image:linear-gradient(to bottom,transparent,#000000 30%);mask-composite:add}
   .hero-logo{left:22%;width:56%;top:6svh}
   .hero-caption{left:22%;width:56%;top:calc(6svh + 56vw * 579 / 1170 + 8px);font-size:11px}
   .hero-start{left:50%;width:auto;transform:translateX(-50%);gap:16px;font-size:18px;top:63svh} /* sized to its text, centred */
@@ -297,34 +297,34 @@ body:has(#view-new .book-stage-space) .wrap > footer{display:none}
 }
 
 /* 사진 기록 (components/PhotoLog.tsx): a paper dialog over a dimmed desk */
-.pl-bg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(58,46,41,.32)}
-.pl{width:min(100%,640px);max-height:min(88svh,760px);overflow:auto;box-sizing:border-box;padding:22px 24px 18px;border-radius:6px;background:#FBF3EA;color:#4A3D38;font-family:"Noto Serif KR",serif;
-  box-shadow:0 20px 50px -20px rgba(50,35,25,.5),0 0 0 1px rgba(222,186,193,.6)}
+.pl-bg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(57,46,42,.32)}
+.pl{width:min(100%,640px);max-height:min(88svh,760px);overflow:auto;box-sizing:border-box;padding:22px 24px 18px;border-radius:6px;background:#FAF3EB;color:#493D39;font-family:"Noto Serif KR",serif;
+  box-shadow:0 20px 50px -20px rgba(49,35,26,.5),0 0 0 1px rgba(220,187,193,.6)}
 .pl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
 .pl-head h2{display:flex;flex-direction:column;gap:2px;margin:0;font-size:18px;font-weight:600}
-.pl-head h2 span{font-size:12.5px;font-weight:400;color:#7A6A63}
-.pl-x{width:36px;height:36px;border:0;border-radius:50%;background:none;font-size:22px;line-height:1;color:#6B5C55;cursor:pointer}
-.pl-x:hover{background:rgba(222,186,193,.25)}
-.pl-add{position:relative;display:flex;align-items:center;justify-content:center;height:52px;border:1.5px dashed #E0A6B1;border-radius:4px;background:#FFFBF5;font-size:14px;color:#4A3D38;cursor:pointer}
-.pl-add:hover,.pl-add:focus-visible{background:#F9EEF0;outline:none}
+.pl-head h2 span{font-size:12.5px;font-weight:400;color:#796A64}
+.pl-x{width:36px;height:36px;border:0;border-radius:50%;background:none;font-size:22px;line-height:1;color:#6A5C56;cursor:pointer}
+.pl-x:hover{background:rgba(220,187,193,.25)}
+.pl-add{position:relative;display:flex;align-items:center;justify-content:center;height:52px;border:1.5px dashed #DCA7B1;border-radius:4px;background:#FFFBF6;font-size:14px;color:#493D39;cursor:pointer}
+.pl-add:hover,.pl-add:focus-visible{background:#F8EEF0;outline:none}
 .pl-add input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.pl-err{margin:8px 0 0;font-size:12.5px;color:#A4493D}
+.pl-err{margin:8px 0 0;font-size:12.5px;color:#9E4A3F}
 .pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:16px 0 0;padding:0;list-style:none}
 .pl-grid button{display:flex;flex-direction:column;gap:6px;width:100%;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
-.pl-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;box-shadow:0 1px 2px rgba(60,40,30,.15)}
-.pl-grid span{font-size:12px;color:#7A6A63}
-.pl-grid button:focus-visible img{outline:2px solid #4A3D38;outline-offset:2px}
-.pl-none{margin:18px 0 4px;font-size:13.5px;color:#7A6A63;text-align:center}
-.pl-note{margin:16px 0 0;font-size:11.5px;color:#A08F86;text-align:center}
+.pl-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;box-shadow:0 1px 2px rgba(59,40,31,.15)}
+.pl-grid span{font-size:12px;color:#796A64}
+.pl-grid button:focus-visible img{outline:2px solid #493D39;outline-offset:2px}
+.pl-none{margin:18px 0 4px;font-size:13.5px;color:#796A64;text-align:center}
+.pl-note{margin:16px 0 0;font-size:11.5px;color:#9F8F87;text-align:center}
 .pl-big{margin:0}
-.pl-big img{display:block;width:100%;max-height:62svh;object-fit:contain;border-radius:3px;background:#F2E8DD}
-.pl-big figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:#6B5C55;flex-wrap:wrap}
-.pl-big button{margin-left:10px;padding:6px 4px;border:0;background:none;font:inherit;font-size:13px;color:#4A3D38;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.pl-big button.danger{color:#A4493D}
+.pl-big img{display:block;width:100%;max-height:62svh;object-fit:contain;border-radius:3px;background:#F1E8DE}
+.pl-big figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:#6A5C56;flex-wrap:wrap}
+.pl-big button{margin-left:10px;padding:6px 4px;border:0;background:none;font:inherit;font-size:13px;color:#493D39;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pl-big button.danger{color:#9E4A3F}
 
 /* Pages out of the book float in (Kim's pick): the sheet rises 16px into place over 0.45s while its
    shadow deepens (ease-out); its contents follow 0.04s apart. Still afterwards. Off with reduced motion. */
-@keyframes float-in{from{opacity:0;transform:translateY(16px);box-shadow:0 0 0 rgba(70,50,40,0)}}
+@keyframes float-in{from{opacity:0;transform:translateY(16px);box-shadow:0 0 0 rgba(69,50,41,0)}}
 @keyframes float-in-soft{from{opacity:0;transform:translateY(10px)}}
 .ps-sheet,.tk-sheet-page,.mine-head,.mine-tools,.mc{animation:float-in var(--float) var(--float-ease) backwards}
 .ps-head,.ps-boxes,.ps-part,.tk-chart,.tk-side,.ps-actions,.tk-head,.tk-progress{animation:float-in-soft var(--float) var(--float-ease) backwards}
@@ -379,12 +379,12 @@ body:has(.hero-desk.is-open) #view-home .hero-foot{opacity:0}
    it never stretches; the book and the logo stay their own layers above it, moving as before. The yarn photo
    backdrop of the home (.hero-bg) gave way to it. Phones keep theirs (components/mobile/mobile.css). ==== */
 @media (min-width:768px){
-  html body,html body:has(.gl){background:#F3EADF url(/pic/bg-stars-web.webp) center center / cover no-repeat fixed}
+  html body,html body:has(.gl){background:#F2EAE0 url(/pic/bg-stars-web.webp) center center / cover no-repeat fixed}
   .hero-bg{display:none}
   /* the home stage lets the linen through (not when it dims another page under the risen book) */
   .hero-desk:not(.is-overlay){background:transparent}
   /* the 3D book in ivory (Kim; it was baby pink): its cloth, the ribbon tab and the menu book's cover follow */
-  :root{--book-lav:#EEE5D3;--book-lav-shade:#DCCDB3}
+  :root{--book-lav:#EDE5D4;--book-lav-shade:#DBCDB5}
 }
 
 /* 나의 도안집 and the glossary on wide screens (Kim, a try): their wordmark in the nav's middle instead of Yarnity,
@@ -398,14 +398,14 @@ body:has(.hero-desk.is-open) #view-home .hero-foot{opacity:0}
 /* 완성 도안 / 따라 뜨기 on wide screens (Kim): only a ··· at the right; its menu is a small sheet of paper */
 .nav.is-sheet{display:flex;justify-content:flex-end}
 .nav-more{position:relative}
-.nav-more-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#4A3E3A;cursor:pointer}
+.nav-more-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#493E3B;cursor:pointer}
 .nav-more-btn svg{width:22px;height:22px}
 .nav-more-btn:hover,.nav-more-btn[aria-expanded="true"]{background:rgba(255,254,251,.7)}
-.nav-more-btn:focus-visible{outline:2px solid #4A3D38;outline-offset:2px}
+.nav-more-btn:focus-visible{outline:2px solid #493D39;outline-offset:2px}
 .nav-more-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:170px;padding:6px;border-radius:10px;background:#FFFEFB;
-  box-shadow:-5px 8px 22px -10px rgba(70,56,40,.32),0 0 0 1px rgba(176,141,87,.22);animation:float-in-soft .22s var(--float-ease) both}
-.nav-more-menu button{display:block;width:100%;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:none;text-align:left;font:500 13.5px/1 "Noto Serif KR",serif;color:#443B3B;cursor:pointer}
-.nav-more-menu button:hover,.nav-more-menu button:focus-visible{background:#F6E8E7;outline:none}
+  box-shadow:-5px 8px 22px -10px rgba(69,56,41,.32),0 0 0 1px rgba(173,141,92,.22);animation:float-in-soft .22s var(--float-ease) both}
+.nav-more-menu button{display:block;width:100%;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:none;text-align:left;font:500 13.5px/1 "Noto Serif KR",serif;color:#433B3B;cursor:pointer}
+.nav-more-menu button:hover,.nav-more-menu button:focus-visible{background:#F5E8E7;outline:none}
 /* the footer wordmark waits a moment on a fresh load: a page drawn in the browser (the glossary) is still empty at
    first, which left the footer just under the nav for an instant - read as an after-image of the logo (Kim) */
 footer{animation:foot-in .4s ease 1.2s backwards}
@@ -415,22 +415,22 @@ body:has(.hero-desk.is-overlay) .wrap > footer{display:none}
 /* a plain warm ivory #F6F0E4 behind the web's inner pages instead of the starry linen (Kim, to try) - My Page,
    뜨개 사전, 도안 보기, 따라 뜨기; the home (the opening) and the book keep theirs, phones keep theirs */
 @media (min-width:768px){
-  html body:has(.my),html body:has(.gl-wide),html body:has(.ps-main),html body:has(.tk-main){background:#F6F0E4}
+  html body:has(.my),html body:has(.gl-wide),html body:has(.ps-main),html body:has(.tk-main){background:#F6F0E5}
   html body:has(.my) .my-bg{display:none}
   html body .ps-main::before{background:none}
 }
 /* the web's foot (Kim): the glinting wordmark (SparkleLogo, as the nav had) a size up, INTELLIGENT CROCHET under it */
 .wrap>footer{display:flex;flex-direction:column;align-items:center}
 .foot-logo{width:150px}
-.foot-cap{margin:7px 0 0;padding-left:.3em;font:600 9px/1 var(--font-cormorant),"Cormorant Garamond",serif;letter-spacing:.3em;text-transform:uppercase;color:#8A7258}
+.foot-cap{margin:7px 0 0;padding-left:.3em;font:600 9px/1 var(--font-cormorant),"Cormorant Garamond",serif;letter-spacing:.3em;text-transform:uppercase;color:#88725A}
 
 /* the metal X (components/GoldX) on every close button, app and web (Kim): one default size; the book ribbons size theirs */
 .gold-x{display:block;width:18px;height:18px;margin:auto;flex:none}
 
 /* popups (Kim: the site's own labels): a plain linen card; its choices are the book's cloth labels */
-.leave{background:repeating-linear-gradient(0deg,rgba(150,120,90,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(150,120,90,.04) 0 1px,transparent 1px 3px),#F6EFE2;
-  border:1px solid #E6DAC6;border-radius:3px;box-shadow:-4px 10px 26px -10px rgba(60,42,34,.4)}
-.leave h2{color:#3E3430}
+.leave{background:repeating-linear-gradient(0deg,rgba(148,120,93,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,120,93,.04) 0 1px,transparent 1px 3px),#F5EFE3;
+  border:1px solid #E5DAC8;border-radius:3px;box-shadow:-4px 10px 26px -10px rgba(59,42,35,.4)}
+.leave h2{color:#3D3430}
 .leave-btns{align-items:center;gap:4px}
 .leave-btns .cloth-label{width:100%}.leave-btns .cloth-face{width:100%;justify-content:center;font-size:14px}
 /* 고치기 straight into the 3D: the book underneath stays out of sight (lib/edit3d) */
@@ -440,4 +440,4 @@ html.y-edit3d #book{visibility:hidden}
 @keyframes sink-cover{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sink-cover{animation:none}}
 .sink-cover{display:grid;place-items:center;z-index:200} /* over the book: the pattern is coming */
-.sink-making{margin:0;font-family:"Noto Serif KR",serif;font-size:15px;color:#7A6A63}
+.sink-making{margin:0;font-family:"Noto Serif KR",serif;font-size:15px;color:#796A64}

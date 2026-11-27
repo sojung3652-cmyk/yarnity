@@ -2,39 +2,39 @@
    page #F7EDEB, ivory #FFFDF8, words #3F3532 / #6B5D55, baby pink #E2A9B3 for what is chosen (Kim: no lavender left), mocha #4A3830 for
    the send button, the gold-thread star, cloth patches; Noto Serif KR / Noto Sans KR. Light from the upper
    right: shadows fall to the lower left. Type never under 11px; touch areas 44 x 44 on phones; the box 16px. */
-.aic-root{--ink:#3F3532;--ink2:#6B5D55;--ink3:#8C7E74;--ivory:#FFFDF8;--blush:#F7EDEB;--lav:#E2A9B3;--mocha:#4A3830;--line:rgba(138,114,88,.3);
+.aic-root{--ink:#3E3532;--ink2:#6A5D56;--ink3:#8B7E75;--ivory:#FFFDF8;--blush:#F6EDEB;--lav:#DEAAB3;--mocha:#493831;--line:rgba(136,114,90,.3);
   position:fixed;inset:0;z-index:140;font-family:"Noto Serif KR",serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 .aic-root button{font:inherit;color:inherit}
 .aic-root .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.aic-dim{position:fixed;inset:0;background:rgba(60,42,34,.3);animation:aic-fade .2s ease}
+.aic-dim{position:fixed;inset:0;background:rgba(59,42,35,.3);animation:aic-fade .2s ease}
 .aic-panel{position:absolute;display:flex;overflow:hidden;background:var(--blush)}
-.aic-star{flex:none;display:block;object-fit:contain;filter:drop-shadow(-1px 1px 1px rgba(90,60,20,.3))}
+.aic-star{flex:none;display:block;object-fit:contain;filter:drop-shadow(-1px 1px 1px rgba(88,60,23,.3))}
 .aic-icon{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:none;cursor:pointer;color:var(--ink2)}
 .aic-icon svg{width:21px;height:21px}
-.aic-icon:hover{background:rgba(110,83,80,.08);color:var(--ink)}
+.aic-icon:hover{background:rgba(108,83,81,.08);color:var(--ink)}
 .aic-root :focus-visible{outline:2px solid var(--lav);outline-offset:2px}
 .aic-grow{flex:1}
-.aic-root .danger{color:#B04040}
+.aic-root .danger{color:#A94242}
 
 /* ---- wide screens: a panel from the right (760px), or the whole window (/ai) ---- */
-.aic-root.is-wide .aic-panel{top:0;right:0;bottom:0;width:min(760px,100vw);box-shadow:-10px 0 30px rgba(60,42,34,.18);animation:aic-in .28s cubic-bezier(.22,.61,.36,1)}
+.aic-root.is-wide .aic-panel{top:0;right:0;bottom:0;width:min(760px,100vw);box-shadow:-10px 0 30px rgba(59,42,35,.18);animation:aic-in .28s cubic-bezier(.22,.61,.36,1)}
 .aic-root.is-wide.is-page .aic-panel{left:0;width:auto;box-shadow:none;animation:none}
 .aic-right{position:relative;flex:1;min-width:0;display:flex}
 .aic-right .aic-chat{flex:1}
 
 /* ---- phones: a sheet from the bottom, put away by pulling its top down; inside 도안 만들기 a half sheet ---- */
 .aic-root.is-phone .aic-panel{inset:auto 0 0 0;flex-direction:column;height:calc(100dvh - env(safe-area-inset-top,0px) - 28px);padding-top:12px;box-sizing:border-box;
-  border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(60,42,34,.18);animation:aic-rise .32s cubic-bezier(.22,.61,.36,1);transition:transform .22s ease,height .25s ease}
+  border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(59,42,35,.18);animation:aic-rise .32s cubic-bezier(.22,.61,.36,1);transition:transform .22s ease,height .25s ease}
 .aic-root.is-phone.is-page .aic-panel{inset:0;height:auto;padding-top:env(safe-area-inset-top,0px);border-radius:0;box-shadow:none;animation:none}
 .aic-root.is-sheet .aic-panel{height:min(560px,62dvh)}
-.aic-handle{position:absolute;left:50%;top:5px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#DCCFC6}
+.aic-handle{position:absolute;left:50%;top:5px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#DBCFC7}
 .aic-root.is-sinking .aic-panel{transform:translateY(100%)!important;transition:transform .22s cubic-bezier(.5,0,.75,0)!important}
 .aic-root.is-sinking .aic-back{opacity:0;transition:opacity .22s ease}
 .aic-root.is-phone .aic-icon{width:44px;height:44px}
 @keyframes aic-rise{from{transform:translateY(100%)}}
 
 /* ---- the conversations: a sidebar (wide; 260px, folded 56px) or a drawer (phones; 85%) ---- */
-.aic-side{flex:none;display:flex;flex-direction:column;width:260px;min-height:0;box-sizing:border-box;padding:10px 10px 12px;background:#F2E5E2;border-right:1px solid #E7D9D4;transition:width .2s ease}
+.aic-side{flex:none;display:flex;flex-direction:column;width:260px;min-height:0;box-sizing:border-box;padding:10px 10px 12px;background:#F1E5E2;border-right:1px solid #E6D9D5;transition:width .2s ease}
 .aic-side.is-folded{width:56px;padding:10px 8px;align-items:center}
 .aic-side-top{display:flex;align-items:center;gap:4px;min-height:40px}
 .aic-side-top .aic-icon:last-child{margin-left:auto}
@@ -46,7 +46,7 @@
 .aic-arch-head svg{width:18px;height:18px;color:var(--ink2)}
 .aic-arch-head b{flex:1;font:700 14px/1.3 "Noto Serif KR",serif}
 .aic-arch-head span{font-size:12px;color:var(--ink3)}
-.aic-search{display:flex;align-items:center;gap:8px;height:38px;margin:10px 0 0;padding:0 12px;border-radius:10px;background:rgba(255,253,248,.8);box-shadow:inset 0 0 0 1px #E4D6CE}
+.aic-search{display:flex;align-items:center;gap:8px;height:38px;margin:10px 0 0;padding:0 12px;border-radius:10px;background:rgba(255,253,248,.8);box-shadow:inset 0 0 0 1px #E3D6CF}
 .aic-search svg{flex:none;width:16px;height:16px;color:var(--ink3)}
 .aic-search input{flex:1;min-width:0;border:0;background:none;font:14px/1 "Noto Serif KR",serif;color:var(--ink);outline:none}
 .aic-search:focus-within{box-shadow:inset 0 0 0 1.5px var(--lav)}
@@ -59,21 +59,21 @@
 .aic-row-main:hover{background:rgba(255,253,248,.55)}
 .aic-row.is-on .aic-row-main{background:var(--ivory);border-left-color:var(--lav);border-radius:0 8px 8px 0}
 .aic-row-title{flex:1;min-width:0;font-size:14px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.aic-linkdot{flex:none;width:6px;height:6px;border-radius:50%;background:#E2A9B3}
+.aic-linkdot{flex:none;width:6px;height:6px;border-radius:50%;background:#DEAAB3}
 .aic-row-more{position:absolute;right:4px;top:50%;width:28px;height:28px;margin-top:-14px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:none;color:var(--ink2);cursor:pointer;opacity:0}
 .aic-row-more svg{width:17px;height:17px}
 .aic-row:hover .aic-row-more,.aic-row.is-menu .aic-row-more,.aic-row-more:focus-visible{opacity:1}
-.aic-row-more:hover{background:rgba(110,83,80,.1)}
+.aic-row-more:hover{background:rgba(108,83,81,.1)}
 .aic-row-rename input,.aic-title-rename input{width:100%;height:34px;box-sizing:border-box;padding:0 10px;border:1.5px solid var(--lav);border-radius:8px;background:var(--ivory);font:14px/1 "Noto Serif KR",serif;color:var(--ink);outline:none}
-.aic-pop{position:absolute;right:4px;top:calc(100% + 2px);z-index:6;display:flex;flex-direction:column;min-width:168px;padding:6px;border-radius:10px;background:var(--ivory);box-shadow:-4px 8px 20px rgba(60,42,34,.2)}
+.aic-pop{position:absolute;right:4px;top:calc(100% + 2px);z-index:6;display:flex;flex-direction:column;min-width:168px;padding:6px;border-radius:10px;background:var(--ivory);box-shadow:-4px 8px 20px rgba(59,42,35,.2)}
 .aic-pop button{min-height:36px;padding:0 12px;border:0;border-radius:6px;background:none;text-align:left;font-size:13.5px;cursor:pointer}
-.aic-pop button:hover{background:#F6EEE6}
+.aic-pop button:hover{background:#F5EEE7}
 .aic-archbtn{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:6px;padding:0 8px;border:0;border-radius:8px;background:none;font-size:13px;color:var(--ink2);cursor:pointer}
 .aic-archbtn svg{width:17px;height:17px}
 .aic-archbtn:hover{background:rgba(255,253,248,.6)}
 /* phones: the drawer from the left */
-.aic-drawer-dim{position:absolute;inset:0;z-index:8;background:rgba(60,42,34,.3);animation:aic-fade .2s ease}
-.aic-drawer{position:absolute;left:0;top:0;bottom:0;width:85%;display:flex;box-shadow:6px 0 24px rgba(60,42,34,.2);animation:aic-slide .24s cubic-bezier(.22,.61,.36,1)}
+.aic-drawer-dim{position:absolute;inset:0;z-index:8;background:rgba(59,42,35,.3);animation:aic-fade .2s ease}
+.aic-drawer{position:absolute;left:0;top:0;bottom:0;width:85%;display:flex;box-shadow:6px 0 24px rgba(59,42,35,.2);animation:aic-slide .24s cubic-bezier(.22,.61,.36,1)}
 .aic-drawer .aic-side{width:100%;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 14px);border-right:0}
 .aic-drawer .aic-row-main{min-height:44px;padding-right:10px}
 .aic-drawer .aic-search input{font-size:16px}
@@ -85,30 +85,30 @@
 .aic-root.is-phone .aic-bar{padding:4px 6px}
 .aic-title{flex:1;min-width:0;padding:6px 8px;border:0;border-radius:8px;background:none;font:600 15px/1.3 "Noto Serif KR",serif;color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .aic-title:disabled{cursor:default;color:var(--ink2)}
-.aic-title:not(:disabled):hover{background:rgba(110,83,80,.07)}
+.aic-title:not(:disabled):hover{background:rgba(108,83,81,.07)}
 .aic-root.is-phone .aic-title{text-align:center}
 .aic-title-rename{flex:1;min-width:0}
 .aic-bar-end{display:flex;align-items:center;gap:2px}
 .aic-full{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:0;border-radius:8px;background:none;font-size:13px;color:var(--ink2);cursor:pointer}
 .aic-full svg{width:16px;height:16px}
-.aic-full:hover{background:rgba(110,83,80,.08);color:var(--ink)}
+.aic-full:hover{background:rgba(108,83,81,.08);color:var(--ink)}
 .aic-msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px 20px}
 .aic-root.is-phone .aic-msgs{padding:6px 16px 16px}
 .aic-col{width:100%;max-width:680px;margin:0 auto}
 .aic-msgs>.aic-col{min-height:100%;display:flex;flex-direction:column;gap:24px}
 .aic-item{display:flex;flex-direction:column;gap:24px}
 .aic-date{display:flex;align-items:center;gap:12px;margin:0;font-size:11.5px;color:var(--ink3)}
-.aic-date::before,.aic-date::after{content:"";flex:1;height:1px;background:#E8DCD6}
+.aic-date::before,.aic-date::after{content:"";flex:1;height:1px;background:#E7DCD7}
 /* my message: a pink linen bubble on the right */
 .aic-me{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;max-width:80%}
 .aic-me-bubble{padding:10px 15px;border-radius:16px;-webkit-touch-callout:none;
-  background:repeating-linear-gradient(0deg,rgba(150,100,100,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(150,100,100,.04) 0 1px,transparent 1px 3px),#F1DBD9}
+  background:repeating-linear-gradient(0deg,rgba(147,101,101,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(147,101,101,.04) 0 1px,transparent 1px 3px),#F0DBDA}
 .aic-me-bubble p{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap}
 .aic-me-bubble img{display:block;max-width:100%;max-height:200px;margin-bottom:8px;border-radius:10px}
 .aic-acts{display:flex;gap:2px;margin-top:4px}
 .aic-acts button{display:flex;align-items:center;gap:4px;height:28px;padding:0 7px;border:0;border-radius:6px;background:none;font-size:13px;color:var(--ink3);cursor:pointer}
 .aic-acts button svg{width:15px;height:15px}
-.aic-acts button:hover:not(:disabled){background:rgba(110,83,80,.08);color:var(--ink)}
+.aic-acts button:hover:not(:disabled){background:rgba(108,83,81,.08);color:var(--ink)}
 .aic-acts button:disabled{opacity:.4;cursor:default}
 .aic-me-acts{opacity:0;transition:opacity .15s}
 .aic-me:hover .aic-me-acts,.aic-me:focus-within .aic-me-acts,.aic-me.is-acts .aic-me-acts{opacity:1}
@@ -119,8 +119,8 @@
 .aic-edit{align-self:stretch;margin-left:10%;padding:10px 12px;border-radius:16px;background:var(--ivory);box-shadow:inset 0 0 0 1.5px var(--lav)}
 .aic-edit textarea{width:100%;box-sizing:border-box;border:0;background:none;resize:vertical;font:15px/1.6 "Noto Serif KR",serif;color:var(--ink);outline:none}
 .aic-edit div{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
-.aic-edit button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:#EFE6DC;font-size:13px;cursor:pointer}
-.aic-edit .is-go{background:var(--mocha);color:#fff}
+.aic-edit button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:#EEE6DD;font-size:13px;cursor:pointer}
+.aic-edit .is-go{background:var(--mocha);color:#ffffff}
 .aic-edit .is-go:disabled{opacity:.4}
 /* the AI: no bubble, the whole width, the star at the upper left */
 .aic-ai{display:flex;gap:12px;align-items:flex-start}
@@ -132,10 +132,10 @@
 .md ul,.md ol{margin:0 0 10px;padding-left:22px}
 .md li{margin:2px 0}
 .md b{font-weight:700}
-.md code{padding:1px 5px;border-radius:4px;background:rgba(110,83,80,.08);font-size:.92em}
+.md code{padding:1px 5px;border-radius:4px;background:rgba(108,83,81,.08);font-size:.92em}
 .md-table{max-width:100%;overflow-x:auto;margin:0 0 10px}
 .md table{border-collapse:collapse;font-size:14px;line-height:1.5}
-.md th,.md td{padding:6px 10px;border:1px solid #E4D6CE;text-align:left;vertical-align:top}
+.md th,.md td{padding:6px 10px;border:1px solid #E3D6CF;text-align:left;vertical-align:top}
 .md th{background:rgba(255,253,248,.8);font-weight:600}
 .aic-thinking{margin:0;font-size:15px;line-height:1.75;color:var(--ink2)}
 .aic-dots{display:inline-flex;gap:3px;margin-left:2px;vertical-align:middle}
@@ -151,15 +151,15 @@
 .aic-chips button:disabled,.aic-starters button:disabled{opacity:.5;cursor:default}
 .aic-root.is-phone .aic-chips button,.aic-root.is-phone .aic-starters button{min-height:40px}
 /* the proposal: a cream patch (unchanged) */
-.aic-prop{margin-top:12px;padding:6px 8px;border-style:solid;border-width:14px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 14px stretch;filter:drop-shadow(-1.5px 2px 1.5px rgba(90,62,44,.14))}
-.aic-prop-kick{margin:0;font-size:11.5px;letter-spacing:.04em;color:#8A7258}
+.aic-prop{margin-top:12px;padding:6px 8px;border-style:solid;border-width:14px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 14px stretch;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.14))}
+.aic-prop-kick{margin:0;font-size:11.5px;letter-spacing:.04em;color:#88725A}
 .aic-prop ul{margin:6px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.6}
 .aic-prop li span{color:var(--ink2)}
-.aic-prop s{color:#9A8B82}
+.aic-prop s{color:#998B83}
 .aic-prop-note{margin:6px 0 0;font-size:12px;color:var(--ink2)}
 .aic-prop-ask{margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--ink)}
 .aic-prop-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.aic-prop-done{margin:8px 0 0;font-size:13px;font-weight:600;color:#5E7A4C}
+.aic-prop-done{margin:8px 0 0;font-size:13px;font-weight:600;color:#5F794F}
 
 /* a new conversation: the star, the question, the box in the middle */
 .aic-fresh{display:flex;flex-direction:column;align-items:center;margin:auto 0;padding:24px 0 8vh;text-align:center}
@@ -176,52 +176,52 @@
 .aic-compose.is-landing{animation:aic-land .25s cubic-bezier(.22,.61,.36,1)}
 @keyframes aic-land{from{transform:translateY(-30vh);opacity:.6}}
 .aic-box{display:flex;flex-direction:column;padding:12px 12px 10px 16px;border:1px solid var(--line);border-radius:18px;background:var(--ivory);
-  box-shadow:-2px 4px 12px -6px rgba(70,48,34,.25);text-align:left;transition:border-color .15s}
+  box-shadow:-2px 4px 12px -6px rgba(69,48,35,.25);text-align:left;transition:border-color .15s}
 .aic-box:focus-within{border-color:var(--lav)}
 .aic-box textarea{display:block;width:100%;min-height:28px;max-height:196px;box-sizing:border-box;padding:2px 0;border:0;background:none;
   font:16px/24px "Noto Serif KR",serif;color:var(--ink);resize:none;outline:none;overflow-y:auto}
-.aic-box textarea::placeholder{color:#A89A90}
+.aic-box textarea::placeholder{color:#A79A91}
 .aic-thumbs{display:flex;gap:8px;margin-bottom:8px}
 .aic-thumbs span{position:relative;display:block;width:64px;height:64px}
 .aic-thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line)}
-.aic-thumbs button{position:absolute;right:-6px;top:-6px;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:var(--mocha);color:#fff;cursor:pointer}
+.aic-thumbs button{position:absolute;right:-6px;top:-6px;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:var(--mocha);color:#ffffff;cursor:pointer}
 .aic-thumbs button svg{width:13px;height:13px}
 .aic-box-row{display:flex;align-items:center;gap:8px;margin-top:8px;min-width:0}
 .aic-plus{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2);cursor:pointer}
 .aic-plus svg{width:18px;height:18px}
 .aic-plus:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--lav)}
-.aic-ctag{display:inline-flex;align-items:center;gap:5px;min-width:0;height:28px;padding:0 4px 0 9px;border-radius:999px;background:rgba(224,170,174,.28);color:#8A4A55;font-size:12px}
+.aic-ctag{display:inline-flex;align-items:center;gap:5px;min-width:0;height:28px;padding:0 4px 0 9px;border-radius:999px;background:rgba(221,171,175,.28);color:#864B55;font-size:12px}
 .aic-ctag>svg{flex:none;width:15px;height:15px}
 .aic-ctag>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.aic-ctag button{flex:none;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:none;color:#8A4A55;cursor:pointer}
+.aic-ctag button{flex:none;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:none;color:#864B55;cursor:pointer}
 .aic-ctag button svg{width:13px;height:13px}
-.aic-ctag button:hover{background:rgba(138,74,85,.12)}
-.aic-send{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--mocha);color:#fff;cursor:pointer;transition:opacity .15s}
+.aic-ctag button:hover{background:rgba(134,75,85,.12)}
+.aic-send{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--mocha);color:#ffffff;cursor:pointer;transition:opacity .15s}
 .aic-send svg{width:18px;height:18px}
 .aic-send:disabled{opacity:.3;cursor:default}
 .aic-root.is-phone .aic-send,.aic-root.is-phone .aic-plus{width:38px;height:38px}
-.aic-down{position:absolute;left:50%;top:-50px;z-index:2;display:grid;place-items:center;width:36px;height:36px;margin-left:-18px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--ivory);color:var(--ink2);box-shadow:-2px 4px 10px -4px rgba(70,48,34,.3);cursor:pointer}
+.aic-down{position:absolute;left:50%;top:-50px;z-index:2;display:grid;place-items:center;width:36px;height:36px;margin-left:-18px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--ivory);color:var(--ink2);box-shadow:-2px 4px 10px -4px rgba(69,48,35,.3);cursor:pointer}
 .aic-down svg{width:18px;height:18px}
-.aic-offline{max-width:680px;margin:0 auto 8px;padding:6px 12px;border-radius:8px;background:#F3D9D8;color:#8A3434;font-size:12.5px;text-align:center}
+.aic-offline{max-width:680px;margin:0 auto 8px;padding:6px 12px;border-radius:8px;background:#F1D9D9;color:#853535;font-size:12.5px;text-align:center}
 .aic-offline.is-float{position:absolute;left:20px;right:20px;bottom:16px}
 
 /* ---- sheets over it: a row's menu (phones), linking a work, the delete question ---- */
 .aic-menu-dim{display:flex;align-items:flex-end;justify-content:center;z-index:2}
-.aic-menu{width:100%;max-width:520px;max-height:80dvh;overflow-y:auto;box-sizing:border-box;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:18px 18px 0 0;background:#FBF6EF;box-shadow:0 -6px 24px rgba(60,42,34,.18);animation:aic-up .25s ease}
-.aic-grip{display:block;width:40px;height:4px;margin:0 auto 12px;border-radius:2px;background:#DCCFC6}
-.aic-mi{display:flex;align-items:center;width:100%;min-height:50px;padding:0 4px;border:0;border-bottom:1px solid #EDE2DA;background:none;font:500 15px/1.3 "Noto Serif KR",serif;text-align:left;cursor:pointer}
+.aic-menu{width:100%;max-width:520px;max-height:80dvh;overflow-y:auto;box-sizing:border-box;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:18px 18px 0 0;background:#FBF6F0;box-shadow:0 -6px 24px rgba(59,42,35,.18);animation:aic-up .25s ease}
+.aic-grip{display:block;width:40px;height:4px;margin:0 auto 12px;border-radius:2px;background:#DBCFC7}
+.aic-mi{display:flex;align-items:center;width:100%;min-height:50px;padding:0 4px;border:0;border-bottom:1px solid #ECE2DB;background:none;font:500 15px/1.3 "Noto Serif KR",serif;text-align:left;cursor:pointer}
 .aic-mi:last-child{border-bottom:0}
 .aic-menu-title{margin:0 0 6px;font:600 14px/1.4 "Noto Serif KR",serif;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.aic-link button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:50px;padding:8px 4px;border:0;border-bottom:1px solid #EDE2DA;background:none;text-align:left;cursor:pointer}
-.aic-link button[aria-pressed="true"] b{color:#8A4A55}
+.aic-link button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:50px;padding:8px 4px;border:0;border-bottom:1px solid #ECE2DB;background:none;text-align:left;cursor:pointer}
+.aic-link button[aria-pressed="true"] b{color:#864B55}
 .aic-link b{font:600 14px/1.3 "Noto Serif KR",serif}
 .aic-link span{font-size:12px;color:var(--ink2)}
 .aic-ask-dim{display:grid;place-items:center;z-index:3}
-.aic-ask{width:min(320px,calc(100vw - 48px));padding:20px;border-radius:14px;background:#FBF6EF;box-shadow:-6px 10px 30px rgba(60,42,34,.25)}
+.aic-ask{width:min(320px,calc(100vw - 48px));padding:20px;border-radius:14px;background:#FBF6F0;box-shadow:-6px 10px 30px rgba(59,42,35,.25)}
 .aic-ask p{margin:0;font:500 15px/1.5 "Noto Serif KR",serif}
 .aic-ask div{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-.aic-ask button{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#EFE6DC;cursor:pointer;font-size:14px}
-.aic-ask button.danger{background:#F3D9D8;color:#9B3A3A;font-weight:600}
+.aic-ask button{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#EEE6DD;cursor:pointer;font-size:14px}
+.aic-ask button.danger{background:#F1D9D9;color:#953C3C;font-weight:600}
 @media (min-width:768px){.aic-menu-dim{align-items:center}.aic-menu{border-radius:14px;padding-bottom:18px}.aic-grip{display:none}}
 
 @keyframes aic-fade{from{opacity:0}}
@@ -236,16 +236,16 @@
 .aic-row-del{position:absolute;right:34px;top:50%;width:28px;height:28px;margin-top:-14px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:none;color:var(--ink2);cursor:pointer;opacity:0}
 .aic-row-del svg{width:16px;height:16px}
 .aic-row:hover .aic-row-del,.aic-row.is-menu .aic-row-del,.aic-row-del:focus-visible{opacity:1}
-.aic-row-del:hover{background:rgba(176,64,64,.1);color:#B04040}
+.aic-row-del:hover{background:rgba(169,66,66,.1);color:#A94242}
 /* phones: a row swiped left shows 보관 / 삭제 under it */
 .aic-root.is-phone .aic-row{overflow:hidden}
-.aic-root.is-phone .aic-row-main{position:relative;z-index:1;background:#F2E5E2;transition:transform .22s cubic-bezier(.22,.61,.36,1)}
+.aic-root.is-phone .aic-row-main{position:relative;z-index:1;background:#F1E5E2;transition:transform .22s cubic-bezier(.22,.61,.36,1)}
 .aic-root.is-phone .aic-row.is-on .aic-row-main{background:var(--ivory)}
 .aic-root.is-phone .aic-row.is-slid .aic-row-main{transform:translateX(-136px)}
 .aic-row-acts{position:absolute;right:0;top:0;bottom:0;display:flex}
 .aic-row-acts button{width:68px;border:0;font-size:13px;font-weight:600;cursor:pointer}
-.aic-row-acts .is-arch{background:rgba(224,170,174,.28);color:#8A4A55}
-.aic-row-acts .is-del{background:#F3D9D8;color:#9B3A3A}
+.aic-row-acts .is-arch{background:rgba(221,171,175,.28);color:#864B55}
+.aic-row-acts .is-del{background:#F1D9D9;color:#953C3C}
 @media (prefers-reduced-motion:reduce){.aic-root.is-phone .aic-row-main{transition:none}}
 
 /* ---- wide screens: a small floating window at the upper right (Kim), the phone's chat inside ----
@@ -254,11 +254,11 @@
 .aic-root.is-win{pointer-events:none}
 .aic-root.is-win .aic-panel,.aic-root.is-win .aic-dim{pointer-events:auto}
 .aic-root.is-win .aic-panel{top:22px;right:24px;bottom:auto;left:auto;width:400px;height:min(650px,calc(100vh - 44px));flex-direction:column;
-  border-radius:16px;background:#FBF6EF;box-shadow:0 0 0 1px rgba(168,130,58,.16),-18px 24px 48px -14px rgba(60,42,34,.42);
+  border-radius:16px;background:#FBF6F0;box-shadow:0 0 0 1px rgba(165,130,64,.16),-18px 24px 48px -14px rgba(59,42,35,.42);
   animation:aic-win-in .2s cubic-bezier(.22,.61,.36,1);transition:transform .2s ease-in,opacity .2s ease-in}
 .aic-root.is-win.is-sinking .aic-panel{transform:translateY(12px);opacity:0}
 @keyframes aic-win-in{from{transform:translateY(12px);opacity:0}}
-.aic-root.is-win .aic-bar{min-height:52px;padding:0 8px;gap:2px;border-bottom:1px solid rgba(168,130,58,.12)}
+.aic-root.is-win .aic-bar{min-height:52px;padding:0 8px;gap:2px;border-bottom:1px solid rgba(165,130,64,.12)}
 .aic-root.is-win .aic-bar .aic-icon{width:34px;height:34px;border-radius:8px}
 .aic-root.is-win .aic-bar .aic-icon svg{width:19px;height:19px}
 .aic-root.is-win .aic-title{text-align:center;font-size:14.5px}
@@ -267,7 +267,7 @@
 .aic-root.is-win .aic-fresh{padding:16px 0 4vh}
 .aic-root.is-win .aic-fresh h2{font-size:20px}
 /* the list: a drawer from the left inside the window (290px), only the window dimmed */
-.aic-root.is-win .aic-drawer-dim{border-radius:16px;overflow:hidden;background:rgba(60,42,34,.22)}
+.aic-root.is-win .aic-drawer-dim{border-radius:16px;overflow:hidden;background:rgba(59,42,35,.22)}
 .aic-root.is-win .aic-drawer{width:290px;border-radius:16px 0 0 16px;overflow:hidden}
 .aic-root.is-win .aic-drawer .aic-side{padding:10px 10px 12px}
 .aic-root.is-win .aic-drawer .aic-row-main{min-height:36px}
@@ -309,7 +309,7 @@
 .aic-root.is-page .aic-bar{padding:10px 20px 6px}
 .aic-page-head{display:flex;align-items:center;gap:10px;min-width:0}
 .aic-page-head .aic-title{flex:0 1 auto;padding-left:0;font-size:16px}
-.aic-ptag{display:inline-flex;align-items:center;gap:5px;min-width:0;height:26px;padding:0 10px;border-radius:999px;background:rgba(224,170,174,.28);color:#8A4A55;font-size:12px;white-space:nowrap}
+.aic-ptag{display:inline-flex;align-items:center;gap:5px;min-width:0;height:26px;padding:0 10px;border-radius:999px;background:rgba(221,171,175,.28);color:#864B55;font-size:12px;white-space:nowrap}
 .aic-ptag svg{flex:none;width:14px;height:14px}
 .aic-ptag span{overflow:hidden;text-overflow:ellipsis}
 .aic-foot-note{max-width:680px;margin:8px auto 0;text-align:center}
@@ -321,22 +321,22 @@
 /* 보내기 (Kim): a small round pink cloth label - the pink patch's weave, a running stitch ring inside, the arrow in
    ink; 멈추기 the same in ivory */
 .aic-send{position:relative;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;
-  background:url(/mobile/diary/patch_pink.webp) center / 260% auto;color:#4A3D38;
-  box-shadow:0 0 0 1px rgba(159,100,106,.25),-1.5px 2px 3px -1px rgba(90,62,44,.3)}
-.aic-send::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px dashed rgba(159,100,106,.55);pointer-events:none}
+  background:url(/mobile/diary/patch_pink.webp) center / 260% auto;color:#493D39;
+  box-shadow:0 0 0 1px rgba(155,101,107,.25),-1.5px 2px 3px -1px rgba(88,62,46,.3)}
+.aic-send::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px dashed rgba(155,101,107,.55);pointer-events:none}
 .aic-send svg{position:relative;width:16px;height:16px}
 .aic-send.is-stop{background-image:url(/mobile/diary/patch_cream.webp)}
-.aic-send.is-stop::after{border-color:rgba(142,131,121,.6)}
+.aic-send.is-stop::after{border-color:rgba(141,131,122,.6)}
 .aic-send:disabled{opacity:.45}
 .aic-root.is-phone .aic-send,.aic-root.is-win .aic-send{width:32px;height:32px}
 .aic-root.is-phone .aic-send{width:36px;height:36px}
 /* the first screen's gold star breathes (Kim): a little brighter (+15%) and back every 2.4s, its size unchanged */
 .aic-glint{position:relative;display:inline-block;line-height:0}
 .aic-glint .aic-star{animation:aic-breathe 2.4s ease-in-out infinite}
-@keyframes aic-breathe{0%,100%{filter:drop-shadow(-1px 1px 1px rgba(90,60,20,.3)) brightness(1)}50%{filter:drop-shadow(-1px 1px 1px rgba(90,60,20,.3)) brightness(1.15)}}
+@keyframes aic-breathe{0%,100%{filter:drop-shadow(-1px 1px 1px rgba(88,60,23,.3)) brightness(1)}50%{filter:drop-shadow(-1px 1px 1px rgba(88,60,23,.3)) brightness(1.15)}}
 @media (prefers-reduced-motion:reduce){.aic-glint .aic-star{animation:none}}
 /* ...and three tiny gold crosses around it wink in turn (Kim): each on for 0.6s, one after another */
-.aic-wink{position:absolute;fill:#D9BC78;opacity:0;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(255,236,180,.9));animation:aic-wink 1.8s ease-in-out infinite}
+.aic-wink{position:absolute;fill:#D7BC7E;opacity:0;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(253,236,184,.9));animation:aic-wink 1.8s ease-in-out infinite}
 .aic-wink.w0{width:9px;height:9px;left:-8px;top:-2px;animation-delay:0s}
 .aic-wink.w1{width:7px;height:7px;right:-9px;top:6px;animation-delay:.6s}
 .aic-wink.w2{width:8px;height:8px;right:-2px;bottom:-7px;animation-delay:1.2s}
@@ -344,7 +344,7 @@
 @media (prefers-reduced-motion:reduce){.aic-wink{animation:none;opacity:0}}
 /* ...and a soft streak of light across the star every 3.5s (0.9s), masked to its shape - dimmer than first tried (Kim) */
 .aic-glint::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(115deg,transparent 0 38%,rgba(255,250,228,.45) 50%,transparent 62%) no-repeat;background-size:250% 100%;background-position:150% 0;
+  background:linear-gradient(115deg,transparent 0 38%,rgba(255,250,230,.45) 50%,transparent 62%) no-repeat;background-size:250% 100%;background-position:150% 0;
   -webkit-mask:url(/mobile/diary/star.webp) center / contain no-repeat;mask:url(/mobile/diary/star.webp) center / contain no-repeat;
   mix-blend-mode:screen;animation:aic-sweep 3.5s ease-in-out infinite}
 @keyframes aic-sweep{0%{background-position:150% 0}26%,100%{background-position:-50% 0}}
