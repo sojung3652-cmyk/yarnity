@@ -1031,8 +1031,8 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
       : (() => { const N = openingN(pp), flap = pp.rows.filter(r => r.part === "flap"), ringRow = pp.rows.find(r => r.how.includes("링에 감싸며"));
         return (draft.shape === "circle" ? `바닥을 ${pp.bottomRounds}단 동안 늘려 한 바퀴 ${pp.last}코` : `시작 사슬 ${pp.c - 1}코, 바닥 ${pp.bottomRounds}단에 한 바퀴 ${pp.last}코`) + `, 몸통은 ${pp.bodyRows}단${N !== pp.last ? `, 입구는 ${N}코` : ""}입니다.`
           + (flap.length ? ` 덮개는 ${flap[0].n}코로 ${flap.length}단입니다.` : "") + (ringRow ? ` 앞뒤 가운데 ${ringRow.n}코씩을 링에 감쌉니다.` : ""); })();
-    // 코스터 모양 (Kim's 시안): on the web only for now - phones keep 원형 | 사각 until their own design is picked
-    const coasterWeb = item.id === "coaster" && !onPhone && !draft.free && !draft.paint;
+    // 코스터 모양 (Kim's 시안; phones too - Kim picked the phone's 시안 B: the grid one row across, scrolled)
+    const coasterWeb = item.id === "coaster" && !draft.free && !draft.paint;
     const railParts: [string, string, boolean][] = kit
       ? [...kit.map((p): [string, string, boolean] => [p.key, p.title, true]), ["stitch", "무늬", !!(draft.motif || draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))] as [string, string, boolean], ...(isWear(item.id) && item.id !== "bonnet" ? [] : [["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)] as [string, string, boolean]])]
       : built
@@ -1139,8 +1139,6 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
           {partNow === "size" && !coasterWeb && <>
             <h3>크기<small>{item.name}</small></h3>
             {shapes.length > 1 && <Tiles label="모양" value={draft.shape} cols={3} onPick={v => pickShape(v as Shape)} options={shapes.map(sh => [sh, SHAPE_KO[sh]])} />}
-            {/* 코스터 모양 on phones: shown, not changed here until the phone's own design is picked (Kim) */}
-            {item.id === "coaster" && draft.coaster && <p className="nb-help">{`웹에서 고른 코스터 모양(${COASTER_KO[kindOf(draft)]}${draft.coaster.make === "dot" ? " · 도트" : ""})은 휴대폰에서는 아직 바꿀 수 없습니다. 3D와 도안은 그대로 보입니다.`}</p>}
             <div className="nb-two nb-wtwo">{fields.map(sizeInput)}</div>
             {item.kind === "flat-rows" && !knitNow && taperBox}
             {fitLine}

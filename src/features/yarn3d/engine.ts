@@ -954,7 +954,19 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     function loPts(closed: boolean) { return step <= 1 ? 10 : Math.max(closed ? 6 : 4, Math.round(10 / step)); }
     // one crochet stitch, drawn where `P` puts it (along its row in stitch widths, up in its height, out of the
     // fabric in yarn radii, from its head) - the rounds below and a handle grown out of them draw the same stitch
-    const drawSt = (ty: WallStitch, col: string, P: (u: number, v: number, w: number) => THREE.Vector3) => {
+    const drawSt = (ty: WallStitch, col: string, P: (u: number, v: number, w: number) => THREE.Vector3, wide = false) => {
+          if (wide && ty !== "ch" && ty !== "pop") {
+            // (코스터 모양: Kim's sketch - each stitch a V whose top spans the whole stitch, its corners on its
+            // neighbours': the head across, the legs from its two ends down to the stitch below; a taller stitch's
+            // legs come down to a narrower foot, with its yarn-overs wound round them)
+            const ring: THREE.Vector3[] = []; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; ring.push(P(Math.cos(a) * .56, Math.sin(a) * .07 - .02, Math.sin(a) * 1.05 + .25)); }
+            strand(ring, R * .92, col, true);
+            const foot = ty === "sc" ? 0 : .14;
+            for (const k of [-1, 1]) strand([P(k * .5, -.06, .9), P(k * (.25 + foot * .5), -.5, .8), P(k * foot, -.98, .4)], R * .88, col);
+            if (ty === "hdc") strand([P(-.4, -.24, 1.25), P(0, -.27, 1.55), P(.4, -.24, 1.25)], R * .84, col);
+            else if (ty === "dc" || ty === "tr") { strand([P(-.36, -.42, 1.1), P(0, -.36, 1.55), P(.36, -.3, 1.1)], R * .84, col); if (ty === "tr") strand([P(-.3, -.66, 1.05), P(0, -.6, 1.5), P(.3, -.54, 1.05)], R * .84, col); }
+            return;
+          }
           if (ty === "ch") { const cr: THREE.Vector3[] = []; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; cr.push(P(Math.cos(a) * .55, Math.sin(a) * .16 - .04, Math.sin(a) * .5 + .3)); } strand(cr, R * .82, col, true); return; }
           const ring: THREE.Vector3[] = []; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; ring.push(P(Math.cos(a) * .62, Math.sin(a) * .07 - .02, Math.sin(a) * 1.05 + .25)); }
           strand(ring, R * .92, col, true);
@@ -1003,8 +1015,18 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
           const ty: WallStitch = c.ty ? (typeof c.ty === "string" ? c.ty : c.ty[i] ?? "sc") : wr >= 0 ? (wl!.t[wr]?.[(i * (D.skip?.stitch ?? 1)) % wl!.W] ?? "sc") : sH < 1.4 ? "sc" : sH < 2 ? "hdc" : "dc";
           const col = mrow ? motifColor(mrow, i, c.idx.length) : c.cols ? colorOf(c.cols[i] ?? c.ci) : wr >= 0 && wl!.c && wl!.colors ? (wl!.colors[wl!.c[wr]?.[(i * (D.skip?.stitch ?? 1)) % wl!.W] ?? 0] ?? color) : color;
           const t = D.P[n].clone(), b0 = lp(c.bot![i]), nx = D.P[c.idx[(i + 1) % c.idx.length]], pv = D.P[c.idx[(i - 1 + c.idx.length) % c.idx.length]];
-          const along0 = c.closed || i < c.idx.length - 1 ? nx.clone().sub(t) : t.clone().sub(pv), alongV = c.cen ? along0 : flatY(along0), sw = c.cen ? Math.min(D.sw * (headWide ? 2.8 : 1.6), Math.max(D.sw * .45, alongV.length())) : Math.max(D.sw * .6, alongV.length());
-          const al = alongV.lengthSq() < 1e-12 ? new THREE.Vector3(1, 0, 0) : alongV.normalize();
+          const along0 = c.closed || i < c.idx.length - 1 ? nx.clone().sub(t) : t.clone().sub(pv), alongV = c.cen ? along0 : flatY(along0);
+          let sw = c.cen ? Math.min(D.sw * 1.6, Math.max(D.sw * .45, alongV.length())) : Math.max(D.sw * .6, alongV.length());
+          let al = alongV.lengthSq() < 1e-12 ? new THREE.Vector3(1, 0, 0) : alongV.normalize();
+          if (headWide && c.cen) {
+            // 코스터 모양 (Kim: 코는 그 다음 코와 이어져 있어야 해): a stitch's head reaches from halfway to the stitch
+            // before to halfway to the next, so each stitch's top corner is the next one's - no gap between stitches
+            const first = !c.closed && i === 0, last = !c.closed && i === c.idx.length - 1;
+            const dP = first ? 0 : t.distanceTo(pv), dN = last ? 0 : t.distanceTo(nx), tan = (last ? t.clone() : nx.clone()).sub(first ? t : pv);
+            if (tan.lengthSq() > 1e-12) al = tan.normalize();
+            sw = Math.max(D.sw * .45, Math.min(D.sw * 4, first ? dN : last ? dP : (dP + dN) / 2));
+            if (!first && !last) t.addScaledVector(al, (dN - dP) / 4);
+          }
           // straight under its own head (its base on the row below was half a stitch over)
           const dv = b0.clone().sub(t); dv.addScaledVector(al, -dv.dot(al)); const b = t.clone().add(dv), upV = t.clone().sub(b), h = upV.length() || D.rh, up = upV.clone().divideScalar(h);
           // out of the fabric: up for a flat piece, outward for a wall
@@ -1023,7 +1045,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
           }
           // the head: front half up over the fabric, back half under, wider than the stitch so the next one's hooks into it
           // 사슬 over a gap (mesh, net, moss): a chain lying along the row at the head's height, nothing below - a hole
-          drawSt(ty, col, P);
+          drawSt(ty, col, P, headWide && !!c.cen);
         }
       } else if (c.bot) c.idx.forEach((n, i) => saw.push(D.P[n].clone(), lp(c.bot![i])));
       // drawn as loops: no long tube along the row's top (the heads are its top)

@@ -407,6 +407,8 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
             {pattern.guide.marks.length > 0 && <li><i className="yw-guide-mk" style={{ background: "#8B6064" }} />코 높이가 바뀌는 자리</li>}
           </ol>
         )}
+        {/* phones (Kim's 시안 B): the status line is hidden there, so whether it lies flat sits on the stage's lower left */}
+        {extra?.state && !empty && !intro && <p className="yw-flatchip" aria-hidden="true">{extra.state}</p>}
         {/* 생성 중 (Kim): while a shape is being made, said on the stage */}
         {busy && !noGL && !empty && !intro && <p className="yw-busy" role="status"><i aria-hidden="true" />생성 중…</p>}
         {/* the lower right (Kim): 제작 시뮬레이션 (the piece made round by round) just left of Yarni */}
