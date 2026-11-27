@@ -664,3 +664,47 @@ body:has(.yw) .aic-root{z-index:460}
 .asm-btn:hover{box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1.5px #A29A93;background:#FAF3EF}
 .asm-btn span{color:#8B6064}
 
+
+/* ---- Kim이 고른 시안 A (3D 작업 화면을 무늬 그리기 판과 같은 결로): ivory faces, thin lines, square-cornered
+   buttons with the shadow to the lower left, chosen things in rose with a dark line - no weave, no stitched
+   dashes, no label or patch pictures. Laid over everything above (the work screen's earlier looks stay below for
+   the history; this wins). */
+.yw{--weave:none!important;--cloth:#FFFDF8!important;--noise:none!important;--yw-patch:none!important;--yw-label:none!important;--lift:none!important;--cloth-sh:none!important}
+.yw-top,.yw-stat,.yw-mkfoot{background:#FFFDF8!important;box-shadow:none!important}
+.yw-top{border-bottom:1px solid #E5DACF!important}
+.yw-stat,.yw-mkfoot{border-top:1px solid #E5DACF!important}
+.yw-right,.yw-mkr{background:#FFFDF8!important;box-shadow:-1px 0 0 #E5DACF!important}
+.yw-index{background:#FFFDF8!important;border-bottom:1px solid #E5DACF!important;padding:0 18px!important}
+.yw-top::after,.yw-mkfoot::before,.yw-tabd::before,.yw-tabd::after,.yw-tabd.is-on::before,.yw-tabd.is-on::after,.yw-dock-tools::before,.yw-loadlist::before,
+.yw .yw-sim::before,.yw .yw-sim::after,.yw-sec h2::before,.yw-sec h2::after,.yw-index a.yw-tab::before,.yw-index a.yw-tab::after,.yw .yw-name.yw-name-in::before,.yw .yw-name.yw-name-in::after{display:none!important}
+/* buttons, tabs, panels: square-cornered, a thin line, the shadow to the lower left */
+.yw-tabd,.yw-tabd.is-on,.yw .yw-tabadd,.yw .yw-sim,.yw-dock-tools,.yw .yw-dock .yw-views,.yw-loadlist,.yw-leave-card,.yw-pick,.yw .yw-act{
+  border:0!important;border-image:none!important;border-radius:4px!important;filter:none!important;background:#FFFDF8!important;
+  box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5!important}
+.yw-tabd,.yw-tabd.is-on{height:34px!important;padding:0 10px!important}
+.yw-tabd.is-on{box-shadow:inset 0 0 0 1.5px #A29A93!important}
+.yw-dock-tools{padding:6px 8px!important}
+.yw-dock-tools .yw-acts,.yw-views-sep{border-left:1px solid #E0D5CA!important}
+/* chosen things: the board's rose fill and dark line (no pink patch picture) */
+.yw .yw-dock-tools .yw-opt[aria-pressed="true"],.yw .yw-dock-tools .yw-act[aria-pressed="true"],.yw .nb-tile[aria-checked="true"],.yw .nb-tile[aria-pressed="true"],
+.yw .nb-needle button[aria-checked="true"],.yw .asm-mode button[aria-checked="true"],.yw .asm-rail button[aria-selected="true"]{
+  border:0!important;border-image:none!important;background:#F5E3E2!important;box-shadow:inset 0 0 0 1.5px #A29A93!important;color:#39322E!important;font-weight:600}
+/* the index: plain words, the one being read underlined in rose */
+.yw-index a.yw-tab{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;padding:12px 14px 10px!important;color:#6A5C56!important}
+.yw-index a.yw-tab[aria-current="step"]{color:#39322E!important;font-weight:600!important;box-shadow:inset 0 -2px 0 #8B6064!important}
+/* section titles: no cloth tag - a quiet heading with the gold number */
+.yw-sec{border-bottom:1px solid #EEE5DB!important}
+.yw-sec h2{background:none!important;border:0!important;padding:0!important;font-size:14px!important;font-weight:600!important;color:#39322E!important;transform:none!important}
+.yw-sec h2 b,.yw-sec h2 i,.yw-sec h2 span:first-child{color:#B6944D}
+/* the parts rail and the big buttons */
+.yw .asm-rail button{border:0!important;border-image:none!important;background:#FFFDF8!important;box-shadow:inset 0 0 0 1px #CCBFB5!important;border-radius:0!important;margin-right:-1px}
+.yw .nb-tile{border-image:none!important}
+.yw .try-btn:not(.is-sub){background:#8B6064!important}
+.yw .asm-card,.yw .asm-sum{background:#FFFDF8!important;border:0!important;border-image:none!important;outline:none!important;border-radius:4px!important;box-shadow:inset 0 0 0 1px #CCBFB5!important}
+.yw .asm-card::before,.yw .asm-card::after,.yw .asm-sum::before,.yw .asm-sum::after,.yw .cloth-face::before,.yw .cloth-face::after{display:none!important}
+.yw .cloth-face{background:#FFFDF8!important;border:0!important;border-image:none!important;border-radius:4px!important;transform:none!important;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5!important}
+/* the way on (확인하기, 모양 만들기): the dark button, as 작품에 입히기 on the board */
+.yw-mkfoot .cloth-face{background:#8B6064!important;color:#FFFDF8!important;box-shadow:-2px 3px 6px -3px rgba(68,41,41,.55)!important}
+.yw-mkfoot .cloth-label.is-blocked .cloth-face{background:#B8A6A3!important}
+.yw .yw-name.yw-name-in{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;padding:0 6px!important}
+

@@ -195,3 +195,11 @@
   html body .yw-x{flex:none;margin-left:4px}
   html body .yw-x button{width:42px;height:42px}
 }
+
+/* Kim이 고른 시안 A on phones too (3D 작업 화면을 무늬 그리기 판과 같은 결로): the two rows of tabs as plain words, the
+   one open underlined in rose - no pink patch pictures */
+@media (max-width:767.98px){
+  html body .yw-index a.yw-tab,html body .yw-index a.yw-tab[aria-current="step"],html body .yw-subtab,html body .yw-subtab[aria-current="true"]{border:0;border-image:none;background:none;box-shadow:none;border-radius:0;transform:none}
+  html body .yw-index a.yw-tab[aria-current="step"],html body .yw-subtab[aria-current="true"]{box-shadow:inset 0 -2px 0 #8B6064;color:#39322E;font-weight:600}
+  html body .yw-subtabs{border-bottom:1px solid #E5DACF}
+}
