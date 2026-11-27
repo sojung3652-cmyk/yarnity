@@ -1664,10 +1664,16 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     opts.onInfo({ round, widthCm: cm(Math.max(dx, dz)), depthCm: cm(Math.min(dx, dz)), heightCm: h, fit, skip: D.skip });
     return { my, mr: Math.max(dx, dz) / 2 };
   }
-  const disposeTree = (g: THREE.Object3D) => g.traverse(o => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mt = m.material as THREE.Material | THREE.Material[] | undefined; if (mt) (Array.isArray(mt) ? mt : [mt]).forEach(x => { if (!x.userData.keep) x.dispose(); }); });
+  // `retire`: the materials are let go only once the next piece is on the stage (retired, freed at the swap).
+  // A material's shader program is deleted with the last material using it; the new piece's yarn, made a moment
+  // later with the same settings, then had every program put together again and drawn for the first time - one
+  // frame of 0.3-1.6s on the graphics card at every size step (measured: each rebuild linked 3-4 programs anew).
+  // Kept alive, the new materials find their programs ready (three.js shares a program by its settings).
+  const disposeTree = (g: THREE.Object3D, retire = false) => g.traverse(o => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mt = m.material as THREE.Material | THREE.Material[] | undefined; if (mt) (Array.isArray(mt) ? mt : [mt]).forEach(x => { if (x.userData.keep) return; if (retire) retired.add(x); else x.dispose(); }); if (retire) for (const x of retired) { if (retired.size <= 32) break; retired.delete(x); x.dispose(); } }); // (the newest share the programs: the oldest go past 32)
+  let retired = new Set<THREE.Material>(), freeing: THREE.Material[] = [];
   function clearGroup() {
     if (anim) { cancelAnimationFrame(anim); anim = 0; }
-    disposeTree(group);
+    disposeTree(group, true);
     while (group.children.length) group.remove(group.children[0]);
     meshes = []; halos = []; fz = null; holo = null; exObjs = []; exPlace = null;
   }
@@ -1687,7 +1693,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       // made again before it was whole: the half-made one is let go, what is on the stage stays; what was to
       // follow it (the camera, 생성 중 put away) follows the new one, when it is the same piece
       if (job.D === D) carry = job.then;
-      disposeTree(group); group = job.old; job = null;
+      disposeTree(group, true); group = job.old; job = null;
     }
     const done = carry && then ? () => { carry!(); then(); } : then ?? carry;
     if (IT.view === "yarn" && D.done) {
@@ -1733,7 +1739,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     }
     if (!job.ready) return true;
     const j = job; job = null; slowPiece = false;
-    scene.remove(j.old); trash.push(j.old); scene.add(group);
+    scene.remove(j.old); trash.push(j.old); scene.add(group); freeing.push(...retired); retired.clear();
     kick(); j.then?.();
     return false;
   }
@@ -2100,7 +2106,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
         needDraw = false;
         if (shadowDirty || settling || anim) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
         renderer.render(scene, cam); rules(); frameBox();
-        if (trash.length) { trash.forEach(disposeTree); trash = []; }
+        if (trash.length || freeing.length) { trash.forEach(g => disposeTree(g)); trash = []; freeing.forEach(m => m.dispose()); freeing = []; }
       }
     }
     if (settling || moved || anim) camKick(); else if (building) schedule();
@@ -2256,7 +2262,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     setRuler(on) { rulerOn = on; kick(); },
     setFrame(on) { boxOn = on; kick(); },
     dispose() {
-      alive = false; cancelAnimationFrame(raf); ro.disconnect(); clearGroup(); job = null; trash.forEach(disposeTree); trash = []; ctl.dispose(); // (a half-made piece is `group`, just cleared; what it was to replace is still in the scene, let go below)
+      alive = false; cancelAnimationFrame(raf); ro.disconnect(); clearGroup(); job = null; trash.forEach(g => disposeTree(g)); trash = []; retired.forEach(m => m.dispose()); freeing.forEach(m => m.dispose()); retired.clear(); freeing = []; ctl.dispose(); // (a half-made piece is `group`, just cleared; what it was to replace is still in the scene, let go below)
       canvas.removeEventListener("pointerdown", exDown, true); canvas.removeEventListener("pointermove", exMove); canvas.removeEventListener("pointerup", exUp); canvas.removeEventListener("pointercancel", exUp);
       scene.traverse(o => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mt = m.material as THREE.Material | undefined; if (mt) mt.dispose(); });
       pics.forEach(t => t.dispose()); WARM_GEO.dispose(); warmRT.dispose(); warmMat.dispose(); FTEX.dispose(); HTEX.dispose(); envSrc.dispose(); ENV?.dispose(); pmrem.dispose(); holoMats.forEach(m => m.dispose()); clearTimeout(restT); sun.shadow.map?.dispose();
