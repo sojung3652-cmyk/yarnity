@@ -8,7 +8,7 @@
 //   가방 모양    - body, flap, handle as tiles (bags only; NewBook.tsx builds it)
 //   무늬         - a knitted item's stitch pattern as chart tiles (WebStitch)
 // Phones keep YarnStep.tsx's pages as they are.
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { memo, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Draft, YarnColor } from "@/lib/types";
 import { SmoothRange } from "./SmoothRange";
 import { ColorStudio } from "./ColorStudio";
@@ -466,7 +466,10 @@ export function WebCheck({ draft, itemName, rows, use, facts, measureNote, onNam
 // ---------------------------------------------------------------- 무늬 (knitted items)
 /** A stitch pattern as knitters chart it, seen from the right side: an empty square = knit, a dash on
  *  dusty rose = purl (the same chart the 3D reads). */
-export function StitchChart({ s, cells = 8 }: { s: KnitStitch; cells?: number }) {
+// (each tile's drawing kept while its stitch is the same - Kim 렉: dragging 탄성 drew every tile's hundreds of
+// strokes again at every step, the page stuttering while the swatch's 3D was not the slow part)
+export const StitchChart = memo(StitchChartDraw), CrochetChart = memo(CrochetChartDraw), ChartPicture = memo(ChartPictureDraw);
+function StitchChartDraw({ s, cells = 8 }: { s: KnitStitch; cells?: number }) {
   const c = 100 / cells, purl: ReactNode[] = [];
   for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) if (s.f(j, i) < 0) {
     const x = (cells - 1 - i) * c, y = (cells - 1 - j) * c; // stitch 0 is the right-hand column, row 0 the bottom
@@ -483,7 +486,7 @@ export function StitchChart({ s, cells = 8 }: { s: KnitStitch; cells?: number })
 /** A crochet stitch as a small chart in the usual symbols, four stitches over three rows: 짧은뜨기 an X,
  *  이랑뜨기 the X with the arc under it (back loop only), 긴뜨기 a T, 한길긴뜨기 a T crossed once - each row as tall
  *  as the stitch makes it, so the tiles also show how fast each grows. */
-export function CrochetChart({ k }: { k: CrochetStitch }) {
+function CrochetChartDraw({ k }: { k: CrochetStitch }) {
   const h = 22 * CROCHET[k].h, rows = Math.max(2, Math.min(4, Math.floor(96 / h))), top = 100 - rows * h, sym: ReactNode[] = [];
   for (let r = 0; r < rows; r++) for (let i = 0; i < 4; i++) {
     const cx = 14 + i * 24, y1 = 100 - r * h - 4, y0 = y1 - h + 8, m = (y0 + y1) / 2, key = r + "-" + i;
@@ -503,7 +506,7 @@ export function CrochetChart({ k }: { k: CrochetStitch }) {
  *  stroke of yarn from where it is worked into up to its head, knit stitches as Vs, purls as bumps, chains and
  *  holes as rings, bobbles as filled ovals; the other colours as they fall; a square from the middle. */
 const YARN_INK = ["#9C6F69", "#E2C49A", "#5E4744"];
-export function ChartPicture({ name }: { name: string }) {
+function ChartPictureDraw({ name }: { name: string }) {
   const c = useMemo<Chart | null>(() => chartFor(name), [name]);
   if (!c) return null;
   if (c.st.length && c.st.every(t => t.g) && c.st.some(t => t.type === "k" || t.type === "p")) return <KnitChartPicture c={c} />;

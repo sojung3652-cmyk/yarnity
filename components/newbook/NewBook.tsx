@@ -322,7 +322,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
       <div className="nb-slide nb-soft-slide">
         <span>{label}</span>
         <div className="nb-soft-track">
-          <SmoothRange aria-label={label} aria-valuetext={softWord(draft.softK ?? 1)} min={.3} max={5} step={.1} value={draft.softK ?? 1} onValue={n => { setSoftPeek(false); patch({ softK: n }); }} />
+          <SmoothRange onRelease aria-label={label} aria-valuetext={softWord(draft.softK ?? 1)} min={.3} max={5} step={.1} value={draft.softK ?? 1} onValue={n => { setSoftPeek(false); patch({ softK: n }); }} />
           <span className="nb-soft-ends" aria-hidden="true"><i>탄탄함</i><i>흐물거림</i></span>
         </div>
         <output><button type="button" className="nb-link nb-soft-back" disabled={(draft.softK ?? 1) === 1} onClick={() => { setSoftPeek(false); patch({ softK: 1 }); }}>되돌리기</button></output>
