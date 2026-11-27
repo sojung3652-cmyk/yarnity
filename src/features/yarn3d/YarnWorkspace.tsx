@@ -179,6 +179,22 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
   const [dark, setDark] = useState(!yarnDark);
   useEffect(() => { setDark(!yarnDark); }, [yarnDark]);
   const pickBg = (d: boolean) => setDark(d);
+  // the stage's bar (Kim, 시안 A: 앞 옆 위 뒤 and the magnifiers in one line, the rest under ⋯, moved by its grip):
+  // where it was put (shares of the free room across and down; none: the top right corner), the ⋯ list, and the
+  // keys line shown once, the first time a piece is on the stage
+  const bar = useRef<HTMLDivElement>(null), [barAt, setBarAt] = useState<[number, number] | null>(() => { try { const v = JSON.parse(localStorage.getItem("iyarn.yw.bar") || "null"); return Array.isArray(v) && v.length === 2 ? [v[0], v[1]] : null; } catch { return null; } });
+  const [barMore, setBarMore] = useState(false), [keysOn, setKeysOn] = useState(false);
+  const barGrab = (e: React.PointerEvent) => {
+    const el = bar.current, par = el?.offsetParent as HTMLElement | null; if (!el || !par) return;
+    e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const pr = par.getBoundingClientRect(), r = el.getBoundingClientRect(), x0 = r.left - pr.left, y0 = r.top - pr.top, sx = e.clientX, sy = e.clientY;
+    const free = () => [Math.max(1, pr.width - r.width), Math.max(1, pr.height - r.height)];
+    const move = (ev: PointerEvent) => { const [fw, fh] = free(); setBarAt([Math.max(0, Math.min(1, (x0 + ev.clientX - sx) / fw)), Math.max(0, Math.min(1, (y0 + ev.clientY - sy) / fh))]); };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); setBarAt(v => { try { localStorage.setItem("iyarn.yw.bar", JSON.stringify(v)); } catch {} return v; }); };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+  };
+  const barHome = () => { setBarAt(null); try { localStorage.removeItem("iyarn.yw.bar"); } catch {} };
+  useEffect(() => { if (!barMore) return; const f = (e: PointerEvent) => { if (!bar.current?.contains(e.target as Node)) setBarMore(false); }; window.addEventListener("pointerdown", f); return () => window.removeEventListener("pointerdown", f); }, [barMore]);
   // the yarn is set (Kim: the yarn first, then what to make): the page is told, and asks what to make
   const yarnSet = () => window.dispatchEvent(new Event("yw:yarnset"));
   // a section brought into view inside the right column only (scrollIntoView moved the page under this screen too)
@@ -276,6 +292,12 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
   const zoomBy = (f: number) => { if (intro) window.dispatchEvent(new CustomEvent("yc:zoom", { detail: f })); else viewer.current?.zoom(f); };
   const editNow = () => { const go = extra?.onEdit; if (!go) return; onClose(); go(); };
   const mk = extra?.making, empty = !!extra?.empty;
+  // the keys line (드래그 돌리기 · 스크롤 확대 · 스페이스+드래그 옮기기): once, for a few seconds, the first time a piece is here
+  useEffect(() => {
+    if (empty || intro) return; let seen = false; try { seen = !!localStorage.getItem("iyarn.yw.keys"); } catch {} if (seen) return;
+    setKeysOn(true); try { localStorage.setItem("iyarn.yw.keys", "1"); } catch {}
+    const t = setTimeout(() => setKeysOn(false), 6000); return () => clearTimeout(t);
+  }, [empty, intro]);
   // a short notice (Kim: 덜 선택된 경우 알림, 곧바로 사라지게) and the phones' folded panel (Kim: 전체적으로 닫아둘 수 있게)
   const [note, setNote] = useState(""), noteT = useRef(0), [folded, setFolded] = useState(false);
   const grabY = useRef<number | null>(null);
@@ -382,30 +404,37 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
             <span className="ai-badge__label" aria-hidden="true">Yarni에게 물어보기</span>
           </button>
         </div>
-        {/* the stage's top right (Kim: together, easy to read): how it is shown and the tools, how to move it,
-            and the directions to look from */}
+        {/* the stage's bar (Kim, 시안 A): its grip, the four directions, the magnifiers and ⋯ in one line; under ⋯ how
+            it is shown, the background, 실 설정, 치수, 크기 틀, the look inside and the bar's own place back. Moved by
+            its grip and kept where it was let go */}
         {!noGL && (
-          <div className="yw-dock">
-            <div className="yw-dock-tools">
-              <Group name="보기"><Opt on={view === "yarn"} onClick={() => show("yarn")}>실</Opt><Opt on={view === "holo"} onClick={() => show("holo")}>구조</Opt></Group>
-              <Group name="배경"><Opt on={!dark} onClick={() => pickBg(false)}>밝게</Opt><Opt on={dark} onClick={() => pickBg(true)}>어둡게</Opt></Group>
-              <div className="yw-acts" role="group" aria-label="도구">
-                {extra?.intro && <button type="button" className="yw-act" aria-pressed={intro} onClick={() => { if (intro) toShape(); else window.dispatchEvent(new Event("yw:yarncheck")); }}><Ic s={18} d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM5 8c4 2 10 2 14 0M4 13c5 2.5 11 2.5 16 0M8 20c1-5 1-11 0-16M16 20c-1-5-1-11 0-16" />실 설정</button>}
-                <button type="button" className="yw-act" aria-pressed={ruler} onClick={toggleRuler}><Ic s={18} d="M3.5 8h17a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM6.5 8v3M10.5 8v4M14.5 8v3M18.5 8v4" />치수</button>
-                {extra?.onResize && !empty && <button type="button" className="yw-act" aria-pressed={frameOn} title="크기 틀 (Ctrl+T)" onClick={toggleFrame}><Ic s={18} d="M5 5h14v14H5zM3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z" />크기 틀</button>}
-              </div>
+          <div ref={bar} className={"yw-dock yw-bar" + (barAt ? " is-moved" : "") + (barAt && barAt[1] > .5 ? " is-low" : "")} style={barAt ? { left: `${barAt[0] * 100}%`, top: `${barAt[1] * 100}%`, right: "auto", translate: `${-barAt[0] * 100}% ${-barAt[1] * 100}%` } : undefined}>
+            <div className="yw-dock-tools yw-barrow" role="toolbar" aria-label="3D 보기">
+              <button type="button" className="yw-grip" aria-label="막대 옮기기" title="끌어서 옮기기" onPointerDown={barGrab}><Ic s={16} d="M7.6 6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M13.6 6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M7.6 12a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M13.6 12a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M7.6 18a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M13.6 18a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0" /></button>
+              {!empty && !intro && <>
+                <Opt onClick={() => look("front")}>앞</Opt><Opt onClick={() => look("side")}>옆</Opt><Opt onClick={() => look("top")}>위</Opt><Opt onClick={() => look("back")}>뒤</Opt>
+                <i className="yw-views-sep" aria-hidden="true" />
+              </>}
+              <Opt label="확대" onClick={() => zoomBy(.8)}><Ic s={16} d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5l5 5M10.5 8v5M8 10.5h5" /></Opt>
+              <Opt label="축소" onClick={() => zoomBy(1.25)}><Ic s={16} d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5l5 5M8 10.5h5" /></Opt>
+              <Opt label="처음 각도로" onClick={() => { if (intro) window.dispatchEvent(new Event("yc:home")); else viewer.current?.home(); }}><Ic s={16} d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></Opt>
+              <i className="yw-views-sep" aria-hidden="true" />
+              <Opt on={barMore} label="더 보기" onClick={() => setBarMore(v => !v)}><Ic s={16} d="M3.9 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M16.9 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0" /></Opt>
             </div>
-            {!empty && !intro && !ruler && !frameOn && <p className="yw-hint yw-keys"><span><kbd>드래그</kbd> 돌리기</span><span><kbd>스크롤</kbd> 확대</span><span><kbd>스페이스+드래그</kbd> 옮기기</span></p>}
-            {(!empty || intro) && (
-              <div className="yw-views" role="group" aria-label="보는 방향">
-                {!empty && <><Opt onClick={() => { setIntro(false); look("front"); }}>앞</Opt><Opt onClick={() => { setIntro(false); look("side"); }}>옆</Opt><Opt onClick={() => { setIntro(false); look("top"); }}>위</Opt><Opt onClick={() => { setIntro(false); look("inside"); }}>안쪽</Opt>
-                {/* the magnifiers with the directions (Kim: one tool): on the yarn check they work its piece */}
-                <i className="yw-views-sep" aria-hidden="true" /></>}
-                <Opt label="확대" onClick={() => zoomBy(.8)}><Ic s={16} d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5l5 5M10.5 8v5M8 10.5h5" /></Opt>
-                <Opt label="축소" onClick={() => zoomBy(1.25)}><Ic s={16} d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5l5 5M8 10.5h5" /></Opt>
-                <Opt label="처음 각도로" onClick={() => { if (intro) window.dispatchEvent(new Event("yc:home")); else viewer.current?.home(); }}><Ic s={16} d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></Opt>
+            {barMore && (
+              <div className="yw-dock-tools yw-barmenu" role="group" aria-label="더 보기">
+                <Group name="보기"><Opt on={view === "yarn"} onClick={() => show("yarn")}>실</Opt><Opt on={view === "holo"} onClick={() => show("holo")}>구조</Opt></Group>
+                <Group name="배경"><Opt on={!dark} onClick={() => pickBg(false)}>밝게</Opt><Opt on={dark} onClick={() => pickBg(true)}>어둡게</Opt></Group>
+                <div className="yw-acts" role="group" aria-label="도구">
+                  {extra?.intro && <button type="button" className="yw-act" aria-pressed={intro} onClick={() => { if (intro) toShape(); else window.dispatchEvent(new Event("yw:yarncheck")); }}><Ic s={18} d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM5 8c4 2 10 2 14 0M4 13c5 2.5 11 2.5 16 0M8 20c1-5 1-11 0-16M16 20c-1-5-1-11 0-16" />실 설정</button>}
+                  <button type="button" className="yw-act" aria-pressed={ruler} onClick={toggleRuler}><Ic s={18} d="M3.5 8h17a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM6.5 8v3M10.5 8v4M14.5 8v3M18.5 8v4" />치수</button>
+                  {extra?.onResize && !empty && <button type="button" className="yw-act" aria-pressed={frameOn} title="크기 틀 (Ctrl+T)" onClick={toggleFrame}><Ic s={18} d="M5 5h14v14H5zM3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z" />크기 틀</button>}
+                  {!empty && !intro && <button type="button" className="yw-act" onClick={() => { look("inside"); setBarMore(false); }}>안쪽 보기</button>}
+                  {barAt && <button type="button" className="yw-act" onClick={barHome}>막대 처음 자리로</button>}
+                </div>
               </div>
             )}
+            {keysOn && !empty && !intro && !ruler && !frameOn && <p className="yw-hint yw-keys"><span><kbd>드래그</kbd> 돌리기</span><span><kbd>스크롤</kbd> 확대</span><span><kbd>스페이스+드래그</kbd> 옮기기</span></p>}
           </div>
         )}
         {!noGL && !empty && !intro && (ruler || frameOn) && <p className="yw-hint">{frameOn ? "틀의 옆 손잡이는 가로, 위 손잡이는 높이, 모서리는 전체 크기를 바꿉니다" : ruler ? "가로와 높이를 cm로 보여 드립니다" : HINT}</p>}

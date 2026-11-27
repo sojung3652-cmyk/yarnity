@@ -639,3 +639,17 @@ body:has(.yw) .aic-root{z-index:460}
 /* Kim (11/25: 3D창 우측상단 버튼들 더 작게, 너무 침범하지 않도록): the dock's cloth panels, their buttons and the key line
    drawn at about three quarters of their size; the dock keeps its own place in the corner */
 .yw .yw-dock>*{zoom:.78}
+
+/* the stage's bar (Kim, 시안 A): one line - its grip, 앞 옆 위 뒤, the magnifiers, ⋯ - the rest in a list under it */
+.yw .yw-bar{gap:6px}
+.yw .yw-bar .yw-barrow{display:flex;align-items:center;gap:1px;padding:5px 8px 5px 4px}
+.yw .yw-barrow .yw-opt{min-width:30px;padding:0 9px;display:grid;place-items:center}
+.yw .yw-barrow .yw-views-sep{align-self:stretch;margin:4px 4px}
+.yw-grip{display:grid;place-items:center;width:20px;height:28px;padding:0;border:0;background:none;color:#9C8E85;cursor:grab;touch-action:none}
+.yw-grip:active{cursor:grabbing}
+.yw-grip:hover{color:#5E534D}
+.yw .yw-bar .yw-barmenu{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;max-width:min(560px,calc(100vw - 40px))}
+.yw .yw-barmenu .yw-acts{flex-wrap:wrap}
+.yw .yw-bar.is-moved{align-items:flex-start}
+/* moved into the lower half: the ⋯ list opens upward, so it stays on the stage */
+.yw .yw-bar.is-low{flex-direction:column-reverse}

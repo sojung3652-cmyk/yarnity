@@ -182,7 +182,7 @@ export interface YarnViewer {
   setFrame(on: boolean): void;
   dispose(): void;
 }
-export type YarnLook = "front" | "side" | "top" | "inside";
+export type YarnLook = "front" | "side" | "top" | "back" | "inside";
 export type YarnTool = "rotate" | "pan" | "zoom";
 /** a measuring line on the screen, in the canvas's own pixels */
 export interface YarnRule { x1: number; y1: number; x2: number; y2: number; cm: number }
@@ -2176,7 +2176,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     },
     look(v) {
       if (!IT.data) return; touched = false;
-      const d = v === "front" ? new THREE.Vector3(0, .1, 1) : v === "side" ? new THREE.Vector3(1, .1, 0) : v === "top" ? new THREE.Vector3(0, 1, .03) : new THREE.Vector3(0, .9, .45);
+      const d = v === "front" ? new THREE.Vector3(0, .1, 1) : v === "back" ? new THREE.Vector3(0, .1, -1) : v === "side" ? new THREE.Vector3(1, .1, 0) : v === "top" ? new THREE.Vector3(0, 1, .03) : new THREE.Vector3(0, .9, .45);
       fitAll(IT.data, d.normalize());
     },
     setTool(t) {
