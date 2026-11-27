@@ -163,6 +163,7 @@ export interface YarnPattern {
 /** the four steps' colours in the structure view (the site's gold, sage, rose and mocha) */
 export const GUIDE_COLORS = [0xb6944d, 0x8fa68a, 0xc0787e, 0x6b5049];
 export type WallStitch = "sc" | "hdc" | "dc" | "tr" | "pop" | "ch";
+type ChartStitchLike = Chart["st"][number];
 export interface YarnInfo { round: boolean; widthCm: number; depthCm: number; heightCm: number | null; fit: string; skip: { stitch: number; row: number } | null }
 export interface YarnViewer {
   setPattern(p: YarnPattern): void;
@@ -717,6 +718,14 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
         C.push({ idx, closed: false, bot, ci: rowCi(r) }); all.push(idx); prev = idx;
       }
       if (H > 1) C[firstC].bot = all[0].map((n, i) => [all[1][i], n, 1.6] as Bot);
+      // (Kim: 모든 품목의 코는 그 전 코와 다음 코와 이어진다) one strand: the first row worked from the right, then
+      // turning - each row's last stitch goes up its turning chain to the next row's first, at alternate ends
+      for (let r = 0; r + 1 < all.length; r++) {
+        const right = r % 2 === 1, A = P[right ? all[r][W - 1] : all[r][0]], B = P[right ? all[r + 1][W - 1] : all[r + 1][0]];
+        const along = P[all[r][W - 1]].clone().sub(P[all[r][0]]); if (along.lengthSq() < 1e-12) continue; along.normalize();
+        const M = A.clone().lerp(B, .5).addScaledVector(along, (right ? 1 : -1) * ex * .45); P.push(M);
+        C.push({ idx: [right ? all[r][W - 1] : all[r][0], P.length - 1, right ? all[r + 1][W - 1] : all[r + 1][0]], closed: false, bot: null, ci: rowCi(r + 1) });
+      }
       return all;
     };
     // in the round without a bottom (W x H drawn)
@@ -760,13 +769,13 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
         // (Kim: 코는 그 전 코와 다음 코와 이어져 있어야 해) the rows are one strand: the first worked from the right
         // along the chain, then turning - each row's last stitch goes up its turning chain to the next row's first,
         // across the row below in slip stitches where the next row starts further in (lib/pattern planPaint says so)
-        if (!g.turn) {
+        {
           const span = (j: number) => { let a = -1, b = -1; for (let i = 0; i < W; i++) if (id[j * W + i] >= 0) { if (a < 0) a = i; b = i; } return a < 0 ? null : [a, b] as const; };
           const painted: number[] = []; for (let j = 0; j < H; j++) if (span(j)) painted.push(j);
           // a row one stitch shorter or longer at an end than the row below: its end stitch leans onto the one
           // below (a decrease or an increase pulls it so), so the edge is a straight slant, not a stair
           const ends = painted.map(j => span(j)!);
-          painted.forEach((j, k) => {
+          if (!g.turn) painted.forEach((j, k) => {
             if (!k || painted[k - 1] !== j - 1) return;
             const [a, b] = ends[k], [pa, pb] = ends[k - 1];
             if (Math.abs(a - pa) === 1) P[id[j * W + a]].x += (pa - a) * ex / 2;
@@ -775,9 +784,14 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
           painted.forEach((j, k) => {
             const j2 = painted[k + 1]; if (j2 == null) return;
             const s1 = span(j)!, s2 = span(j2)!, left = k % 2 === 0, i1 = left ? s1[0] : s1[1], i2 = left ? s2[0] : s2[1];
-            const A = P[id[j * W + i1]], B = P[id[j2 * W + i2]], out = (left ? -1 : 1) * ex * .45;
-            const x0 = left ? Math.min(A.x, B.x) + out : Math.max(A.x, B.x) + out, mid = A.clone().lerp(B, .5);
-            const pts = [A.clone(), new THREE.Vector3(A.x + out, mid.y, mid.z), new THREE.Vector3(x0, mid.y, mid.z), new THREE.Vector3(B.x + out * .5, mid.y, mid.z), B.clone()];
+            // (along the row, whichever way the piece lies - flat, standing, or worked sideways)
+            const A = P[id[j * W + i1]], B = P[id[j2 * W + i2]], al = P[id[j * W + s1[1]]].clone().sub(P[id[j * W + s1[0]]]);
+            if (al.lengthSq() < 1e-12) al.copy(P[id[j2 * W + s2[1]]]).sub(P[id[j2 * W + s2[0]]]);
+            if (al.lengthSq() < 1e-12) al.set(1, 0, 0); al.normalize(); const o = (left ? -1 : 1) * ex * .45;
+            // across from the turn, along the row below, to where the next row starts (the slip stitches)
+            const ua = A.dot(al), ub = B.dot(al), far = left ? Math.min(ua, ub) + o : Math.max(ua, ub) + o, mid = A.clone().lerp(B, .5);
+            const atU = (u: number) => mid.clone().addScaledVector(al, u - mid.dot(al));
+            const pts = [A.clone(), atU(ua + o), atU(far), atU(ub + o * .5), B.clone()];
             const idx = pts.map(q => { P.push(q); return P.length - 1; });
             C.push({ idx, closed: false, bot: null, ci: g.cells[Math.min(g.H - 1, Math.floor((j2 + .5) / H * g.H)) * g.W + Math.min(g.W - 1, Math.floor((i2 + .5) / W * g.W))] });
           });
@@ -1004,6 +1018,19 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
         for (let q = 0; q < n; q++) { const f = n === 1 ? .45 : .25 + q * .5 / (n - 1), m1 = b.clone().lerp(t, f - .08), m2 = b.clone().lerp(t, f + .08); add([P(m1.clone().addScaledVector(across, -D.sw * .22), up * 1.4), P(m1.clone().lerp(m2, .5), up + r * 2.2), P(m2.clone().addScaledVector(across, D.sw * .22), up * 1.4)], false, r * .95, color); }
         if (c.type === "loop") { const pts: THREE.Vector3[] = []; for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI; pts.push(t.clone().addScaledVector(across, Math.cos(a) * D.sw * .3).addScaledVector(dn, -D.rh * .3).setY(up + Math.sin(a) * D.rh * 1.6)); } add(pts, false, r, color); }
       });
+      // (Kim: 모든 품목의 코는 그 전 코와 다음 코와 이어진다) the chart's rows are one strand: each row's last stitch goes
+      // up its turning chain to the next row's first (the stitches are in the order worked; a row begins where the
+      // stitches' feet jump to another height)
+      {
+        const st = s.chart.st, rowsOf: ChartStitchLike[][] = [];
+        for (const c of st) { const cur = rowsOf[rowsOf.length - 1], prev = cur?.[cur.length - 1]; if (!prev || Math.abs(c.b[1] - prev.b[1]) > .4) rowsOf.push([c]); else cur.push(c); }
+        for (let k = 0; k + 1 < rowsOf.length; k++) {
+          const a = rowsOf[k][rowsOf[k].length - 1], b = rowsOf[k + 1][0], A = at(a.t[0], a.t[1]), B = at(b.t[0], b.t[1]);
+          if (A.distanceTo(B) > D.sw * 6) continue;
+          const side = Math.sign((a.t[0] - (s.chart.W - 1) / 2) || 1), M = at((a.t[0] + b.t[0]) / 2 + side * .45, (a.t[1] + b.t[1]) / 2);
+          add([A.setY(D.rh * .3), M.setY(D.rh * .3), B.setY(D.rh * .3)], false, r, s.chart.st[0] && b.c != null ? colorOf(b.c) : colorOf(0));
+        }
+      }
       if (parts.length) mergeYarn(parts).forEach(g => { const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = false; group.add(m); meshes.push(m); geos.push(g); });
       if (over()) yield; yield* haloShell(geos); fz = yield* fuzzLines(geos); if (fz) group.add(fz); strapH = 0; flapTip = null; return;
     }
