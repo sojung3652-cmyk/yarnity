@@ -1,13 +1,13 @@
 /* 도안 as a printed pattern sheet: one sheet of cream paper on the desk, drafted in thin warm-brown ink.
    Type: Noto Serif KR for the text, Cormorant for the small English lines and the numbers that are
    ornaments (section numbers, the gauge). Printing (@media print) leaves the sheet alone on white. */
-.ps-main{--ps-ink:#4A3D38;--ps-soft:#7A6A63;--ps-rule:#D9CBBE;--ps-hair:#E8DDD2;--ps-paper:#FBF3EA;--ps-lav:#F0C1CA;padding-bottom:64px}
+.ps-main{--ps-ink:#493D39;--ps-soft:#796A64;--ps-rule:#D8CBBF;--ps-hair:#E7DDD3;--ps-paper:#FAF3EB;--ps-lav:#EDC2CA;padding-bottom:64px}
 .ps-actions{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;max-width:860px;margin:28px auto 16px}
 .ps-btns{display:flex;gap:8px;flex-wrap:wrap}
 
 .ps-sheet{position:relative;max-width:860px;margin:0 auto;padding:56px 64px 40px;box-sizing:border-box;color:var(--ps-ink);font-family:"Noto Serif KR",serif;
   background:var(--ps-paper);border-radius:2px;
-  box-shadow:0 1px 1px rgba(70,50,40,.08),0 10px 30px -12px rgba(70,50,40,.25),0 30px 60px -40px rgba(70,50,40,.3)}
+  box-shadow:0 1px 1px rgba(69,50,41,.08),0 10px 30px -12px rgba(69,50,41,.25),0 30px 60px -40px rgba(69,50,41,.3)}
 /* a thin double frame inside the edge, like a printed form */
 .ps-sheet::before{content:"";position:absolute;inset:18px;border:1px solid var(--ps-hair);outline:1px solid var(--ps-hair);outline-offset:3px;pointer-events:none}
 
@@ -24,9 +24,9 @@
 .ps-box+.ps-box{border-left:1px solid var(--ps-rule)}
 .ps-box-title{margin:0 0 12px;font-size:11px;font-weight:600;letter-spacing:.2em;color:var(--ps-soft)}
 /* graph paper under the drawing (fine 5mm-ish squares, a stronger line every 5) */
-.ps-grid{padding:6px;background-color:#FDF8F1;
-  background-image:linear-gradient(rgba(240,193,202,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(240,193,202,.35) 1px,transparent 1px),
-    linear-gradient(rgba(240,193,202,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(240,193,202,.16) 1px,transparent 1px);
+.ps-grid{padding:6px;background-color:#FDF8F2;
+  background-image:linear-gradient(rgba(237,194,202,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(237,194,202,.35) 1px,transparent 1px),
+    linear-gradient(rgba(237,194,202,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(237,194,202,.16) 1px,transparent 1px);
   background-size:50px 50px,50px 50px,10px 10px,10px 10px;border:1px solid var(--ps-hair)}
 .ps-grid .small{display:none} /* the drawing's own "완성 모양" caption: the box has a title */
 .ps-grid svg{display:block;width:100%;height:auto;max-height:190px}
@@ -37,7 +37,7 @@
 .ps-dl small,.ps-color small{font-size:11.5px;color:var(--ps-soft)}
 .ps-dl b{font-size:14px;font-weight:600}
 .ps-color{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.ps-color i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(60,40,30,.18)}
+.ps-color i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(59,40,31,.18)}
 .ps-color .lot-copy{margin-left:4px;font-size:11px}
 .ps-gauge{margin:0;display:flex;align-items:baseline;gap:4px}
 .ps-gauge b{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-size:34px;font-weight:600;line-height:1}
@@ -49,14 +49,14 @@
 /* the rows */
 /* the rows' words either way (Kim: 한국식 표기로도 보기): a joined choice at the right, and what the marks mean */
 .ps-style{display:flex;justify-content:flex-end;margin:0 0 10px}
-.ps-seg{display:inline-flex;border-radius:6px;box-shadow:inset 0 0 0 1px #CDBFB4;overflow:hidden}
-.ps-seg button{height:28px;padding:0 12px;border:0;background:#FFFDF8;font:inherit;font-size:13px;color:#5E554E;cursor:pointer}
-.ps-seg button[aria-checked="true"]{background:rgba(224,170,174,.35);color:#3A322D;font-weight:600}
-.ps-seg button:focus-visible{outline:2px solid #4A3D38;outline-offset:-2px}
+.ps-seg{display:inline-flex;border-radius:6px;box-shadow:inset 0 0 0 1px #CCBFB5;overflow:hidden}
+.ps-seg button{height:28px;padding:0 12px;border:0;background:#FFFDF8;font:inherit;font-size:13px;color:#5D554F;cursor:pointer}
+.ps-seg button[aria-checked="true"]{background:rgba(221,171,175,.35);color:#39322E;font-weight:600}
+.ps-seg button:focus-visible{outline:2px solid #493D39;outline-offset:-2px}
 .ps-legend{margin:0 0 16px;font-size:12.5px;line-height:1.65;color:var(--ps-soft)}
 .ps-part+.ps-part{margin-top:30px}
 .ps-part-title{display:flex;align-items:baseline;gap:12px;margin:0 0 6px;padding-bottom:8px;border-bottom:1.5px solid var(--ps-ink);font-size:16px;font-weight:600}
-.ps-part-no{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-size:19px;font-weight:600;color:#DD8698;letter-spacing:.02em}
+.ps-part-no{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-size:19px;font-weight:600;color:#D88898;letter-spacing:.02em}
 .ps-part-cnt{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--ps-soft)}
 .ps-table{width:100%;border-collapse:collapse;font-size:13px}
 .ps-table tr{border-bottom:1px solid var(--ps-hair)}
@@ -67,8 +67,8 @@
 .ps-n span{margin-left:2px;font-family:"Noto Serif KR",serif;font-size:11px;font-weight:400;color:var(--ps-soft)}
 /* a note in the margin: lavender wash, a reference mark */
 .ps-note{border-bottom:0!important}
-.ps-note td{padding:8px 12px;font-size:12.5px;color:var(--ps-ink);background:rgba(240,193,202,.18);border-left:2px solid var(--ps-lav)}
-.ps-note td span{margin-right:8px;color:#D77286}
+.ps-note td{padding:8px 12px;font-size:12.5px;color:var(--ps-ink);background:rgba(237,194,202,.18);border-left:2px solid var(--ps-lav)}
+.ps-note td span{margin-right:8px;color:#D17486}
 .ps-foot{display:flex;justify-content:space-between;margin-top:36px;padding-top:12px;border-top:1px solid var(--ps-hair);font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ps-soft)}
 
 @media (max-width:760px){
@@ -89,10 +89,10 @@
 /* print: the sheet alone, on white, full width */
 @media print{
   @page{margin:14mm}
-  body{background:#fff!important}
+  body{background:#ffffff!important}
   .nav,footer,.ps-actions,.lot-copy{display:none!important}
   .ps-main{padding:0}
-  .ps-sheet{max-width:none;margin:0;padding:0;box-shadow:none;background:#fff}
+  .ps-sheet{max-width:none;margin:0;padding:0;box-shadow:none;background:#ffffff}
   .ps-sheet::before{display:none}
   .ps-part{break-inside:auto}
   .ps-table tr{break-inside:avoid}
@@ -106,28 +106,28 @@
 .ps-btns{align-items:center;gap:14px}
 .ps-label{--tilt:-1deg;display:inline-flex;padding:3px 2px;border:0;background:none;font:inherit;text-decoration:none;cursor:pointer}
 .ps-label:nth-child(2){--tilt:.8deg}
-.ps-label>span{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 22px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13px;font-weight:500;color:#4A3D38;white-space:nowrap;
-  background:repeating-linear-gradient(0deg,rgba(150,120,90,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(150,120,90,.045) 0 1px,transparent 1px 3px),#F6EFE2;
-  box-shadow:0 1px 2px rgba(70,50,40,.16),0 4px 10px rgba(70,50,40,.08);transform:rotate(var(--tilt));transition:transform .18s ease}
-.ps-label>span::before,.ps-label>span::after{content:"";position:absolute;top:6px;bottom:6px;border-left:1.5px dashed #EEBEC7}
+.ps-label>span{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 22px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13px;font-weight:500;color:#493D39;white-space:nowrap;
+  background:repeating-linear-gradient(0deg,rgba(148,120,93,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,120,93,.045) 0 1px,transparent 1px 3px),#F5EFE3;
+  box-shadow:0 1px 2px rgba(69,50,41,.16),0 4px 10px rgba(69,50,41,.08);transform:rotate(var(--tilt));transition:transform .18s ease}
+.ps-label>span::before,.ps-label>span::after{content:"";position:absolute;top:6px;bottom:6px;border-left:1.5px dashed #EBBFC7}
 .ps-label>span::before{left:7px}.ps-label>span::after{right:7px}
-.ps-label-go>span{background:repeating-linear-gradient(0deg,rgba(108,62,71,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(108,62,71,.06) 0 1px,transparent 1px 3px),#F9D8DF;font-weight:600}
-.ps-label-go>span::before,.ps-label-go>span::after{border-color:#FBF3EA}
+.ps-label-go>span{background:repeating-linear-gradient(0deg,rgba(105,63,71,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(105,63,71,.06) 0 1px,transparent 1px 3px),#F7D9DF;font-weight:600}
+.ps-label-go>span::before,.ps-label-go>span::after{border-color:#FAF3EB}
 .ps-label:hover>span{transform:rotate(0) translateY(-1px)}
 .ps-label:focus-visible{outline:none}
-.ps-label:focus-visible>span{outline:2px solid #4A3D38;outline-offset:3px}
+.ps-label:focus-visible>span{outline:2px solid #493D39;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.ps-label>span{transition:none}}
 
 /* 완성 도안 보기 on wide screens (Kim): rose pink, ivory and gold, readability first - this page only (printing
    keeps the sheet on white). A veil over the starry linen; the sheet is the paper, its shadow to the lower left. */
 @media screen and (min-width:768px){
-  .ps-main{--ink:#443B3B;--ink2:#6A605F;--rose:#CE999B;--rose-l:rgba(224,170,174,.28);--rose-d:#9F646A;--note:rgba(224,170,174,.28);--note-b:#EBD6D4;--gold:#B08D57;--gold-l:#DCC69E;--card:#FFFEFB;
-    --ps-ink:var(--ink);--ps-soft:var(--ink2);--ps-rule:var(--gold-l);--ps-hair:rgba(176,141,87,.18);--ps-paper:#FCFAF5;--ps-lav:var(--note-b);
+  .ps-main{--ink:#433B3B;--ink2:#69605F;--rose:#CB9A9C;--rose-l:rgba(221,171,175,.28);--rose-d:#9B656B;--note:rgba(221,171,175,.28);--note-b:#EAD6D5;--gold:#AD8D5C;--gold-l:#DAC6A1;--card:#FFFEFB;
+    --ps-ink:var(--ink);--ps-soft:var(--ink2);--ps-rule:var(--gold-l);--ps-hair:rgba(173,141,92,.18);--ps-paper:#FCFAF5;--ps-lav:var(--note-b);
     position:relative;isolation:isolate}
-  .ps-main::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(247,242,232,.55);pointer-events:none}
-  .ps-sheet{box-shadow:-5px 8px 22px -12px rgba(70,56,40,.28),0 0 0 1px rgba(176,141,87,.2)}
-  .ps-kicker{font-weight:600;letter-spacing:.28em;color:#8C7E78} /* quiet warm grey (Kim: the gold read cheap) */
-  .ps-kicker span+span::before{color:#C9BDB5}
+  .ps-main::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(247,242,233,.55);pointer-events:none}
+  .ps-sheet{box-shadow:-5px 8px 22px -12px rgba(69,56,41,.28),0 0 0 1px rgba(173,141,92,.2)}
+  .ps-kicker{font-weight:600;letter-spacing:.28em;color:#8B7E79} /* quiet warm grey (Kim: the gold read cheap) */
+  .ps-kicker span+span::before{color:#C8BDB6}
   .ps-part-title{border-bottom:1px solid var(--gold-l);color:var(--ink)}
   .ps-part-no{color:var(--gold)}
   .ps-table th{color:var(--rose-d);font-weight:700}
@@ -151,19 +151,19 @@
    it white (the print rules come first and set their own background) */
 @media screen and (min-width:768px){
   /* ...lighter, and its gold lines in warm grey (Kim: easier to read) */
-  .ps-main{--gold-l:#D8D0C8;--ps-rule:#D8D0C8;--ps-hair:rgba(142,131,121,.2)}
-  .ps-main .ps-sheet{box-shadow:-5px 8px 22px -12px rgba(70,56,40,.24),0 0 0 1px rgba(142,131,121,.22);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.15'/%3E%3C/svg%3E") 0 0 / 160px 160px,#FEFCF8}
+  .ps-main{--gold-l:#D7D0C9;--ps-rule:#D7D0C9;--ps-hair:rgba(141,131,122,.2)}
+  .ps-main .ps-sheet{box-shadow:-5px 8px 22px -12px rgba(69,56,41,.24),0 0 0 1px rgba(141,131,122,.22);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.15'/%3E%3C/svg%3E") 0 0 / 160px 160px,#FEFCF8}
 }
 /* 완성 모양: the 3D seen from the front (Kim) */
-.ps-shot{display:block;width:100%;height:auto;max-height:320px;object-fit:contain;border-radius:4px;background:#F6F0E4}
+.ps-shot{display:block;width:100%;height:auto;max-height:320px;object-fit:contain;border-radius:4px;background:#F6F0E5}
 /* the way back at the top left; 이어서 뜨기 on the linen label (Kim) */
 .ps-actions{position:relative}
 .ps-back{flex:none;align-self:center;margin-right:auto}
 .ps-start .cloth-face{height:44px;padding:0 26px;font-size:14px;font-weight:600}
 /* 생성 중 while the pattern is made (Kim) */
-.ps-making{display:flex;align-items:center;justify-content:center;min-height:60vh;margin:0;font-family:"Noto Serif KR",serif;font-size:15px;color:#7A6A63;animation:ps-making 1.4s ease-in-out infinite alternate}
+.ps-making{display:flex;align-items:center;justify-content:center;min-height:60vh;margin:0;font-family:"Noto Serif KR",serif;font-size:15px;color:#796A64;animation:ps-making 1.4s ease-in-out infinite alternate}
 @keyframes ps-making{from{opacity:.45}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ps-making{animation:none}}
 /* 여러 사이즈 한 번에 (Kim): the size picked in bold, the others lighter */
-.ps-sizes .ps-size{font-weight:700;color:#3A322D}
-.ps-sizes .ps-size-other{color:#8A7A72}
+.ps-sizes .ps-size{font-weight:700;color:#39322E}
+.ps-sizes .ps-size-other{color:#897A73}

@@ -8,7 +8,7 @@
 html body .nav-label>span,html body .bk-new>span,html body .bk-label>span,html body .ps-label>span,html body .cloth-face,html body .pg-actions .pg-link,html body .tp-label{
   box-sizing:border-box;background:none;box-shadow:none;border-style:solid;border-width:var(--pw,12px);border-radius:0;
   border-image-source:var(--patch,url(/mobile/diary/patch_cream.webp));border-image-slice:62 fill;border-image-repeat:stretch;
-  filter:drop-shadow(-1.5px 2px 1.5px rgba(90,62,44,.16))}
+  filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16))}
 html body .nav-label>span::before,html body .nav-label>span::after,html body .bk-new>span::before,html body .bk-new>span::after,html body .bk-label>span::before,html body .bk-label>span::after,html body .ps-label>span::before,html body .ps-label>span::after,html body .cloth-face::before,html body .cloth-face::after,html body .pg-actions .pg-link::before,html body .pg-actions .pg-link::after,html body .tp-label::before,html body .tp-label::after{display:none}
 
 /* colours */
@@ -45,7 +45,7 @@ html body .tp-label{--pw:18px;padding:8px 26px 6px}
 
 /* the AI tab: the gold-thread star sewn on the gold plate, above "AI" (its place and size unchanged) */
 html body .ai-ftab-star{position:absolute;left:calc(50% + 3 * var(--u));top:calc(7 * var(--u));width:calc(13 * var(--u));height:auto;transform:translateX(-50%);
-  filter:drop-shadow(-1px 1px 1px rgba(90,60,20,.3));pointer-events:none}
+  filter:drop-shadow(-1px 1px 1px rgba(88,60,23,.3));pointer-events:none}
 html body .ai-ftab .ai-ftab-mark{transform:translateY(calc(6 * var(--u)))}
 html body .ai-ftab.is-inside .ai-ftab-star{left:calc(50% - 3 * var(--u))}
 
@@ -65,7 +65,7 @@ html body .tp-label .tp-label-bottom,html body .mfw .tp-label .tp-label-bottom{f
 @media (min-width:768px){
   html body .nb-page .tp-label{--pw:18px;width:440px;max-width:100%;aspect-ratio:auto;height:auto;overflow:visible;padding:18px 40px 16px;gap:4px;
     border-style:solid;border-width:var(--pw);border-image-source:url(/mobile/diary/patch_cream.webp);border-image-slice:62 fill;border-image-repeat:stretch;
-    background:none;filter:drop-shadow(-1.5px 2px 1.5px rgba(90,62,44,.16))}
+    background:none;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16))}
   html body .nb-page .tp-label .tp-input{font-size:24px!important;line-height:30px;height:31px}
   html body .nb-page .tp-label .tp-label-top{font-size:11px}
   html body .nb-page .tp-label .tp-label-bottom{font-size:13px}
@@ -75,7 +75,7 @@ html body .tp-label .tp-label-bottom,html body .mfw .tp-label .tp-label-bottom{f
    web nav, phone bar and the glossary head alike; room above and below it */
 html body .title-tag{display:inline-grid;place-items:center;height:44px;aspect-ratio:900 / 264;margin-block:6px;padding:0;box-sizing:border-box;white-space:nowrap;
   border:0;background:url(/mobile/diary/lace_btn_ivory.webp) center / 100% 100% no-repeat;
-  filter:drop-shadow(-1.5px 2px 1.5px rgba(90,62,44,.14));font:600 14px/1 "Noto Serif KR",serif;letter-spacing:.04em;color:#443B3B}
+  filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.14));font:600 14px/1 "Noto Serif KR",serif;letter-spacing:.04em;color:#433B3B}
 /* web: a touch bigger than the phone (Kim) */
 @media (min-width:768px){html body .title-tag{height:58px;font-size:15px}}
 html body .gl-title{line-height:1}
@@ -89,9 +89,9 @@ html body .gl-title{line-height:1}
 }
 
 /* 위로 가기 (Kim): small, at the lower left of what is scrolled - a linen button with one arrow */
-.scroll-top{position:fixed;z-index:950;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:3px;background:var(--weave,none),#F8F2E7;color:#5E534D;cursor:pointer;box-shadow:-1px 2px 4px -2px rgba(70,50,30,.45),inset 0 0 0 1px #D9C9B2;opacity:.92;transition:opacity .15s}
-.scroll-top:hover{opacity:1;color:#3A322D}
-.scroll-top:focus-visible{outline:2px solid #4A3D38;outline-offset:2px}
+.scroll-top{position:fixed;z-index:950;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:3px;background:var(--weave,none),#F8F2E8;color:#5D534E;cursor:pointer;box-shadow:-1px 2px 4px -2px rgba(69,50,32,.45),inset 0 0 0 1px #D8C9B4;opacity:.92;transition:opacity .15s}
+.scroll-top:hover{opacity:1;color:#39322E}
+.scroll-top:focus-visible{outline:2px solid #493D39;outline-offset:2px}
 /* 플로팅 (Kim: 사이트 전체, 뚝뚝 끊기지 않게): everything pressable rises a little under the pointer and settles
    back, smoothly. `translate`, not `transform`, so an element's own tilt or slide is never overridden; zero
    specificity (:where) so every element's own hover still wins. components/Floating.tsx keeps it smooth on
@@ -108,7 +108,7 @@ html body .gl-title{line-height:1}
    (a filter, so the card's own shadow and border stay as they are); pressable things 1px as before */
 :where(.float-card, .my-prof-main, .my-data, .my-login, .my-row, .my-row-new, .my-newslot, .my-wish, .my-gal-pic, .my-hook){transition:translate .22s ease,filter .22s ease,box-shadow .22s ease}
 @media (hover:hover){
-  :is(.float-card, .my-prof-main, .my-data, .my-login, .my-row, .my-row-new, .my-newslot, .my-wish, .my-gal-pic, .my-hook):not(:disabled):not([aria-disabled="true"]):hover{translate:0 -3px;filter:drop-shadow(0 6px 10px rgba(70,50,40,.12))}
+  :is(.float-card, .my-prof-main, .my-data, .my-login, .my-row, .my-row-new, .my-newslot, .my-wish, .my-gal-pic, .my-hook):not(:disabled):not([aria-disabled="true"]):hover{translate:0 -3px;filter:drop-shadow(0 6px 10px rgba(69,50,41,.12))}
 }
 @media (prefers-reduced-motion:reduce){:where(.float-card, .my-prof-main, .my-data, .my-login, .my-row, .my-row-new, .my-newslot, .my-wish, .my-gal-pic, .my-hook){transition:none;translate:none!important;filter:none!important}}
 /* 페이드 (Kim: 핸드북, 마이페이지 등등 모두): what appears comes in softly - a page, a window, a menu, a list, a
@@ -125,7 +125,7 @@ html body .gl-title{line-height:1}
 :where(main, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"], [role="tabpanel"], details[open] > :not(summary)){animation-duration:.24s}
 @media (hover:hover){
   :where(button, a[href], [role="button"], [role="tab"], [role="radio"], [role="menuitem"], [role="option"], summary):not(:disabled):not([aria-disabled="true"]):hover{translate:0 -1px}
-  :is(.float-card, .my-prof-main, .my-data, .my-login, .my-row, .my-row-new, .my-newslot, .my-wish, .my-gal-pic, .my-hook):not(:disabled):not([aria-disabled="true"]):hover{translate:0 -2px;filter:drop-shadow(0 4px 7px rgba(70,50,40,.09))}
+  :is(.float-card, .my-prof-main, .my-data, .my-login, .my-row, .my-row-new, .my-newslot, .my-wish, .my-gal-pic, .my-hook):not(:disabled):not([aria-disabled="true"]):hover{translate:0 -2px;filter:drop-shadow(0 4px 7px rgba(69,50,41,.09))}
 }/* every pressable thing alike (Kim: 뜨개 사전, 뜨개의 종류 still did not float - 1px was not seen): 2px, calm */
 @media (hover:hover){
   :where(button, a[href], [role="button"], [role="tab"], [role="radio"], [role="menuitem"], [role="option"], summary):not(:disabled):not([aria-disabled="true"]):hover{translate:0 -2px}

@@ -15,10 +15,10 @@
      one on the pink patch, as the work screen's tiles and tabs */
   html body .my-menu{flex-wrap:nowrap;align-items:center;overflow-x:auto;gap:6px;margin:0;padding:2px 2px 4px;scrollbar-width:none;border:0}
   html body .my-menu::-webkit-scrollbar{display:none}
-  html body .my-mi{flex:none;min-height:0;height:auto;padding:4px 10px;border-radius:0;font-size:13px;color:#5E554E;background:none;box-shadow:none;
-    border-style:solid;border-width:8px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 8px stretch;filter:drop-shadow(-1px 1.5px 1px rgba(90,62,44,.12))}
+  html body .my-mi{flex:none;min-height:0;height:auto;padding:4px 10px;border-radius:0;font-size:13px;color:#5D554F;background:none;box-shadow:none;
+    border-style:solid;border-width:8px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 8px stretch;filter:drop-shadow(-1px 1.5px 1px rgba(88,62,46,.12))}
   html body .my-mi::before,html body .my-mi span::before{display:none!important}
-  html body .my-mi.is-on{min-height:0;color:#4A3F3B;font-weight:600;background:none;box-shadow:none;border-image:url(/mobile/diary/patch_pink.webp) 62 fill / 8px stretch}
+  html body .my-mi.is-on{min-height:0;color:#493F3B;font-weight:600;background:none;box-shadow:none;border-image:url(/mobile/diary/patch_pink.webp) 62 fill / 8px stretch}
   html body .my-mi em{margin-left:5px;font-style:normal;font-size:11px;opacity:.75}
   /* 나의 도안집 */
   html body .mine-head{flex-direction:column;align-items:stretch;gap:12px}
@@ -44,7 +44,7 @@
   html body .yw,html body .yw.yw-mk{grid-template:"top" 48px "stage" 38svh "right" minmax(0,1fr) "stat" 28px / minmax(0,1fr)}
   html body .yw .yw-tools{display:none}
   html body .yw-stage{min-height:0}
-  html body .yw-right{box-shadow:0 -1px 0 rgba(142,131,121,.35)}
+  html body .yw-right{box-shadow:0 -1px 0 rgba(141,131,122,.35)}
   html body .yw-top{zoom:1;gap:8px;padding:0 8px;overflow-x:auto;scrollbar-width:none}
   html body .yw-top::-webkit-scrollbar{display:none}
   html body .yw-stat{zoom:1;padding:0 10px;font-size:11.5px;overflow:hidden}
@@ -78,11 +78,11 @@
      linen cloth label - the cream patch every cloth label uses - instead of the phone's ivory lace ---- */
   html body .nb-page .tp-label{--pw:14px;width:100%;max-width:360px;aspect-ratio:auto;height:auto;overflow:visible;padding:12px 22px 11px;gap:2px;
     border-style:solid;border-width:var(--pw);border-image-source:url(/mobile/diary/patch_cream.webp);border-image-slice:62 fill;border-image-repeat:stretch;
-    background:none;filter:drop-shadow(-1.5px 2px 1.5px rgba(90,62,44,.16))}
+    background:none;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16))}
 }
 @media (max-width:767.98px){
   /* ---- 도안 만들기's one page on a phone: the web's paper, not the pink-covered book (Kim: 웹을 따라가도록) ---- */
-  html body form.nb-book{padding:0;border-radius:6px;background:#FBF7EF;box-shadow:0 0 0 1px rgba(142,131,121,.18),-8px 14px 30px -18px rgba(50,35,25,.35)}
+  html body form.nb-book{padding:0;border-radius:6px;background:#FBF7F0;box-shadow:0 0 0 1px rgba(141,131,122,.18),-8px 14px 30px -18px rgba(49,35,26,.35)}
 }
 @media (max-width:767.98px){
   /* ---- the NavBar on phones: its three dots at the left, the menu opening under them ---- */
@@ -109,7 +109,7 @@
   /* Kim (11/26: 메뉴 버튼도 너무 커 - 라벨에서 내리고 화살표만): no cloth label, just the arrow, as big as the closing X
      across from it; "메뉴" is still read out, and the press area stays 44px */
   html body .nb-left .nb-foot.is-menu .cloth-label{min-width:44px;min-height:44px;padding:0}
-  html body .nb-left .nb-foot.is-menu .cloth-face{height:auto;padding:0;background:none;border:0;border-image:none;box-shadow:none;transform:none;font-size:24px;line-height:1;font-weight:400;color:#6B5B52}
+  html body .nb-left .nb-foot.is-menu .cloth-face{height:auto;padding:0;background:none;border:0;border-image:none;box-shadow:none;transform:none;font-size:24px;line-height:1;font-weight:400;color:#6A5B53}
   html body .nb-left .nb-foot.is-menu .cloth-face::before,html body .nb-left .nb-foot.is-menu .cloth-face::after{content:none}
   html body .nb-left .nb-foot.is-menu .nb-menu-word{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
@@ -123,37 +123,37 @@
   html body .yw-mkfoot{justify-content:flex-end}
   html body .yw:has(.yw-mkr.is-folded){grid-template:"top" 48px "stage" minmax(0,1fr) "right" auto / minmax(0,1fr)}
   html body .yw-mkr.is-folded .yw-mkbody,html body .yw-mkr.is-folded .yw-mkfoot{display:none}
-  html body .yw-index{flex:none;display:flex;align-items:flex-end;gap:4px;margin:0;padding:8px 10px 0;border-bottom:2px solid #C99BA0;background:none}
+  html body .yw-index{flex:none;display:flex;align-items:flex-end;gap:4px;margin:0;padding:8px 10px 0;border-bottom:2px solid #C69CA0;background:none}
   html body .yw-index a.yw-tab{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 16px;border:0;border-radius:9px 9px 0 0;
-    font:500 13px "Noto Serif KR",serif;color:#5E554E;text-decoration:none;transform:none;
-    background:repeating-linear-gradient(0deg,rgba(150,120,90,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(150,120,90,.045) 0 1px,transparent 1px 3px),#F6EFE2;
-    box-shadow:inset 0 0 0 1px rgba(170,150,130,.35),inset 0 -3px 0 rgba(120,90,70,.06)}
+    font:500 13px "Noto Serif KR",serif;color:#5D554F;text-decoration:none;transform:none;
+    background:repeating-linear-gradient(0deg,rgba(148,120,93,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,120,93,.045) 0 1px,transparent 1px 3px),#F5EFE3;
+    box-shadow:inset 0 0 0 1px rgba(169,150,132,.35),inset 0 -3px 0 rgba(118,90,72,.06)}
   html body .yw-index a.yw-tab b{font-weight:500;opacity:.7}
-  html body .yw-index a.yw-tab[aria-current="step"]{min-height:40px;color:#4A2F33;font-weight:600;
-    background:repeating-linear-gradient(0deg,rgba(108,62,71,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(108,62,71,.06) 0 1px,transparent 1px 3px),#D9AEB1;
-    box-shadow:inset 0 0 0 1px rgba(150,100,105,.45)}
+  html body .yw-index a.yw-tab[aria-current="step"]{min-height:40px;color:#482F33;font-weight:600;
+    background:repeating-linear-gradient(0deg,rgba(105,63,71,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(105,63,71,.06) 0 1px,transparent 1px 3px),#D6AFB2;
+    box-shadow:inset 0 0 0 1px rgba(147,101,105,.45)}
   /* the grab bar (as Yarni's sheet): a short pill on the sheet's top edge, over the tabs; a wide target to pull or tap */
   html body .yw-mkr{position:relative}
   html body .yw-index{padding-top:18px}
   html body .yw-fold{position:absolute;left:50%;top:0;z-index:2;width:96px;height:18px;margin-left:-48px;padding:0;border:0;background:none;cursor:grab;touch-action:none}
-  html body .yw-fold i{display:block;width:40px;height:4px;margin:7px auto 0;border-radius:2px;background:#DCCFC6}
-  html body .yw-fold:focus-visible{outline:2px solid #A39A92;outline-offset:-2px;border-radius:6px}
+  html body .yw-fold i{display:block;width:40px;height:4px;margin:7px auto 0;border-radius:2px;background:#DBCFC7}
+  html body .yw-fold:focus-visible{outline:2px solid #A29A93;outline-offset:-2px;border-radius:6px}
 }
 /* the fold is the phones' only */
 @media (min-width:768px){.yw-fold{display:none}}
 /* the short notice: over the foot, gone by itself */
 .yw-toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:200;transform:translateX(-50%);max-width:calc(100% - 40px);margin:0;padding:9px 16px;border-radius:8px;
-  background:rgba(58,50,45,.92);color:#FBF6EE;font:500 13px "Noto Serif KR",serif;text-align:center;box-shadow:0 6px 18px -8px rgba(40,30,25,.5);animation:yw-toast .18s ease-out}
+  background:rgba(57,50,46,.92);color:#FBF6EF;font:500 13px "Noto Serif KR",serif;text-align:center;box-shadow:0 6px 18px -8px rgba(39,30,26,.5);animation:yw-toast .18s ease-out}
 @keyframes yw-toast{from{opacity:0;transform:translate(-50%,6px)}}
 
 /* phones (Kim: 바인더 안에 바인더): inside 실 설정 / 모양, their sections (실 · 바늘 · 무늬 테스트 / 모양 · 다른 실로 보기)
    as a second, smaller row of index tabs; only the picked section is shown */
 @media (max-width:767.98px){
-  html body .yw-subtabs{flex:none;display:flex;align-items:flex-end;gap:3px;overflow-x:auto;scrollbar-width:none;margin:0;padding:8px 10px 0;border-bottom:1.5px solid #D9BFC2}
+  html body .yw-subtabs{flex:none;display:flex;align-items:flex-end;gap:3px;overflow-x:auto;scrollbar-width:none;margin:0;padding:8px 10px 0;border-bottom:1.5px solid #D7BFC2}
   html body .yw-subtabs::-webkit-scrollbar{display:none}
-  html body .yw-subtab{flex:none;min-height:30px;padding:0 12px;border:0;border-radius:7px 7px 0 0;font:500 12.5px "Noto Serif KR",serif;color:#6A605A;cursor:pointer;
-    background:repeating-linear-gradient(0deg,rgba(150,120,90,.05) 0 1px,transparent 1px 3px),#FBF6EC;box-shadow:inset 0 0 0 1px rgba(170,150,130,.3)}
-  html body .yw-subtab[aria-current="true"]{min-height:34px;color:#4A2F33;font-weight:600;background:repeating-linear-gradient(0deg,rgba(108,62,71,.06) 0 1px,transparent 1px 3px),#EBCFD1;box-shadow:inset 0 0 0 1px rgba(150,100,105,.4)}
+  html body .yw-subtab{flex:none;min-height:30px;padding:0 12px;border:0;border-radius:7px 7px 0 0;font:500 12.5px "Noto Serif KR",serif;color:#69605B;cursor:pointer;
+    background:repeating-linear-gradient(0deg,rgba(148,120,93,.05) 0 1px,transparent 1px 3px),#FBF6ED;box-shadow:inset 0 0 0 1px rgba(169,150,132,.3)}
+  html body .yw-subtab[aria-current="true"]{min-height:34px;color:#482F33;font-weight:600;background:repeating-linear-gradient(0deg,rgba(105,63,71,.06) 0 1px,transparent 1px 3px),#E9CFD1;box-shadow:inset 0 0 0 1px rgba(147,101,105,.4)}
   html body .yw-mkr .yw-sec:not(.is-cur){display:none}
   html body .yw-mkr:has(.yw-subtabs) .yw-sec>h2{display:none} /* the tab says it already */
   html body .yw-mkr.is-folded .yw-subtabs{display:none}
@@ -169,8 +169,8 @@
   html body .yw-index a.yw-tab::before,html body .yw-index a.yw-tab::after{display:none}
   html body .yw-index a.yw-tab[aria-current="step"]{min-height:40px;border-image:url(/mobile/diary/patch_pink.webp) 62 fill / 8px stretch}
   html body .yw-subtab,html body .yw-subtab[aria-current="true"]{min-height:30px;padding:0 6px;background:none;box-shadow:none;border-radius:0;
-    border-style:solid;border-width:6px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 6px stretch;color:#6A605A}
-  html body .yw-subtab[aria-current="true"]{min-height:33px;color:#4A2F33;font-weight:600;border-image:url(/mobile/diary/patch_babypink.webp) 62 fill / 6px stretch}
+    border-style:solid;border-width:6px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 6px stretch;color:#69605B}
+  html body .yw-subtab[aria-current="true"]{min-height:33px;color:#482F33;font-weight:600;border-image:url(/mobile/diary/patch_babypink.webp) 62 fill / 6px stretch}
   html body .yw-mkr{position:relative}
   html body .yw-mkfoot{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4;height:auto;padding:0;border:0;background:none!important;box-shadow:none!important}
   html body .yw-mkbody{padding-bottom:72px}

@@ -1,70 +1,70 @@
 /* The 3D work screen (web): Photoshop's layout in the site's own look - plain ivory, Noto Serif KR, square
    tiles, dusty rose as the one accent, matte, shadows to the lower left. */
 .yw{position:fixed;inset:0;z-index:400;display:grid;grid-template:"top top top" 54px "tools stage right" minmax(0,1fr) "stat stat stat" 32px / 72px minmax(0,1fr) 332px;
-  background:#F6F0E4;color:#3A322D;font-family:"Noto Serif KR",serif;font-size:13.5px;line-height:1.6;word-break:keep-all;overscroll-behavior:contain}
+  background:#F6F0E5;color:#39322E;font-family:"Noto Serif KR",serif;font-size:13.5px;line-height:1.6;word-break:keep-all;overscroll-behavior:contain}
 .yw button{font:inherit;color:inherit;cursor:pointer}
-.yw-top{grid-area:top;display:flex;align-items:center;gap:14px;padding:0 18px 0 12px;background:#FBF8F1;box-shadow:0 1px 0 rgba(142,131,121,.3);white-space:nowrap;min-width:0;z-index:1}
+.yw-top{grid-area:top;display:flex;align-items:center;gap:14px;padding:0 18px 0 12px;background:#FBF8F2;box-shadow:0 1px 0 rgba(141,131,122,.3);white-space:nowrap;min-width:0;z-index:1}
 html body .yw .cloth-label{position:relative;inset:auto;margin:0}
 .yw-name{margin:0 0 0 4px;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.yw-name small{margin-left:9px;font-size:13px;font-weight:400;color:#6A605F}
-.yw-sep{flex:none;width:1px;height:26px;background:rgba(181,168,148,.7);margin:0 4px}
-.yw-lb{flex:none;font-size:13px;color:#6A605F}
+.yw-name small{margin-left:9px;font-size:13px;font-weight:400;color:#69605F}
+.yw-sep{flex:none;width:1px;height:26px;background:rgba(180,168,150,.7);margin:0 4px}
+.yw-lb{flex:none;font-size:13px;color:#69605F}
 .yw-opts{flex:none;display:flex;gap:5px}
-.yw-opt{min-width:36px;height:32px;padding:0 11px;border:0;border-radius:4px;background:#FFFDF8;font-size:13.5px;box-shadow:inset 0 0 0 1px rgba(181,168,148,.75)}
-.yw-opt:hover{box-shadow:inset 0 0 0 1px #9C8E82}
-.yw-opt[aria-pressed="true"]{background:#F6E3E2;box-shadow:inset 0 0 0 1.5px #A39A92;font-weight:600}
-.yw button:focus-visible{outline:2px solid #4A3D38;outline-offset:2px}
-.yw-tools{grid-area:tools;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:12px;background:#FBF8F1;box-shadow:1px 0 0 rgba(142,131,121,.3)}
-.yw-tools button{width:58px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border:0;border-radius:5px;background:none;font-size:12px;color:#5E554E}
-.yw-tools button:hover{background:rgba(224,170,174,.14)}
-.yw-tools button[aria-pressed="true"]{background:#F6E3E2;box-shadow:inset 0 0 0 1.5px #A39A92;color:#3A322D;font-weight:600}
-.yw-tools hr{width:38px;margin:5px 0;border:0;border-top:1px solid rgba(181,168,148,.7)}
+.yw-opt{min-width:36px;height:32px;padding:0 11px;border:0;border-radius:4px;background:#FFFDF8;font-size:13.5px;box-shadow:inset 0 0 0 1px rgba(180,168,150,.75)}
+.yw-opt:hover{box-shadow:inset 0 0 0 1px #9B8E83}
+.yw-opt[aria-pressed="true"]{background:#F5E3E2;box-shadow:inset 0 0 0 1.5px #A29A93;font-weight:600}
+.yw button:focus-visible{outline:2px solid #493D39;outline-offset:2px}
+.yw-tools{grid-area:tools;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:12px;background:#FBF8F2;box-shadow:1px 0 0 rgba(141,131,122,.3)}
+.yw-tools button{width:58px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border:0;border-radius:5px;background:none;font-size:12px;color:#5D554F}
+.yw-tools button:hover{background:rgba(221,171,175,.14)}
+.yw-tools button[aria-pressed="true"]{background:#F5E3E2;box-shadow:inset 0 0 0 1.5px #A29A93;color:#39322E;font-weight:600}
+.yw-tools hr{width:38px;margin:5px 0;border:0;border-top:1px solid rgba(180,168,150,.7)}
 .yw-stage{grid-area:stage;position:relative;min-width:0;min-height:0}
 .yw-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
 .yw-canvas:active{cursor:grabbing}
 .yw-canvas.yw-tool-pan{cursor:move}.yw-canvas.yw-tool-zoom{cursor:ns-resize}
-.yw-nogl{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;font-size:14px;color:#5E534D;text-align:center}
+.yw-nogl{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;font-size:14px;color:#5D534E;text-align:center}
 .yw-rules{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.yw-rules line{stroke:#9C5D63;stroke-width:1.5;stroke-dasharray:5 4}
-.yw-rules circle{fill:#9C5D63}
-.yw-rules rect{fill:#FFFDF8;stroke:#C0787E;stroke-width:1}
-.yw-rules text{font-family:"Noto Serif KR",serif;font-size:13.5px;font-weight:600;fill:#3A322D}
-.yw-right{grid-area:right;overflow-y:auto;overscroll-behavior:contain;background:#FBF8F1;box-shadow:-1px 0 0 rgba(142,131,121,.3);scrollbar-width:thin;scrollbar-color:#D8CABD transparent}
-.yw-pan{padding:14px 18px 16px;border-bottom:1px solid rgba(181,168,148,.55)}
+.yw-rules line{stroke:#985E64;stroke-width:1.5;stroke-dasharray:5 4}
+.yw-rules circle{fill:#985E64}
+.yw-rules rect{fill:#FFFDF8;stroke:#BC797F;stroke-width:1}
+.yw-rules text{font-family:"Noto Serif KR",serif;font-size:13.5px;font-weight:600;fill:#39322E}
+.yw-right{grid-area:right;overflow-y:auto;overscroll-behavior:contain;background:#FBF8F2;box-shadow:-1px 0 0 rgba(141,131,122,.3);scrollbar-width:thin;scrollbar-color:#D7CABE transparent}
+.yw-pan{padding:14px 18px 16px;border-bottom:1px solid rgba(180,168,150,.55)}
 .yw-pan:last-child{border-bottom:0}
-.yw-pan h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:14.5px;font-weight:600;color:#3A322D}
-.yw-pan h3 small,.yw-lab small{font-size:12.5px;font-weight:400;color:#6A605F}
-.yw-lab{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px;font-size:13px;color:#3A322D}
+.yw-pan h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:14.5px;font-weight:600;color:#39322E}
+.yw-pan h3 small,.yw-lab small{font-size:12.5px;font-weight:400;color:#69605F}
+.yw-lab{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px;font-size:13px;color:#39322E}
 .yw-facts{margin:0;display:grid;gap:0}
-.yw-facts div{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(181,168,148,.4);font-size:13.5px}
-.yw-facts dt{color:#6A605F}.yw-facts dd{margin:0;font-weight:600}
-.yw-sw{display:block;width:20px;height:20px;border-radius:50%;box-shadow:-1px 2px 3px -1px rgba(70,50,30,.4),inset 0 0 0 1px rgba(90,70,50,.2)}
+.yw-facts div{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(180,168,150,.4);font-size:13.5px}
+.yw-facts dt{color:#69605F}.yw-facts dd{margin:0;font-weight:600}
+.yw-sw{display:block;width:20px;height:20px;border-radius:50%;box-shadow:-1px 2px 3px -1px rgba(69,50,32,.4),inset 0 0 0 1px rgba(89,70,52,.2)}
 .yw-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.yw-tiles button{min-height:38px;padding:4px;border:0;border-radius:5px;background:#FFFDF8;font-size:13.5px;box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1px #CDBFB4}
-.yw-tiles button[aria-pressed="true"]{background:#F6E3E2;box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1.5px #A39A92;font-weight:600}
+.yw-tiles button{min-height:38px;padding:4px;border:0;border-radius:5px;background:#FFFDF8;font-size:13.5px;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5}
+.yw-tiles button[aria-pressed="true"]{background:#F5E3E2;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1.5px #A29A93;font-weight:600}
 .yw-parts{margin:0;padding:0;list-style:none}
-.yw-parts li{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid rgba(181,168,148,.4);font-size:14px}
+.yw-parts li{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid rgba(180,168,150,.4);font-size:14px}
 .yw-parts li:last-child{border-bottom:0}
-.yw-parts b{font-family:"Cormorant Garamond",serif;font-size:15px;font-weight:600;color:#A39A92}
-.yw-parts span{margin-left:auto;font-size:13px;color:#6A605F}
-.yw-stat{grid-area:stat;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#FBF8F1;box-shadow:0 -1px 0 rgba(142,131,121,.3);font-size:13px;color:#6A605F;white-space:nowrap;min-width:0}
+.yw-parts b{font-family:"Cormorant Garamond",serif;font-size:15px;font-weight:600;color:#A29A93}
+.yw-parts span{margin-left:auto;font-size:13px;color:#69605F}
+.yw-stat{grid-area:stat;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#FBF8F2;box-shadow:0 -1px 0 rgba(141,131,122,.3);font-size:13px;color:#69605F;white-space:nowrap;min-width:0}
 .yw-stat span{overflow:hidden;text-overflow:ellipsis}
-.yw-stat b{margin-right:14px;font-weight:600;color:#3A322D}
+.yw-stat b{margin-right:14px;font-weight:600;color:#39322E}
 /* the wizard's own panels (components/newbook: 실, 크기) in the narrow column */
 .yw-pan .nb-wg{margin-bottom:14px}.yw-pan .nb-wg:last-child{margin-bottom:0}
-.yw-pan .nb-wh{font-size:13px;font-weight:400;color:#6A605F}
+.yw-pan .nb-wh{font-size:13px;font-weight:400;color:#69605F}
 .yw-pan .nb-box{min-width:0;height:40px}.yw-pan .nb-box input{width:64px;height:38px;font-size:16px}
 .yw-pan .nb-tile{min-height:38px;font-size:13.5px}
 .yw-pan .nb-dots{gap:8px;margin-bottom:0}
 .yw-pan .nb-dot-color{width:24px;height:24px}
 .yw-pan .nb-web .nb-field .nb-input{height:40px;font-size:16px;padding:0 10px}
-.yw-pan .nb-web .nb-field>label{font-size:13px;color:#6A605F}
+.yw-pan .nb-web .nb-field>label{font-size:13px;color:#69605F}
 .yw-pan .nb-wthree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}
 .yw-pan .nb-picker{padding:0;gap:0}
 .yw-pan .nb-wrow{display:flex;align-items:center;gap:10px}
 .yw-pan .nb-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .yw-pan .nb-dots{gap:6px}.yw-pan .nb-dot-color{width:20px;height:20px}
-.yw-pan .nb-dot-color[aria-checked="true"]{outline:2px solid #A39A92;outline-offset:2px}
+.yw-pan .nb-dot-color[aria-checked="true"]{outline:2px solid #A29A93;outline-offset:2px}
 .yw-pan .nb-picker{height:22px}.yw-pan .nb-picker-dot{width:20px;height:20px}
 .yw-pan .nb-mm .nb-unit{display:none}
 .yw-pan .nb-field{margin-bottom:8px}
@@ -72,13 +72,13 @@ html body .yw .cloth-label{position:relative;inset:auto;margin:0}
 /* ---- 3D로 보면서 만들기: the wizard's step in a wider right column - steps, question, inputs, 이전 / 다음 */
 .yw.yw-mk{grid-template-columns:72px minmax(0,1fr) 432px}
 .yw-mkr{display:flex;flex-direction:column;overflow:hidden;margin:0}
-.yw-steps{flex:none;display:flex;gap:16px;margin:14px 22px 0;padding:0;list-style:none;border-bottom:1px solid #D9CCBF;font-size:14px;color:#8A7A72;white-space:nowrap}
+.yw-steps{flex:none;display:flex;gap:16px;margin:14px 22px 0;padding:0;list-style:none;border-bottom:1px solid #D8CCC0;font-size:14px;color:#897A73;white-space:nowrap}
 .yw-steps li{padding:0 1px 9px;margin-bottom:-1px;border-bottom:2px solid transparent}
-.yw-steps b{margin-right:5px;font-family:"Cormorant Garamond",serif;font-size:16px;font-weight:600;color:#A39A92}
-.yw-steps li[aria-current="step"]{color:#3A322D;font-weight:600;border-bottom-color:#A39A92}
-.yw-mkbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 22px 18px;scrollbar-width:thin;scrollbar-color:#D8CABD transparent}
-.yw-mkbody h2{margin:0 0 14px;font-size:21px;font-weight:600;line-height:1.4;color:#3A322D}
-.yw-mkfoot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px;padding:0 22px;box-shadow:0 -1px 0 rgba(181,168,148,.55)}
+.yw-steps b{margin-right:5px;font-family:"Cormorant Garamond",serif;font-size:16px;font-weight:600;color:#A29A93}
+.yw-steps li[aria-current="step"]{color:#39322E;font-weight:600;border-bottom-color:#A29A93}
+.yw-mkbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 22px 18px;scrollbar-width:thin;scrollbar-color:#D7CABE transparent}
+.yw-mkbody h2{margin:0 0 14px;font-size:21px;font-weight:600;line-height:1.4;color:#39322E}
+.yw-mkfoot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px;padding:0 22px;box-shadow:0 -1px 0 rgba(180,168,150,.55)}
 .yw-mkbody .ask-line{display:none}
 .yw-mkbody .nb-wg{margin-bottom:18px}
 .yw-mkbody .nb-tabs{gap:13px}.yw-mkbody .nb-tabs button{font-size:13.5px}
@@ -88,8 +88,8 @@ html body .yw .cloth-label{position:relative;inset:auto;margin:0}
 .yw-mkbody .nb-tiles-6{grid-template-columns:repeat(4,minmax(0,1fr))}
 .yw-mkbody .nb-det{margin-top:12px;padding-top:11px}
 .yw-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
-.yw-empty i{display:block;width:300px;height:96px;border-radius:50%;border:1.5px dashed #C9BBA8}
-.yw-empty p{margin:0;font-size:15px;line-height:1.7;color:#6B5C55}
+.yw-empty i{display:block;width:300px;height:96px;border-radius:50%;border:1.5px dashed #C8BBAA}
+.yw-empty p{margin:0;font-size:15px;line-height:1.7;color:#6A5C56}
 .yw-pan .nb-sliders{grid-template-columns:minmax(0,1fr)}
 .yw-pan .nb-slide{font-size:13px}
 .yw-mkbody .nb-sliders{grid-template-columns:minmax(0,1fr)}
@@ -99,28 +99,28 @@ html body .yw .cloth-label{position:relative;inset:auto;margin:0}
 /* ---- one screen for the whole shape (Kim): no tool strip, every section in the right column ---- */
 .yw{grid-template:"top top" 56px "stage right" minmax(0,1fr) "stat stat" 34px / minmax(0,1fr) 380px;font-size:14.5px}
 .yw.yw-mk{grid-template-columns:minmax(0,1fr) 468px}
-.yw-opt{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:#3A322D}
-.yw-lb{font-size:13.5px;color:#5E554E}
+.yw-opt{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:#39322E}
+.yw-lb{font-size:13.5px;color:#5D554F}
 .yw-canvas.is-pan,.yw-canvas.is-pan:active{cursor:move}
 /* readable: darker secondary text, a size up everywhere in the column */
-.yw-stat{font-size:13.5px;color:#5E554E}
+.yw-stat{font-size:13.5px;color:#5D554F}
 .yw-mkr{display:flex;flex-direction:column;overflow:hidden;margin:0}
-.yw-index{flex:none;display:flex;flex-wrap:wrap;gap:4px 18px;padding:14px 26px 12px;border-bottom:1px solid #DCCFC2;background:#FBF8F1}
-.yw-index a{display:inline-flex;align-items:baseline;gap:5px;font-size:14px;color:#5E554E;text-decoration:none;white-space:nowrap}
-.yw-index a:hover{color:#3A322D;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#A39A92}
-.yw-index b,.yw-sec h2 b{font-family:"Cormorant Garamond",serif;font-size:17px;font-weight:600;color:#A39A92}
-.yw-mkbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 26px 8px;scrollbar-width:thin;scrollbar-color:#D8CABD transparent}
-.yw-sec{padding:22px 0 24px;border-bottom:1px solid #E2D7CB}
+.yw-index{flex:none;display:flex;flex-wrap:wrap;gap:4px 18px;padding:14px 26px 12px;border-bottom:1px solid #DBCFC3;background:#FBF8F2}
+.yw-index a{display:inline-flex;align-items:baseline;gap:5px;font-size:14px;color:#5D554F;text-decoration:none;white-space:nowrap}
+.yw-index a:hover{color:#39322E;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#A29A93}
+.yw-index b,.yw-sec h2 b{font-family:"Cormorant Garamond",serif;font-size:17px;font-weight:600;color:#A29A93}
+.yw-mkbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 26px 8px;scrollbar-width:thin;scrollbar-color:#D7CABE transparent}
+.yw-sec{padding:22px 0 24px;border-bottom:1px solid #E1D7CC}
 .yw-sec:last-child{border-bottom:0}
-.yw-sec h2{display:flex;align-items:baseline;gap:9px;margin:0 0 16px;font-size:18px;font-weight:600;line-height:1.35;color:#3A322D}
-.yw-sec h2 small{margin-left:auto;font-size:13.5px;font-weight:400;color:#5E554E}
-.yw-mkfoot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;height:72px;padding:0 26px;background:#FBF8F1;box-shadow:0 -1px 0 rgba(181,168,148,.55)}
-.yw-mknote{font-size:13.5px;color:#5E554E}
+.yw-sec h2{display:flex;align-items:baseline;gap:9px;margin:0 0 16px;font-size:18px;font-weight:600;line-height:1.35;color:#39322E}
+.yw-sec h2 small{margin-left:auto;font-size:13.5px;font-weight:400;color:#5D554F}
+.yw-mkfoot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;height:72px;padding:0 26px;background:#FBF8F2;box-shadow:0 -1px 0 rgba(180,168,150,.55)}
+.yw-mknote{font-size:13.5px;color:#5D554F}
 /* the wizard's inputs in the column: one size up, darker helper text, more room between groups */
 .yw-mkbody .nb-web{font-size:14.5px}
 .yw-mkbody .nb-wg{margin-bottom:22px}
 .yw-mkbody .nb-wg:last-child{margin-bottom:0}
-.yw-mkbody .nb-wh,.yw-mkbody .nb-help,.yw-mkbody .nb-hint{font-size:13.5px;color:#5E554E}
+.yw-mkbody .nb-wh,.yw-mkbody .nb-help,.yw-mkbody .nb-hint{font-size:13.5px;color:#5D554F}
 .yw-mkbody .nb-tile{min-height:42px;font-size:14px}
 .yw-mkbody .nb-tile small{font-size:12px}
 .yw-mkbody .nb-tiles{gap:7px}
@@ -129,19 +129,19 @@ html body .yw .cloth-label{position:relative;inset:auto;margin:0}
 .yw-sec > .nb-tiles{margin-bottom:16px}
 
 /* ---- the entrance (Kim): the sheet comes down from above and settles, the book dimming behind ---- */
-.yw-dim{position:fixed;inset:0;z-index:399;background:rgba(58,46,41,.32);animation:yw-dim .35s ease-out both}
-.yw{box-shadow:-6px 14px 40px -12px rgba(58,46,41,.45);animation:yw-drop .55s cubic-bezier(.22,1.2,.36,1) both}
+.yw-dim{position:fixed;inset:0;z-index:399;background:rgba(57,46,42,.32);animation:yw-dim .35s ease-out both}
+.yw{box-shadow:-6px 14px 40px -12px rgba(57,46,42,.45);animation:yw-drop .55s cubic-bezier(.22,1.2,.36,1) both}
 @keyframes yw-drop{from{transform:translateY(-104%)}to{transform:none}}
 @keyframes yw-dim{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.yw,.yw-dim{animation:none}}
 
 /* the yarn check, first on the stage (Kim): big and plain, the way on below it */
-.yw-intro{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:14px;padding:28px 40px 24px;background:#F6F0E4;overflow-y:auto}
-.yw-intro h2{display:flex;align-items:baseline;gap:14px;margin:0;font-size:22px;font-weight:600;color:#3A322D}
-.yw-intro h2 small{font-size:15px;font-weight:400;color:#5E554E}
+.yw-intro{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:14px;padding:28px 40px 24px;background:#F6F0E5;overflow-y:auto}
+.yw-intro h2{display:flex;align-items:baseline;gap:14px;margin:0;font-size:22px;font-weight:600;color:#39322E}
+.yw-intro h2 small{font-size:15px;font-weight:400;color:#5D554F}
 .yw-intro .yc{flex:1 1 auto;min-height:0}
 .yw-intro .yc-row{flex:1 1 auto}
-.yw-go{align-self:flex-end;height:46px;padding:0 22px;border:0;border-radius:6px;background:#F6E3E2;box-shadow:-2px 3px 6px -4px rgba(70,50,30,.45),inset 0 0 0 1.5px #A39A92;font:inherit;font-size:16px;font-weight:600;color:#3A322D;cursor:pointer}
+.yw-go{align-self:flex-end;height:46px;padding:0 22px;border:0;border-radius:6px;background:#F5E3E2;box-shadow:-2px 3px 6px -4px rgba(69,50,32,.45),inset 0 0 0 1.5px #A29A93;font:inherit;font-size:16px;font-weight:600;color:#39322E;cursor:pointer}
 
 /* smaller, quieter (Kim: 버튼이 너무 크다) - the web page's own sizes: 13-14px words, 32-34px controls */
 .yw-mkbody .nb-tile{min-height:34px;padding:3px 4px;font-size:13px}
@@ -156,28 +156,28 @@ html body .yw .cloth-label{position:relative;inset:auto;margin:0}
 .yw-intro h2{font-size:17px}.yw-intro h2 small{font-size:13px}
 .yw-go{align-self:flex-end;height:auto;padding:0;background:none;box-shadow:none}
 /* how to turn the 3D: in a small box on the stage itself, where the hand is */
-.yw-hint{position:absolute;right:16px;bottom:14px;z-index:1;margin:0;padding:6px 11px;border-radius:5px;background:rgba(255,253,248,.92);box-shadow:inset 0 0 0 1px #D9CCBF,-1px 2px 5px -3px rgba(70,50,30,.35);font-size:12.5px;color:#5E554E;pointer-events:none}
+.yw-hint{position:absolute;right:16px;bottom:14px;z-index:1;margin:0;padding:6px 11px;border-radius:5px;background:rgba(255,253,248,.92);box-shadow:inset 0 0 0 1px #D8CCC0,-1px 2px 5px -3px rgba(69,50,32,.35);font-size:12.5px;color:#5D554F;pointer-events:none}
 
 /* the yarn check fills the stage (Kim): the piece edge to edge, the title and the way on over it */
 .yw-intro{padding:0;gap:0;background:transparent}
 .yw-intro .yc-big{position:absolute;inset:0;display:block}
 .yw-intro .yc-swatch{position:absolute;inset:0;height:auto;min-height:0}
 .yw-intro .yc-swatch .y3-page{position:absolute;inset:0;border-radius:0;background:transparent;box-shadow:none}
-.yw-intro .yc-photo{position:absolute;top:60px;right:20px;width:min(30%,260px);margin:0;padding:6px;border-radius:6px;background:#FFFDF8;box-shadow:-2px 3px 8px -4px rgba(70,50,30,.45)}
+.yw-intro .yc-photo{position:absolute;top:60px;right:20px;width:min(30%,260px);margin:0;padding:6px;border-radius:6px;background:#FFFDF8;box-shadow:-2px 3px 8px -4px rgba(69,50,32,.45)}
 .yw-intro .yc-photo img{display:block;width:100%;height:auto;max-height:none;min-height:0;border-radius:4px}
 .yw-intro h2{position:absolute;top:18px;left:24px;z-index:1;margin:0;pointer-events:none}
 .yw-intro .yw-go{position:absolute;right:20px;bottom:18px;z-index:1}
 .yw-intro .y3-page-tools{top:auto;bottom:18px}
 /* the stage light or dark */
-.yw-stage{background:#F6F0E4;transition:background-color .25s}
+.yw-stage{background:#F6F0E5;transition:background-color .25s}
 .yw-stage.is-dark{background:#2B2725}
 .yw-stage.is-dark .yw-intro{background:transparent}
-.yw-stage.is-dark .yw-intro h2{color:#F3ECE2}.yw-stage.is-dark .yw-intro h2 small{color:#CFC4B8}
-.yw-stage.is-dark .yw-hint{background:rgba(43,39,37,.88);color:#E6DDD2;box-shadow:inset 0 0 0 1px #5A514B}
-.yw-stage.is-dark .yw-empty p{color:#E6DDD2}
-.yw-stage .yw-intro{background:#F6F0E4}
+.yw-stage.is-dark .yw-intro h2{color:#F3ECE3}.yw-stage.is-dark .yw-intro h2 small{color:#CEC4B9}
+.yw-stage.is-dark .yw-hint{background:rgba(43,39,37,.88);color:#E5DDD3;box-shadow:inset 0 0 0 1px #59514C}
+.yw-stage.is-dark .yw-empty p{color:#E5DDD3}
+.yw-stage .yw-intro{background:#F6F0E5}
 .yw-stage.is-dark .yw-intro,.yw-stage.is-dark .sk-big{background:#2B2725}
-.yw-stage.is-dark .sk-big .sk-side{color:#F3ECE2}
+.yw-stage.is-dark .sk-big .sk-side{color:#F3ECE3}
 .yw-intro .y3-page-tools{left:16px}
 
 /* =====================================================================================================
@@ -190,12 +190,12 @@ html body .yw .cloth-label{position:relative;inset:auto;margin:0}
      are the site's cloth labels; nothing round, no pills
    - type: 14px words, 13px names and notes in a darker grey (#5E554E), 17px headings; never under 12px
    ===================================================================================================== */
-.yw{--weave:repeating-linear-gradient(0deg,rgba(150,120,90,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(150,120,90,.04) 0 1px,transparent 1px 3px);
-  --ink:#3A322D;--ink2:#5E554E;--line:#D9CCBF;--rose:rgba(224,170,174,.28);--gold:#A39A92;--paper:#FFFDF8;font-size:14px}
+.yw{--weave:repeating-linear-gradient(0deg,rgba(148,120,93,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,120,93,.04) 0 1px,transparent 1px 3px);
+  --ink:#39322E;--ink2:#5D554F;--line:#D8CCC0;--rose:rgba(221,171,175,.28);--gold:#A29A93;--paper:#FFFDF8;font-size:14px}
 .yw{grid-template-rows:68px minmax(0,1fr) 36px}
 /* the top bar: cream weave, a stitched seam under it */
-.yw-top{gap:16px;padding:0 20px 0 14px;background:var(--weave),#F8F2E7;box-shadow:none;position:relative}
-.yw-top::after{content:"";position:absolute;left:0;right:0;bottom:3px;border-bottom:1.5px dashed rgba(150,138,128,.45);pointer-events:none}
+.yw-top{gap:16px;padding:0 20px 0 14px;background:var(--weave),#F8F2E8;box-shadow:none;position:relative}
+.yw-top::after{content:"";position:absolute;left:0;right:0;bottom:3px;border-bottom:1.5px dashed rgba(149,138,129,.45);pointer-events:none}
 .yw-top::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
 .yw-name{display:flex;flex-direction:column;gap:1px;margin:0 0 0 6px;font-size:17px;line-height:1.3;color:var(--ink)}
 .yw-name small{margin:0;font-size:13px;color:var(--ink2)}
@@ -203,35 +203,35 @@ html body .yw .cloth-label{position:relative;inset:auto;margin:0}
 .yw-grp{display:flex;flex-direction:column;gap:4px}
 .yw-grp-n{font-size:12px;line-height:1;color:var(--ink2);letter-spacing:.02em}
 /* a joined strip of square choices */
-.yw-seg{display:flex;border-radius:4px;background:var(--paper);box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1px #CDBFB4}
+.yw-seg{display:flex;border-radius:4px;background:var(--paper);box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5}
 .yw .yw-opt{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:40px;height:34px;padding:0 12px;border:0;border-radius:0;background:none;box-shadow:none;font-size:14px;color:var(--ink);position:relative}
-.yw .yw-opt + .yw-opt::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:1px;background:#E1D5C9}
+.yw .yw-opt + .yw-opt::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:1px;background:#E0D5CA}
 .yw .yw-opt:first-child{border-radius:4px 0 0 4px}.yw .yw-opt:last-child{border-radius:0 4px 4px 0}
-.yw .yw-opt:hover{background:rgba(224,170,174,.14)}
+.yw .yw-opt:hover{background:rgba(221,171,175,.14)}
 .yw .yw-opt[aria-pressed="true"]{background:var(--rose);box-shadow:inset 0 0 0 1.5px var(--gold);font-weight:600;z-index:1}
 .yw .yw-opt[aria-pressed="true"]::before,.yw .yw-opt[aria-pressed="true"] + .yw-opt::before{display:none}
 .yw-grp.is-plain .yw-opt:active{background:var(--rose)}
 /* tools: tiles with their icon, on or off */
 .yw-acts{display:flex;gap:6px;padding-left:18px;border-left:1px solid var(--line);align-self:stretch;align-items:flex-end}
-.yw-act{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border:0;border-radius:4px;background:var(--paper);font-size:14px;color:var(--ink);box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1px #CDBFB4}
-.yw-act svg{color:#857A71}
-.yw-act:hover{box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1px #9C8E82}
-.yw-act[aria-pressed="true"]{background:var(--rose);box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1.5px var(--gold);font-weight:600}
-.yw-act[aria-pressed="true"] svg{color:#9C5D63}
-.yw button:focus-visible{outline:2px solid #4A3D38;outline-offset:2px}
+.yw-act{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border:0;border-radius:4px;background:var(--paper);font-size:14px;color:var(--ink);box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5}
+.yw-act svg{color:#847A72}
+.yw-act:hover{box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #9B8E83}
+.yw-act[aria-pressed="true"]{background:var(--rose);box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1.5px var(--gold);font-weight:600}
+.yw-act[aria-pressed="true"] svg{color:#985E64}
+.yw button:focus-visible{outline:2px solid #493D39;outline-offset:2px}
 /* the stage: plain ivory, its corner notes as small woven tags */
-.yw-stage{background:#F3ECE0}
-.yw-hint{right:18px;bottom:16px;padding:7px 12px;border-radius:2px;background:var(--weave),#F8F2E7;box-shadow:0 1px 2px rgba(70,50,40,.16),0 4px 10px rgba(70,50,40,.08);font-size:13px;color:var(--ink2)}
+.yw-stage{background:#F2ECE1}
+.yw-hint{right:18px;bottom:16px;padding:7px 12px;border-radius:2px;background:var(--weave),#F8F2E8;box-shadow:0 1px 2px rgba(69,50,41,.16),0 4px 10px rgba(69,50,41,.08);font-size:13px;color:var(--ink2)}
 .yw-intro h2{top:20px;left:24px;display:flex;align-items:baseline;gap:12px;font-size:19px;color:var(--ink)}
 .yw-intro h2 small{font-size:13.5px;color:var(--ink2)}
 .yw-intro .y3-page-tools{left:20px;bottom:20px}
-.yw .y3-page-tools{gap:0;border-radius:4px;background:var(--paper);box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1px #CDBFB4}
+.yw .y3-page-tools{gap:0;border-radius:4px;background:var(--paper);box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5}
 .yw .y3-page-tools button{width:40px;height:40px;border-radius:0;background:none;box-shadow:none;position:relative}
-.yw .y3-page-tools button + button::before{content:"";position:absolute;top:0;left:8px;right:8px;height:1px;background:#E1D5C9}
-.yw .y3-page-tools button:hover{background:rgba(224,170,174,.14)}
+.yw .y3-page-tools button + button::before{content:"";position:absolute;top:0;left:8px;right:8px;height:1px;background:#E0D5CA}
+.yw .y3-page-tools button:hover{background:rgba(221,171,175,.14)}
 /* the column: cream weave, the index as a woven tape across its top, sections parted by a stitched seam */
-.yw-right,.yw-mkr{background:var(--weave),#FBF7EF;box-shadow:-1px 0 0 var(--line)}
-.yw-index{position:relative;gap:0;padding:0 22px;background:var(--weave),#F6EEE1;border-bottom:1px solid var(--line)}
+.yw-right,.yw-mkr{background:var(--weave),#FBF7F0;box-shadow:-1px 0 0 var(--line)}
+.yw-index{position:relative;gap:0;padding:0 22px;background:var(--weave),#F5EEE2;border-bottom:1px solid var(--line)}
 .yw-index a{position:relative;gap:6px;padding:15px 12px 13px;font-size:14px;color:var(--ink2)}
 .yw-index a:first-child{padding-left:2px}
 .yw-index a::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:transparent}
@@ -241,7 +241,7 @@ html body .yw .cloth-label{position:relative;inset:auto;margin:0}
 .yw-index a:hover{text-decoration:none;color:var(--ink)}
 .yw-index b,.yw-sec h2 b{font-size:18px}
 .yw-mkbody{padding:0 28px 12px}
-.yw-sec{padding:26px 0 28px;border-bottom:1.5px dashed rgba(150,138,128,.35)}
+.yw-sec{padding:26px 0 28px;border-bottom:1.5px dashed rgba(149,138,129,.35)}
 .yw-sec h2{gap:10px;margin:0 0 18px;font-size:17px}
 .yw-sec h2 small{font-size:13px;color:var(--ink2)}
 /* the wizard's inputs in the column: one readable size, 40px controls */
@@ -251,27 +251,27 @@ html body .yw .cloth-label{position:relative;inset:auto;margin:0}
 .yw-mkbody .nb-tiles{gap:7px}
 .yw-mkbody .nb-tile{min-height:40px;padding:4px;font-size:14px;border-radius:4px}
 .yw-mkbody .nb-tile small{font-size:12px}
-.yw-mkbody .nb-tile[aria-pressed="true"],.yw-mkbody .nb-tile[aria-checked="true"]{background:var(--rose);box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1.5px var(--gold);font-weight:600}
+.yw-mkbody .nb-tile[aria-pressed="true"],.yw-mkbody .nb-tile[aria-checked="true"]{background:var(--rose);box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1.5px var(--gold);font-weight:600}
 .yw-mkbody .nb-box{height:40px}.yw-mkbody .nb-box input{height:38px;font-size:15px}
 .yw-mkbody .nb-web .nb-field .nb-input{height:40px;font-size:15px}
 .yw-mkbody .nb-link{font-size:13px}
 .yw-mkbody .nb-slide{font-size:13.5px;color:var(--ink)}
 /* the foot: what is left to do, and the way on as the site's cloth label */
-.yw-mkfoot{height:70px;padding:0 26px;background:var(--weave),#F6EEE1;box-shadow:none;border-top:1px solid var(--line);position:relative}
-.yw-mkfoot::before{content:"";position:absolute;left:0;right:0;top:3px;border-top:1.5px dashed rgba(150,138,128,.45)}
+.yw-mkfoot{height:70px;padding:0 26px;background:var(--weave),#F5EEE2;box-shadow:none;border-top:1px solid var(--line);position:relative}
+.yw-mkfoot::before{content:"";position:absolute;left:0;right:0;top:3px;border-top:1.5px dashed rgba(149,138,129,.45)}
 .yw-mknote{font-size:13px;color:var(--ink2);line-height:1.45;max-width:230px}
 .yw-mkfoot .cloth-face{height:42px;padding:0 26px;font-size:14.5px;font-weight:600}
 /* the status line */
-.yw-stat{padding:0 20px;background:var(--weave),#F8F2E7;box-shadow:none;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+.yw-stat{padding:0 20px;background:var(--weave),#F8F2E8;box-shadow:none;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
 .yw-stat b{color:var(--ink)}
 /* the dark stage keeps the bars light */
-.yw-stage.is-dark .yw-hint{background:rgba(43,39,37,.9);box-shadow:inset 0 0 0 1px #5A514B;color:#E6DDD2}
+.yw-stage.is-dark .yw-hint{background:rgba(43,39,37,.9);box-shadow:inset 0 0 0 1px #59514C;color:#E5DDD3}
 .yw-top .cloth-face{height:40px;padding:0 20px;font-size:14px}
 /* the name given on the work screen's top (Kim) */
 .yw-name-in{display:flex;align-items:baseline;gap:0}
-.yw-name-in input{width:220px;height:32px;padding:0 8px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:16px;font-weight:600;color:inherit;box-shadow:inset 0 -1px 0 #CBBBA8}
-.yw-name-in input:hover,.yw-name-in input:focus{background:#FFFDF8;outline:none;box-shadow:inset 0 0 0 1px #B9A58E}
-.yw-name-in input::placeholder{color:#9A8F88;font-weight:500}
+.yw-name-in input{width:220px;height:32px;padding:0 8px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:16px;font-weight:600;color:inherit;box-shadow:inset 0 -1px 0 #CABBAA}
+.yw-name-in input:hover,.yw-name-in input:focus{background:#FFFDF8;outline:none;box-shadow:inset 0 0 0 1px #B8A590}
+.yw-name-in input::placeholder{color:#998F89;font-weight:500}
 /* the first page: only where to start */
 .tp-start{justify-content:center}
 .st-none{margin-top:10px}
@@ -293,92 +293,92 @@ html body .yw .cloth-label{position:relative;inset:auto;margin:0}
 .yw{grid-template-rows:56px minmax(0,1fr) 32px}
 /* the way back: a plain X at the top bar's right end (Kim) */
 .yw-x{margin-left:auto;flex:none;display:flex;align-items:center}
-.yw-x button{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:4px;background:none;color:var(--ink,#3A322D);cursor:pointer}
-.yw-x button:hover,.yw-x button:focus-visible{background:rgba(150,138,128,.12)}
+.yw-x button{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:4px;background:none;color:var(--ink,#39322E);cursor:pointer}
+.yw-x button:hover,.yw-x button:focus-visible{background:rgba(149,138,129,.12)}
 /* the stretch note on the bottom line: small, cut short if the line is narrow */
-.yw-stretch{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#7A6A63}
+.yw-stretch{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#796A64}
 
 /* 조립하기의 첫 창 (Kim): what to make, asked over the whole work screen - a stitched cream card */
-.yw .ask{grid-column:1/-1;grid-row:2/3;z-index:30;display:grid;place-items:center;background:rgba(58,46,41,.34);padding:24px;overflow:auto}
-.ask-box{width:min(620px,100%);background:var(--paper,#FFFDF8);background-image:var(--weave);border:1px solid #CDBFB4;outline:1px dashed #CDBFB4;outline-offset:-7px;padding:28px 34px 24px;box-shadow:-8px 10px 0 rgba(58,46,41,.2);color:var(--ink,#3A322D)}
-.ask-box h2{margin:0 0 4px;font-size:21px;font-weight:700;display:flex;align-items:baseline;gap:10px}.ask-box h2 small{font-size:13px;font-weight:400;color:#7A6660}
-.ask-lead{margin:0 0 14px;font-size:13px;line-height:1.7;color:#6B5C55}
-.ask-f{display:block;margin-top:14px}.ask-f>span{display:block;font-size:14px;font-weight:700;margin-bottom:6px}.ask-f small{font-weight:400;font-size:12px;color:#7A6660;margin-left:8px}
-.ask-f input,.ask-f textarea{width:100%;border:1px solid #CDBFB4;background:#F9F4EA;padding:10px 12px;font:inherit;font-size:14px;line-height:1.6;color:inherit;border-radius:0;resize:none}
-.ask-f input:focus-visible,.ask-f textarea:focus-visible{outline:2px solid var(--gold,#A39A92);outline-offset:1px}
-.ask-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.ask-quick button{border:1px solid #CDBFB4;background:#FFFDF8;padding:5px 11px;font:inherit;font-size:13px;color:inherit;cursor:pointer;border-radius:0}
-.ask-quick button:hover{background:var(--rose,rgba(224,170,174,.28))}.ask-quick span{font-size:12px;color:#7A6660;margin-left:4px}
-.ask-err{margin:10px 0 0;font-size:13px;color:#A0524A}
-.ask-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:22px}.ask-foot .cloth-back{margin-right:auto}.ask-skipnote{font-size:12px;color:#7A6660;order:-1;margin-right:auto}.ask-skipnote+.cloth-back{margin-right:0}
-.ask-say{display:flex;gap:10px;margin:10px 0 8px;padding:10px 12px;background:#F6F0E6;border:1px solid #E4D8CC;font-size:13px;line-height:1.65}.ask-say b{color:#8E6B66;white-space:nowrap}
-.ask-list{list-style:none;margin:0;padding:0}.ask-list li{border-bottom:1px solid #EDE3D5;font-size:13px}
+.yw .ask{grid-column:1/-1;grid-row:2/3;z-index:30;display:grid;place-items:center;background:rgba(57,46,42,.34);padding:24px;overflow:auto}
+.ask-box{width:min(620px,100%);background:var(--paper,#FFFDF8);background-image:var(--weave);border:1px solid #CCBFB5;outline:1px dashed #CCBFB5;outline-offset:-7px;padding:28px 34px 24px;box-shadow:-8px 10px 0 rgba(57,46,42,.2);color:var(--ink,#39322E)}
+.ask-box h2{margin:0 0 4px;font-size:21px;font-weight:700;display:flex;align-items:baseline;gap:10px}.ask-box h2 small{font-size:13px;font-weight:400;color:#796661}
+.ask-lead{margin:0 0 14px;font-size:13px;line-height:1.7;color:#6A5C56}
+.ask-f{display:block;margin-top:14px}.ask-f>span{display:block;font-size:14px;font-weight:700;margin-bottom:6px}.ask-f small{font-weight:400;font-size:12px;color:#796661;margin-left:8px}
+.ask-f input,.ask-f textarea{width:100%;border:1px solid #CCBFB5;background:#F9F4EB;padding:10px 12px;font:inherit;font-size:14px;line-height:1.6;color:inherit;border-radius:0;resize:none}
+.ask-f input:focus-visible,.ask-f textarea:focus-visible{outline:2px solid var(--gold,#A29A93);outline-offset:1px}
+.ask-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.ask-quick button{border:1px solid #CCBFB5;background:#FFFDF8;padding:5px 11px;font:inherit;font-size:13px;color:inherit;cursor:pointer;border-radius:0}
+.ask-quick button:hover{background:var(--rose,rgba(221,171,175,.28))}.ask-quick span{font-size:12px;color:#796661;margin-left:4px}
+.ask-err{margin:10px 0 0;font-size:13px;color:#9B534C}
+.ask-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:22px}.ask-foot .cloth-back{margin-right:auto}.ask-skipnote{font-size:12px;color:#796661;order:-1;margin-right:auto}.ask-skipnote+.cloth-back{margin-right:0}
+.ask-say{display:flex;gap:10px;margin:10px 0 8px;padding:10px 12px;background:#F6F0E7;border:1px solid #E3D8CD;font-size:13px;line-height:1.65}.ask-say b{color:#8C6C67;white-space:nowrap}
+.ask-list{list-style:none;margin:0;padding:0}.ask-list li{border-bottom:1px solid #ECE3D6;font-size:13px}
 .ask-list li.is-fixed,.ask-list label{display:grid;grid-template-columns:20px 70px 1fr;gap:8px;align-items:center;padding:8px 0}.ask-list label{cursor:pointer}
-.ask-list b{font-size:14px}.ask-list span{color:#5E554E}.ask-list i{width:7px;height:7px;background:var(--gold,#A39A92);margin-left:5px}
-.ask-list input{width:16px;height:16px;accent-color:#B9858A;margin:0}
-.ask-note{margin:10px 0 0;font-size:12px;color:#7A6660}
+.ask-list b{font-size:14px}.ask-list span{color:#5D554F}.ask-list i{width:7px;height:7px;background:var(--gold,#A29A93);margin-left:5px}
+.ask-list input{width:16px;height:16px;accent-color:#B6868B;margin:0}
+.ask-note{margin:10px 0 0;font-size:12px;color:#796661}
 
 /* 크기 틀 (Kim: Ctrl+T처럼): the piece's box, its handles dragged */
-.yw-frame{position:absolute;border:1.5px solid var(--gold,#A39A92);pointer-events:none;z-index:6}.yw-frame.is-pull{border-style:dashed;background:rgba(150,138,128,.07)}
-.yw-frame i{position:absolute;width:13px;height:13px;margin:-7px;background:#FFFDF8;border:1.5px solid var(--gold,#A39A92);pointer-events:auto;touch-action:none}
+.yw-frame{position:absolute;border:1.5px solid var(--gold,#A29A93);pointer-events:none;z-index:6}.yw-frame.is-pull{border-style:dashed;background:rgba(149,138,129,.07)}
+.yw-frame i{position:absolute;width:13px;height:13px;margin:-7px;background:#FFFDF8;border:1.5px solid var(--gold,#A29A93);pointer-events:auto;touch-action:none}
 .yw-frame .h-l{left:0;top:50%;cursor:ew-resize}.yw-frame .h-r{left:100%;top:50%;cursor:ew-resize}.yw-frame .h-t{left:50%;top:0;cursor:ns-resize}.yw-frame .h-tl{left:0;top:0;cursor:nwse-resize}.yw-frame .h-tr{left:100%;top:0;cursor:nesw-resize}
-.yw-frame b{position:absolute;left:50%;top:100%;transform:translate(-50%,8px);white-space:nowrap;background:#FFFDF8;border:1px solid #CDBFB4;padding:3px 9px;font-size:12px;font-weight:600;color:#3A322D}
+.yw-frame b{position:absolute;left:50%;top:100%;transform:translate(-50%,8px);white-space:nowrap;background:#FFFDF8;border:1px solid #CCBFB5;padding:3px 9px;font-size:12px;font-weight:600;color:#39322E}
 
 /* the yarn's own part under its colour (one 실 section) */
-.yw-sub{margin-top:18px;padding-top:16px;border-top:1px solid rgba(181,168,148,.4)}
+.yw-sub{margin-top:18px;padding-top:16px;border-top:1px solid rgba(180,168,150,.4)}
 .asm-yarn{display:inline-block;margin:0 0 12px}
 .asm-again{display:inline-flex;gap:14px;margin:0 0 12px 18px}
 
 /* 보는 방향 on the stage, top right (Kim) */
-.yw-views{position:absolute;top:14px;right:14px;z-index:3;display:flex;border-radius:4px;background:rgba(255,253,248,.94);box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1px #D9CCBF}
+.yw-views{position:absolute;top:14px;right:14px;z-index:3;display:flex;border-radius:4px;background:rgba(255,253,248,.94);box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #D8CCC0}
 .yw .yw-views .yw-opt{height:30px;min-width:34px;padding:0 10px;font-size:12.5px}
-.yw .yw-views .yw-opt+.yw-opt{box-shadow:inset 1px 0 0 #E6DACB}
+.yw .yw-views .yw-opt+.yw-opt{box-shadow:inset 1px 0 0 #E5DACC}
 /* the bar over the column: 실 설정 | 모양 */
 .yw-index .yw-tab{cursor:pointer}
-.yw-index .yw-tab[aria-current="step"]{color:#3A322D;font-weight:600}
+.yw-index .yw-tab[aria-current="step"]{color:#39322E;font-weight:600}
 
 /* a picked button or label on the stage: its size and 빼기 (Kim) */
-.yw-pick{position:absolute;z-index:4;transform:translate(-50%,calc(-100% - 14px));display:flex;align-items:center;gap:2px;padding:4px 6px;border-radius:4px;background:#FFFDF8;box-shadow:-2px 3px 8px -4px rgba(70,50,30,.5),inset 0 0 0 1px #D9CCBF;font-size:12.5px;white-space:nowrap}
-.yw-pick b{margin:0 6px 0 4px;font-weight:600;color:#3A322D}
-.yw-pick button{min-width:26px;height:26px;padding:0 6px;border:0;border-radius:3px;background:none;font:inherit;color:#3A322D;cursor:pointer}
-.yw-pick button:hover{background:rgba(224,170,174,.28)}
+.yw-pick{position:absolute;z-index:4;transform:translate(-50%,calc(-100% - 14px));display:flex;align-items:center;gap:2px;padding:4px 6px;border-radius:4px;background:#FFFDF8;box-shadow:-2px 3px 8px -4px rgba(69,50,32,.5),inset 0 0 0 1px #D8CCC0;font-size:12.5px;white-space:nowrap}
+.yw-pick b{margin:0 6px 0 4px;font-weight:600;color:#39322E}
+.yw-pick button{min-width:26px;height:26px;padding:0 6px;border:0;border-radius:3px;background:none;font:inherit;color:#39322E;cursor:pointer}
+.yw-pick button:hover{background:rgba(221,171,175,.28)}
 
 /* =====================================================================================================
    Cream linen + cloth labels (Kim's pick): the book's cream weave for the bars and the column, the tabs and
    section titles as small woven labels with lavender stitches at their ends, gold hairlines, rose for what is
    picked. Only colours and dressing here; the places stay as set above.
    ===================================================================================================== */
-.yw{--linen:#F6EFE2;--linen2:#FBF7EF;--stitch:var(--book-lav,#EEBDC7);--rose:rgba(224,170,174,.28);--gold:#A39A92;--ink:#3E3430;--ink2:#6A5B55}
+.yw{--linen:#F5EFE3;--linen2:#FBF7F0;--stitch:var(--book-lav,#EBBEC7);--rose:rgba(221,171,175,.28);--gold:#A29A93;--ink:#3D3430;--ink2:#695B56}
 .yw-top,.yw-stat,.yw-index,.yw-mkfoot{background:var(--weave),var(--linen)}
-.yw-top{border-bottom:1px solid rgba(150,138,128,.55)}
-.yw-stat{border-top:1px solid rgba(150,138,128,.45)}
+.yw-top{border-bottom:1px solid rgba(149,138,129,.55)}
+.yw-stat{border-top:1px solid rgba(149,138,129,.45)}
 .yw-right,.yw-mkr{background:var(--weave),var(--linen2)}
 /* the bar's tabs: woven labels */
-.yw-index{gap:10px;padding:12px 18px;border-bottom:1px solid rgba(150,138,128,.45)}
-.yw-index a.yw-tab{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:7px 18px 6px;border-radius:2px;background:var(--weave),#F3EBDD;border-top:1px solid #E6DAC6;border-bottom:1px solid #E6DAC6;
-  box-shadow:0 1px 2px rgba(70,50,40,.12);color:var(--ink2);font-size:13.5px;text-decoration:none;transform:rotate(-.4deg)}
+.yw-index{gap:10px;padding:12px 18px;border-bottom:1px solid rgba(149,138,129,.45)}
+.yw-index a.yw-tab{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:7px 18px 6px;border-radius:2px;background:var(--weave),#F2EBDE;border-top:1px solid #E5DAC8;border-bottom:1px solid #E5DAC8;
+  box-shadow:0 1px 2px rgba(69,50,41,.12);color:var(--ink2);font-size:13.5px;text-decoration:none;transform:rotate(-.4deg)}
 .yw-index a.yw-tab::before,.yw-index a.yw-tab::after{content:"";position:absolute;top:5px;bottom:5px;width:0;border-left:1.5px dashed var(--stitch)}
 .yw-index a.yw-tab::before{left:6px}.yw-index a.yw-tab::after{right:6px;left:auto;background:none;height:auto}
 .yw-index a.yw-tab[aria-current="step"]{background:var(--weave),var(--rose);color:var(--ink);font-weight:600;transform:rotate(0)}
 .yw-index a.yw-tab b{color:var(--gold)}
 /* section titles: a small woven label */
-.yw-sec h2{display:inline-flex;position:relative;padding:6px 18px 5px;border-radius:2px;background:var(--weave),#F3EBDD;border-top:1px solid #E6DAC6;border-bottom:1px solid #E6DAC6;box-shadow:0 1px 2px rgba(70,50,40,.12);font-size:15px}
+.yw-sec h2{display:inline-flex;position:relative;padding:6px 18px 5px;border-radius:2px;background:var(--weave),#F2EBDE;border-top:1px solid #E5DAC8;border-bottom:1px solid #E5DAC8;box-shadow:0 1px 2px rgba(69,50,41,.12);font-size:15px}
 .yw-sec h2::before,.yw-sec h2::after{content:"";position:absolute;top:5px;bottom:5px;border-left:1.5px dashed var(--stitch)}
 .yw-sec h2::before{left:6px}.yw-sec h2::after{right:6px}
-.yw-sec+.yw-sec{border-top:1px solid rgba(150,138,128,.35)}
+.yw-sec+.yw-sec{border-top:1px solid rgba(149,138,129,.35)}
 /* picked things: rose with a gold edge, everywhere on this screen */
 .yw .nb-tile[aria-pressed="true"],.yw .nb-tile[aria-checked="true"],.yw [role="radio"][aria-checked="true"].nb-tile,.yw .asm-rail button[aria-selected="true"],.yw .nb-needle button[aria-checked="true"]{background:var(--rose);box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--ink)}
 .yw .nb-tile,.yw .asm-rail,.yw .asm-card,.yw .ex-placed li,.yw .xp-tile{background:#FFFDF8}
-.yw .asm-rail{border-color:#D9C9B2}
-.yw .asm-card{box-shadow:inset 0 0 0 1px #E6DAC6}
+.yw .asm-rail{border-color:#D8C9B4}
+.yw .asm-card{box-shadow:inset 0 0 0 1px #E5DAC8}
 .yw .yw-opt[aria-pressed="true"],.yw .yw-act[aria-pressed="true"]{background:var(--rose);box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--ink)}
-.yw .yw-act{background:var(--weave),#FFFDF8;box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1px #D9C9B2}
-.yw .nb-slide input[type="range"]::-webkit-slider-thumb{background:#C98C97}
+.yw .yw-act{background:var(--weave),#FFFDF8;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #D8C9B4}
+.yw .nb-slide input[type="range"]::-webkit-slider-thumb{background:#C58D97}
 .yw .nb-link{color:var(--ink);text-decoration-color:var(--gold)}
 
 /* Yarni at the stage's lower right (Kim); her window above this screen */
 .yw-yarni{position:absolute;right:16px;bottom:14px;z-index:3;display:grid;place-items:center;width:58px;height:58px;padding:0;border:0;border-radius:50%;cursor:pointer;
-  background:radial-gradient(circle at 35% 30%,#FFFDF8,#F1E7D6);box-shadow:-2px 4px 10px -4px rgba(60,42,34,.45),inset 0 0 0 1.5px #D9C39A,inset 0 0 0 5px #FBF6EC,inset 0 0 0 6px #E8D9BF}
-.yw-yarni span{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:15px;color:#9C7A3C}
+  background:radial-gradient(circle at 35% 30%,#FFFDF8,#F0E7D7);box-shadow:-2px 4px 10px -4px rgba(59,42,35,.45),inset 0 0 0 1.5px #D7C39D,inset 0 0 0 5px #FBF6ED,inset 0 0 0 6px #E7D9C1}
+.yw-yarni span{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:15px;color:#9A7A41}
 .yw-yarni:hover{transform:translateY(-1px)}
 .yw .yw-hint{right:88px}
 body:has(.yw) .aic-root{z-index:460}
@@ -386,14 +386,14 @@ body:has(.yw) .aic-root{z-index:460}
 
 /* the parts as binder tabs on a grained card (Kim: 바인더처럼, 노이즈 배경) */
 .yw .asm-rail{display:flex;gap:3px;margin:0;padding:0 6px;border:0;background:none;box-shadow:none;position:relative;z-index:1}
-.yw .asm-rail button{flex:1 1 0;padding:9px 4px 8px;border:0;border-radius:8px 8px 0 0;background:var(--noise) repeat,#EFE5D5;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px #D9C9B2;font-size:13.5px;font-weight:600;color:#6A5B55;letter-spacing:.02em}
-.yw .asm-rail button.is-off{color:#9A8B80;font-weight:500}
-.yw .asm-rail button[aria-selected="true"]{background:var(--noise) repeat,#FFFDF8;box-shadow:inset 0 2px 0 var(--gold),inset 1px 0 0 #D9C9B2,inset -1px 0 0 #D9C9B2;color:#3E3430;padding-bottom:10px;margin-bottom:-2px}
-.yw .asm-card{margin-top:0;border-radius:0 0 6px 6px;background:var(--noise) repeat,#FFFDF8;box-shadow:inset 0 0 0 1px #D9C9B2}
+.yw .asm-rail button{flex:1 1 0;padding:9px 4px 8px;border:0;border-radius:8px 8px 0 0;background:var(--noise) repeat,#EEE5D6;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px #D8C9B4;font-size:13.5px;font-weight:600;color:#695B56;letter-spacing:.02em}
+.yw .asm-rail button.is-off{color:#998B81;font-weight:500}
+.yw .asm-rail button[aria-selected="true"]{background:var(--noise) repeat,#FFFDF8;box-shadow:inset 0 2px 0 var(--gold),inset 1px 0 0 #D8C9B4,inset -1px 0 0 #D8C9B4;color:#3D3430;padding-bottom:10px;margin-bottom:-2px}
+.yw .asm-card{margin-top:0;border-radius:0 0 6px 6px;background:var(--noise) repeat,#FFFDF8;box-shadow:inset 0 0 0 1px #D8C9B4}
 .yw .asm-card h3{font-size:16px;letter-spacing:.02em}
-.yw .asm-card h3 small{margin-left:8px;font-size:12px;font-weight:400;color:#8A7A72}
+.yw .asm-card h3 small{margin-left:8px;font-size:12px;font-weight:400;color:#897A73}
 /* 교체: the same kind's pictures under the tools */
-.yw-swap{position:absolute;left:0;top:calc(100% + 6px);width:300px;max-height:260px;overflow:auto;padding:10px;border-radius:4px;background:#FFFDF8;box-shadow:-2px 4px 12px -6px rgba(70,50,30,.5),inset 0 0 0 1px #D9CCBF;white-space:normal}
+.yw-swap{position:absolute;left:0;top:calc(100% + 6px);width:300px;max-height:260px;overflow:auto;padding:10px;border-radius:4px;background:#FFFDF8;box-shadow:-2px 4px 12px -6px rgba(69,50,32,.5),inset 0 0 0 1px #D8CCC0;white-space:normal}
 
 /* Yarni: the web's own badge, at the stage's lower right */
 .yw-stage .ai-badge.yw-badge{position:absolute;right:18px;bottom:16px;z-index:3}
@@ -401,44 +401,44 @@ body:has(.yw) .aic-root{z-index:460}
 /* how to move the view, above the view buttons; each motion in its box (Kim) */
 .yw .yw-hint.yw-keys{top:14px;right:14px;bottom:auto;display:flex;gap:12px;padding:6px 10px;font-size:12px}
 .yw-keys span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.yw-keys kbd{display:inline-block;padding:2px 6px;border-radius:3px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #D9C9B2,0 1px 0 #D9C9B2;font:600 11.5px "Noto Serif KR",serif;color:#3E3430}
+.yw-keys kbd{display:inline-block;padding:2px 6px;border-radius:3px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #D8C9B4,0 1px 0 #D8C9B4;font:600 11.5px "Noto Serif KR",serif;color:#3D3430}
 .yw-views{top:54px}
-.yw-stage.is-dark .yw-keys kbd{background:#3A3431;color:#F3ECE2;box-shadow:inset 0 0 0 1px #5A514B}
+.yw-stage.is-dark .yw-keys kbd{background:#3A3431;color:#F3ECE3;box-shadow:inset 0 0 0 1px #59514C}
 /* the piece's name on a woven label (Kim: 라벨에 붙여서 깔끔하게) */
 .yw .yw-name.yw-name-in{position:relative;flex-direction:row;align-items:center;gap:10px;margin:0 0 0 4px;padding:5px 22px 5px 22px;border-radius:2px;
-  background:repeating-linear-gradient(0deg,rgba(150,120,90,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(150,120,90,.04) 0 1px,transparent 1px 3px),#F6EFE2;
-  border-top:1px solid #E6DAC6;border-bottom:1px solid #E6DAC6;box-shadow:0 1px 2px rgba(70,50,40,.14),0 4px 10px rgba(70,50,40,.07);transform:rotate(-.4deg)}
-.yw .yw-name.yw-name-in::before,.yw .yw-name.yw-name-in::after{content:"";position:absolute;top:6px;bottom:6px;border-left:1.5px dashed var(--book-lav,#EEBDC7)}
+  background:repeating-linear-gradient(0deg,rgba(148,120,93,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,120,93,.04) 0 1px,transparent 1px 3px),#F5EFE3;
+  border-top:1px solid #E5DAC8;border-bottom:1px solid #E5DAC8;box-shadow:0 1px 2px rgba(69,50,41,.14),0 4px 10px rgba(69,50,41,.07);transform:rotate(-.4deg)}
+.yw .yw-name.yw-name-in::before,.yw .yw-name.yw-name-in::after{content:"";position:absolute;top:6px;bottom:6px;border-left:1.5px dashed var(--book-lav,#EBBEC7)}
 .yw .yw-name.yw-name-in::before{left:8px}.yw .yw-name.yw-name-in::after{right:8px}
-.yw .yw-name-in input{width:170px;height:28px;padding:0 2px;border:0;background:none;box-shadow:none;font:600 15px "Noto Serif KR",serif;color:#3E3430}
-.yw .yw-name-in input:hover,.yw .yw-name-in input:focus{background:none;box-shadow:inset 0 -1px 0 #BDB3AA;outline:none}
-.yw .yw-name-in input::placeholder{color:#B7A99E;font-weight:500}
-.yw .yw-name-in small{margin:0;font-size:12px;color:#8A7A72;white-space:nowrap}
+.yw .yw-name-in input{width:170px;height:28px;padding:0 2px;border:0;background:none;box-shadow:none;font:600 15px "Noto Serif KR",serif;color:#3D3430}
+.yw .yw-name-in input:hover,.yw .yw-name-in input:focus{background:none;box-shadow:inset 0 -1px 0 #BCB3AB;outline:none}
+.yw .yw-name-in input::placeholder{color:#B6A99F;font-weight:500}
+.yw .yw-name-in small{margin:0;font-size:12px;color:#897A73;white-space:nowrap}
 /* the yarn check: the 3D fills the stage (Kim); only the piece is first seen further away (YarnPagePreview far).
    The three tools sit at the top right, a row with a grip, and can be dragged anywhere on the stage */
 .yw-intro .y3-page-tools.is-movable{top:96px;right:18px;left:auto;bottom:auto;transform:none;flex-direction:row;align-items:stretch;z-index:3}
 .yw .y3-page-tools.is-movable button + button::before{top:8px;bottom:8px;left:0;right:auto;width:1px;height:auto}
-.y3-grip{width:16px;cursor:grab;touch-action:none;background:radial-gradient(circle,#A8968A 1.2px,transparent 1.6px) center/6px 6px;border-right:1px solid #E1D5C9}
+.y3-grip{width:16px;cursor:grab;touch-action:none;background:radial-gradient(circle,#A7968B 1.2px,transparent 1.6px) center/6px 6px;border-right:1px solid #E0D5CA}
 .y3-grip:active{cursor:grabbing}
 
 /* 탄성 slider (the read-only 3D) */
-.yw-soft{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:#3A322D}
+.yw-soft{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:#39322E}
 .yw-soft span{flex:none;font-weight:600}
-.yw-soft input{flex:1 1 auto;accent-color:#B9858A}
-.yw-soft output{flex:none;min-width:74px;text-align:right;color:#6A5B55;font-size:12.5px}
+.yw-soft input{flex:1 1 auto;accent-color:#B6868B}
+.yw-soft output{flex:none;min-width:74px;text-align:right;color:#695B56;font-size:12.5px}
 
 /* closing the 3D with something changed (Kim): keep it or not */
-.yw-leave{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(40,32,28,.38)}
-.yw-leave-card{width:min(400px,calc(100vw - 32px));padding:24px 26px 20px;border-radius:6px;background:#FBF8F1;box-shadow:-4px 8px 22px -10px rgba(40,30,20,.5),inset 0 0 0 1px #E0D2BE}
-.yw-leave-q{margin:0 0 6px;font-size:16px;font-weight:600;color:#3A322D}
-.yw-leave-sub{margin:0 0 18px;font-size:13px;line-height:1.6;color:#6A5B55}
+.yw-leave{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(39,32,28,.38)}
+.yw-leave-card{width:min(400px,calc(100vw - 32px));padding:24px 26px 20px;border-radius:6px;background:#FBF8F2;box-shadow:-4px 8px 22px -10px rgba(39,30,21,.5),inset 0 0 0 1px #DFD2C0}
+.yw-leave-q{margin:0 0 6px;font-size:16px;font-weight:600;color:#39322E}
+.yw-leave-sub{margin:0 0 18px;font-size:13px;line-height:1.6;color:#695B56}
 .yw-leave-acts{display:flex;align-items:center;justify-content:flex-end;gap:12px}
 .yw-leave-acts .nb-link{margin-right:auto;font-size:13px}
 /* the view tools together at the stage's top right (Kim): how it is shown and the tools, then how to move it,
    then the directions; 도안 수정하기 beside the X; 제작 시뮬레이션 just left of Yarni */
 .yw-dock{position:absolute;top:14px;right:14px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
 .yw-dock>*{pointer-events:auto}
-.yw-dock-tools{display:flex;align-items:flex-end;gap:16px;padding:8px 10px 9px;border-radius:4px;background:rgba(251,248,241,.96);box-shadow:-2px 3px 8px -5px rgba(70,50,30,.45),inset 0 0 0 1px #D9CCBF}
+.yw-dock-tools{display:flex;align-items:flex-end;gap:16px;padding:8px 10px 9px;border-radius:4px;background:rgba(251,248,242,.96);box-shadow:-2px 3px 8px -5px rgba(69,50,32,.45),inset 0 0 0 1px #D8CCC0}
 .yw-dock-tools .yw-acts{padding-left:14px}
 .yw-dock-tools .yw-act{height:34px;padding:0 11px;font-size:13.5px}
 .yw .yw-dock .yw-hint.yw-keys,.yw .yw-dock .yw-views{position:static;inset:auto}
@@ -455,29 +455,29 @@ body:has(.yw) .aic-root{z-index:460}
 /* 바인더 (Kim): the drafts being made as tabs on the top bar, + a new one, 불러오기 the put-away ones */
 .yw-binder{flex:1 1 auto;min-width:0;display:flex;align-items:flex-end;align-self:stretch;gap:10px;margin-left:10px}
 .yw-tabs{display:flex;align-items:flex-end;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
-.yw-tabd{flex:none;display:flex;align-items:center;height:36px;max-width:180px;border-radius:5px 5px 0 0;background:#EFE7D9;box-shadow:inset 0 0 0 1px #DCCFBE}
-.yw-tabd.is-on{background:#F6F0E4;box-shadow:inset 1px 0 0 #CDBFB4,inset -1px 0 0 #CDBFB4,inset 0 2px 0 var(--gold,#A39A92)}
-.yw-tabd>button:first-child{flex:1 1 auto;min-width:0;height:100%;padding:0 6px 0 13px;border:0;background:none;font-size:13.5px;color:#6A5B55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.yw-tabd.is-on>button:first-child{color:#3A322D;font-weight:600}
+.yw-tabd{flex:none;display:flex;align-items:center;height:36px;max-width:180px;border-radius:5px 5px 0 0;background:#EEE7DA;box-shadow:inset 0 0 0 1px #DBCFBF}
+.yw-tabd.is-on{background:#F6F0E5;box-shadow:inset 1px 0 0 #CCBFB5,inset -1px 0 0 #CCBFB5,inset 0 2px 0 var(--gold,#A29A93)}
+.yw-tabd>button:first-child{flex:1 1 auto;min-width:0;height:100%;padding:0 6px 0 13px;border:0;background:none;font-size:13.5px;color:#695B56;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yw-tabd.is-on>button:first-child{color:#39322E;font-weight:600}
 .yw-tabd:only-child>button:first-child,.yw-tabd>button:only-child{padding-right:13px}
-.yw-tabx{flex:none;width:24px;height:24px;margin-right:5px;border:0;border-radius:3px;background:none;font-size:15px;line-height:1;color:#8A7A72}
-.yw-tabx:hover{background:rgba(150,138,128,.14);color:#3A322D}
-.yw-tabadd{flex:none;width:32px;height:32px;margin:0 0 2px 4px;border:0;border-radius:4px;background:none;font-size:19px;color:#6A5B55}
-.yw-tabadd:hover{background:rgba(150,138,128,.12)}
+.yw-tabx{flex:none;width:24px;height:24px;margin-right:5px;border:0;border-radius:3px;background:none;font-size:15px;line-height:1;color:#897A73}
+.yw-tabx:hover{background:rgba(149,138,129,.14);color:#39322E}
+.yw-tabadd{flex:none;width:32px;height:32px;margin:0 0 2px 4px;border:0;border-radius:4px;background:none;font-size:19px;color:#695B56}
+.yw-tabadd:hover{background:rgba(149,138,129,.12)}
 .yw-load{position:relative;flex:none;align-self:center}
-.yw-loadbtn{height:32px;padding:0 12px;border:0;border-radius:4px;background:var(--paper,#FFFDF8);font-size:13px;box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1px #CDBFB4}
-.yw-loadbtn[aria-expanded="true"]{background:var(--rose,rgba(224,170,174,.28))}
-.yw-loadlist{position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:320px;max-height:360px;overflow:auto;padding:12px 14px;border-radius:5px;background:#FBF8F1;box-shadow:-4px 8px 20px -10px rgba(40,30,20,.5),inset 0 0 0 1px #E0D2BE;white-space:normal}
-.yw-loadh{margin:0 0 8px;font-size:13.5px;font-weight:600;color:#3A322D}
+.yw-loadbtn{height:32px;padding:0 12px;border:0;border-radius:4px;background:var(--paper,#FFFDF8);font-size:13px;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5}
+.yw-loadbtn[aria-expanded="true"]{background:var(--rose,rgba(221,171,175,.28))}
+.yw-loadlist{position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:320px;max-height:360px;overflow:auto;padding:12px 14px;border-radius:5px;background:#FBF8F2;box-shadow:-4px 8px 20px -10px rgba(39,30,21,.5),inset 0 0 0 1px #DFD2C0;white-space:normal}
+.yw-loadh{margin:0 0 8px;font-size:13.5px;font-weight:600;color:#39322E}
 .yw-loadlist ul{margin:0;padding:0;list-style:none}
-.yw-loadlist li{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid #EADFCF}
+.yw-loadlist li{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid #E9DFD0}
 .yw-loadname{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:8px;padding:6px 0;border:0;background:none;text-align:left}
-.yw-loadname b{font-size:14px;font-weight:600;color:#3A322D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.yw-loadname small{flex:none;font-size:12px;color:#8A7A72}
+.yw-loadname b{font-size:14px;font-weight:600;color:#39322E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yw-loadname small{flex:none;font-size:12px;color:#897A73}
 .yw-loadname:hover b{text-decoration:underline;text-underline-offset:3px}
-.yw-loadq{flex:1 1 auto;font-size:13px;color:#3A322D}
+.yw-loadq{flex:1 1 auto;font-size:13px;color:#39322E}
 .yw-loadlist .nb-link{font-size:12.5px}
-.yw-loadnone{margin:0;font-size:13px;line-height:1.6;color:#6A5B55}
+.yw-loadnone{margin:0;font-size:13px;line-height:1.6;color:#695B56}
 .yw-binder~.yw-x{margin-left:0}
 /* the stage's tools smaller (Kim: 글자 크기 전체적으로 많이 줄이기 - Yarni as it is) */
 .yw-dock{gap:6px}
@@ -491,34 +491,34 @@ body:has(.yw) .aic-root{z-index:460}
 .yw .yw-dock .yw-hint.yw-keys{gap:9px;padding:4px 8px;font-size:11px}
 .yw .yw-dock .yw-keys kbd{padding:1px 5px;font-size:10.5px}
 .yw .yw-dock .yw-views .yw-opt{height:26px;min-width:28px;padding:0 8px;font-size:11.5px;display:grid;place-items:center}
-.yw-views-sep{display:block;width:1px;margin:5px 2px;background:#D9CCBF}
+.yw-views-sep{display:block;width:1px;margin:5px 2px;background:#D8CCC0}
 .yw .yw-sim{height:30px;padding:0 10px;font-size:12px}
 
 /* 바인더 (Kim: in the site's concept): ivory linen index tabs hanging from the top bar; the open one carries the
    piece's name and a stitched gold line, as a sewn label; 불러오기 a quiet text button */
 .yw-binder{margin-left:4px;gap:14px}
 .yw-tabs{gap:4px;padding-left:2px}
-.yw-tabd{height:38px;max-width:220px;border-radius:3px 3px 0 0;background:var(--weave,none),#EFE6D6;box-shadow:inset 0 0 0 1px #DDCFBC}
-.yw-tabd>button:first-child{padding:0 8px 0 14px;font:500 13px "Noto Serif KR",serif;color:#7A6A63;letter-spacing:.01em}
-.yw-tabd>button:first-child:hover{color:#3A322D}
-.yw-tabd.is-on{position:relative;height:42px;background:var(--weave,none),#FBF8F1;box-shadow:inset 1px 0 0 #CDBFB4,inset -1px 0 0 #CDBFB4,inset 0 1px 0 #CDBFB4,-2px 0 6px -4px rgba(70,50,30,.35)}
-.yw-tabd.is-on::before{content:"";position:absolute;left:7px;right:7px;top:5px;border-top:1.5px dashed #B5AAA0;opacity:.9;pointer-events:none}
-.yw-tabname{flex:1 1 auto;min-width:0;height:100%;padding:4px 6px 0 14px;border:0;background:none;font:600 14.5px "Noto Serif KR",serif;color:#3A322D;outline:none}
-.yw-tabname::placeholder{color:#B7A99E;font-weight:500}
-.yw-tabname:focus{box-shadow:inset 0 -1.5px 0 #BDB3AA}
-.yw-tabx{width:22px;height:22px;margin-right:6px;font-size:14px;color:#A39389}
-.yw-tabadd{width:30px;height:30px;margin:0 0 4px 2px;border-radius:3px;font:400 18px "Noto Serif KR",serif;color:#8A7A72}
-.yw-tabadd:hover{background:rgba(150,138,128,.12);color:#3A322D}
+.yw-tabd{height:38px;max-width:220px;border-radius:3px 3px 0 0;background:var(--weave,none),#EEE6D7;box-shadow:inset 0 0 0 1px #DCCFBE}
+.yw-tabd>button:first-child{padding:0 8px 0 14px;font:500 13px "Noto Serif KR",serif;color:#796A64;letter-spacing:.01em}
+.yw-tabd>button:first-child:hover{color:#39322E}
+.yw-tabd.is-on{position:relative;height:42px;background:var(--weave,none),#FBF8F2;box-shadow:inset 1px 0 0 #CCBFB5,inset -1px 0 0 #CCBFB5,inset 0 1px 0 #CCBFB5,-2px 0 6px -4px rgba(69,50,32,.35)}
+.yw-tabd.is-on::before{content:"";position:absolute;left:7px;right:7px;top:5px;border-top:1.5px dashed #B4AAA1;opacity:.9;pointer-events:none}
+.yw-tabname{flex:1 1 auto;min-width:0;height:100%;padding:4px 6px 0 14px;border:0;background:none;font:600 14.5px "Noto Serif KR",serif;color:#39322E;outline:none}
+.yw-tabname::placeholder{color:#B6A99F;font-weight:500}
+.yw-tabname:focus{box-shadow:inset 0 -1.5px 0 #BCB3AB}
+.yw-tabx{width:22px;height:22px;margin-right:6px;font-size:14px;color:#A2938A}
+.yw-tabadd{width:30px;height:30px;margin:0 0 4px 2px;border-radius:3px;font:400 18px "Noto Serif KR",serif;color:#897A73}
+.yw-tabadd:hover{background:rgba(149,138,129,.12);color:#39322E}
 .yw-load{align-self:center;margin-bottom:0}
-.yw .yw-loadbtn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px;border:0;border-radius:3px;background:none;box-shadow:none;font:500 12.5px "Noto Serif KR",serif;color:#6A5B55}
-.yw .yw-loadbtn svg{color:#8C8279}
-.yw .yw-loadbtn:hover,.yw .yw-loadbtn[aria-expanded="true"]{background:none;color:#3A322D;text-decoration:underline;text-decoration-color:#BDB3AA;text-underline-offset:4px}
-.yw-loadbtn b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:rgba(224,170,174,.28);font-size:11px;font-weight:600;line-height:18px;color:#9C5D63;text-decoration:none}
-.yw-loadlist{border-radius:3px;background:var(--weave,none),#FBF8F1}
+.yw .yw-loadbtn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px;border:0;border-radius:3px;background:none;box-shadow:none;font:500 12.5px "Noto Serif KR",serif;color:#695B56}
+.yw .yw-loadbtn svg{color:#8B827A}
+.yw .yw-loadbtn:hover,.yw .yw-loadbtn[aria-expanded="true"]{background:none;color:#39322E;text-decoration:underline;text-decoration-color:#BCB3AB;text-underline-offset:4px}
+.yw-loadbtn b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:rgba(221,171,175,.28);font-size:11px;font-weight:600;line-height:18px;color:#985E64;text-decoration:none}
+.yw-loadlist{border-radius:3px;background:var(--weave,none),#FBF8F2}
 /* ===== the site's own labels on the 3D screen (Kim: 린넨 라벨과 라벨, not digital) =====
    the woven face of ClothLabel (newbook.css .cloth-face): cream weave, soft lower shadow, dashed stitches */
-.yw{--cloth:repeating-linear-gradient(0deg,rgba(150,120,90,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(150,120,90,.045) 0 1px,transparent 1px 3px),#F6EFE2;
-  --cloth-sh:0 1px 2px rgba(70,50,40,.16),0 4px 10px rgba(70,50,40,.08);--stitch:var(--book-lav,#EEBEC7)}
+.yw{--cloth:repeating-linear-gradient(0deg,rgba(148,120,93,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,120,93,.045) 0 1px,transparent 1px 3px),#F5EFE3;
+  --cloth-sh:0 1px 2px rgba(69,50,41,.16),0 4px 10px rgba(69,50,41,.08);--stitch:var(--book-lav,#EBBFC7)}
 
 /* 바인더: each piece a small woven label; the open one in dusty rose, its name written on it */
 .yw-binder{align-self:center;margin-left:6px}
@@ -527,66 +527,66 @@ body:has(.yw) .aic-root{z-index:460}
 .yw-tabd:nth-child(even){transform:rotate(.6deg)}
 .yw-tabd::before,.yw-tabd::after{content:"";position:absolute;top:6px;bottom:6px;border-left:1.5px dashed var(--stitch);pointer-events:none}
 .yw-tabd::before{left:6px}.yw-tabd::after{right:6px}
-.yw-tabd.is-on{height:36px;transform:none;background:repeating-linear-gradient(0deg,rgba(150,90,90,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(150,90,90,.045) 0 1px,transparent 1px 3px),rgba(224,170,174,.28);box-shadow:0 1px 2px rgba(70,50,40,.2),0 5px 12px rgba(70,50,40,.1)}
-.yw-tabd.is-on::before,.yw-tabd.is-on::after{border-color:#C98F98}
-.yw-tabd>button:first-child{padding:0 8px 0 16px;font:500 13.5px "Noto Serif KR",serif;color:#5E534D}
+.yw-tabd.is-on{height:36px;transform:none;background:repeating-linear-gradient(0deg,rgba(146,91,91,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(146,91,91,.045) 0 1px,transparent 1px 3px),rgba(221,171,175,.28);box-shadow:0 1px 2px rgba(69,50,41,.2),0 5px 12px rgba(69,50,41,.1)}
+.yw-tabd.is-on::before,.yw-tabd.is-on::after{border-color:#C59098}
+.yw-tabd>button:first-child{padding:0 8px 0 16px;font:500 13.5px "Noto Serif KR",serif;color:#5D534E}
 .yw-tabd:only-child>button:first-child{padding-right:16px}
-.yw-tabname{padding:0 8px 0 16px;font:600 14px "Noto Serif KR",serif;color:#3A322D}
-.yw-tabname:focus{box-shadow:none;text-decoration:underline;text-decoration-color:#B5AAA0;text-underline-offset:5px}
-.yw-tabname::placeholder{color:#A8958D}
-.yw-tabx{margin-right:12px;width:18px;height:18px;font-size:13px;color:#9C8A80;background:none}
-.yw-tabx:hover{background:rgba(255,255,255,.5);color:#3A322D}
-.yw .yw-tabadd{position:relative;width:34px;height:34px;margin:0;border-radius:2px;background:var(--cloth);box-shadow:var(--cloth-sh);font:500 18px "Noto Serif KR",serif;color:#5E534D;transform:rotate(1deg)}
-.yw .yw-tabadd:hover,.yw .yw-tabadd[aria-expanded="true"]{transform:none;background:var(--cloth);color:#3A322D}
+.yw-tabname{padding:0 8px 0 16px;font:600 14px "Noto Serif KR",serif;color:#39322E}
+.yw-tabname:focus{box-shadow:none;text-decoration:underline;text-decoration-color:#B4AAA1;text-underline-offset:5px}
+.yw-tabname::placeholder{color:#A7958E}
+.yw-tabx{margin-right:12px;width:18px;height:18px;font-size:13px;color:#9B8A81;background:none}
+.yw-tabx:hover{background:rgba(255,255,255,.5);color:#39322E}
+.yw .yw-tabadd{position:relative;width:34px;height:34px;margin:0;border-radius:2px;background:var(--cloth);box-shadow:var(--cloth-sh);font:500 18px "Noto Serif KR",serif;color:#5D534E;transform:rotate(1deg)}
+.yw .yw-tabadd:hover,.yw .yw-tabadd[aria-expanded="true"]{transform:none;background:var(--cloth);color:#39322E}
 .yw-load{position:relative;display:inline-flex}
-.yw-loadlist{top:calc(100% + 10px);left:-4px;width:300px;padding:12px 14px;border-radius:2px;background:var(--cloth);box-shadow:0 2px 4px rgba(70,50,40,.18),0 10px 24px rgba(70,50,40,.14)}
+.yw-loadlist{top:calc(100% + 10px);left:-4px;width:300px;padding:12px 14px;border-radius:2px;background:var(--cloth);box-shadow:0 2px 4px rgba(69,50,41,.18),0 10px 24px rgba(69,50,41,.14)}
 .yw-loadlist::before{content:"";position:absolute;inset:5px;border:1.5px dashed var(--stitch);border-radius:2px;pointer-events:none}
 .yw-addmenu{display:grid;gap:2px;padding:10px}
 .yw-addmenu button{position:relative;display:grid;gap:1px;padding:9px 12px;border:0;border-radius:2px;background:none;text-align:left;cursor:pointer}
-.yw-addmenu button:hover{background:rgba(224,170,174,.7)}
-.yw-addmenu b{font:600 14px "Noto Serif KR",serif;color:#3A322D}
-.yw-addmenu small{font-size:12px;color:#7A6A63}
+.yw-addmenu button:hover{background:rgba(221,171,175,.7)}
+.yw-addmenu b{font:600 14px "Noto Serif KR",serif;color:#39322E}
+.yw-addmenu small{font-size:12px;color:#796A64}
 .yw-loadh{display:flex;align-items:center;gap:6px;font-family:"Noto Serif KR",serif}
-.yw-loadlist li{border-top:1px dashed #DCCBB8}
+.yw-loadlist li{border-top:1px dashed #DBCBBA}
 
 /* the 3D's toolbox: one linen card with stitched edges; its choices plain words, the chosen one in dusty rose */
 .yw-dock-tools{position:relative;padding:9px 14px 10px;border-radius:2px;background:var(--cloth);box-shadow:var(--cloth-sh)}
 .yw-dock-tools::before{content:"";position:absolute;inset:4px;border:1.5px dashed var(--stitch);border-radius:2px;pointer-events:none}
-.yw-dock-tools .yw-grp-n{font:500 11px "Noto Serif KR",serif;color:#8A7A72}
+.yw-dock-tools .yw-grp-n{font:500 11px "Noto Serif KR",serif;color:#897A73}
 .yw .yw-dock-tools .yw-seg{background:none;box-shadow:none;gap:2px}
-.yw .yw-dock-tools .yw-opt,.yw .yw-dock-tools .yw-act{height:28px;padding:0 10px;border-radius:2px;background:none;box-shadow:none;font:500 12.5px "Noto Serif KR",serif;color:#5E534D}
+.yw .yw-dock-tools .yw-opt,.yw .yw-dock-tools .yw-act{height:28px;padding:0 10px;border-radius:2px;background:none;box-shadow:none;font:500 12.5px "Noto Serif KR",serif;color:#5D534E}
 .yw .yw-dock-tools .yw-opt:hover,.yw .yw-dock-tools .yw-act:hover{background:rgba(255,255,255,.55);box-shadow:none}
-.yw .yw-dock-tools .yw-opt[aria-pressed="true"],.yw .yw-dock-tools .yw-act[aria-pressed="true"]{background:rgba(224,170,174,.28);box-shadow:inset 0 0 0 1px #D8A9B0;color:#3A322D;font-weight:600}
+.yw .yw-dock-tools .yw-opt[aria-pressed="true"],.yw .yw-dock-tools .yw-act[aria-pressed="true"]{background:rgba(221,171,175,.28);box-shadow:inset 0 0 0 1px #D5AAB0;color:#39322E;font-weight:600}
 .yw .yw-dock-tools .yw-opt+.yw-opt{box-shadow:none}
-.yw-dock-tools .yw-acts{border-left:1.5px dashed #DCCBB8}
-.yw-dock-tools .yw-act svg{color:#8C8279}
+.yw-dock-tools .yw-acts{border-left:1.5px dashed #DBCBBA}
+.yw-dock-tools .yw-act svg{color:#8B827A}
 /* how to move it: plain words on the stage, no keycaps */
-.yw .yw-dock .yw-hint.yw-keys{padding:0;background:none;box-shadow:none;font:400 11.5px "Noto Serif KR",serif;color:#8A7A72}
-.yw .yw-stage.is-dark .yw-dock .yw-hint.yw-keys{color:#BDB2A6}
+.yw .yw-dock .yw-hint.yw-keys{padding:0;background:none;box-shadow:none;font:400 11.5px "Noto Serif KR",serif;color:#897A73}
+.yw .yw-stage.is-dark .yw-dock .yw-hint.yw-keys{color:#BCB2A7}
 .yw .yw-dock .yw-keys kbd{padding:0;background:none;box-shadow:none;font:600 11.5px "Noto Serif KR",serif;color:inherit}
 /* the directions and the magnifiers: the same linen, a narrow strip */
 .yw .yw-dock .yw-views{position:relative;padding:3px 6px;border-radius:2px;background:var(--cloth);box-shadow:var(--cloth-sh)}
-.yw .yw-dock .yw-views .yw-opt{height:26px;background:none;box-shadow:none;font:500 12px "Noto Serif KR",serif;color:#5E534D}
+.yw .yw-dock .yw-views .yw-opt{height:26px;background:none;box-shadow:none;font:500 12px "Noto Serif KR",serif;color:#5D534E}
 .yw .yw-dock .yw-views .yw-opt:hover{background:rgba(255,255,255,.55)}
-.yw-views-sep{width:0;border-left:1.5px dashed #DCCBB8;background:none}
+.yw-views-sep{width:0;border-left:1.5px dashed #DBCBBA;background:none}
 /* 제작 시뮬레이션: a woven label too */
-.yw .yw-sim{position:relative;height:34px;padding:0 18px;border-radius:2px;background:var(--cloth);box-shadow:var(--cloth-sh);font:500 12.5px "Noto Serif KR",serif;color:#4A3D38;transform:rotate(-.8deg)}
+.yw .yw-sim{position:relative;height:34px;padding:0 18px;border-radius:2px;background:var(--cloth);box-shadow:var(--cloth-sh);font:500 12.5px "Noto Serif KR",serif;color:#493D39;transform:rotate(-.8deg)}
 .yw .yw-sim::before,.yw .yw-sim::after{content:"";position:absolute;top:6px;bottom:6px;border-left:1.5px dashed var(--stitch)}
 .yw .yw-sim::before{left:6px}.yw .yw-sim::after{right:6px}
 .yw .yw-sim:hover{transform:none}.yw-tabd.is-on::before{left:6px;right:auto;top:6px;bottom:6px;border-top:0;opacity:1}
 /* 작품 이름 (Kim): the open tab is Kim's own woven label - its stitched ends kept, the middle stretched to the name */
-.yw-tabd.is-on{height:40px;min-width:120px;padding:0 6px;background:none;border-style:solid;border-width:0 18px;border-image:url(/labels/name-label.webp) 0 12% fill / 0 18px stretch;box-shadow:none;filter:drop-shadow(0 1px 1.5px rgba(70,50,40,.22)) drop-shadow(0 4px 8px rgba(70,50,40,.1))}
+.yw-tabd.is-on{height:40px;min-width:120px;padding:0 6px;background:none;border-style:solid;border-width:0 18px;border-image:url(/labels/name-label.webp) 0 12% fill / 0 18px stretch;box-shadow:none;filter:drop-shadow(0 1px 1.5px rgba(69,50,41,.22)) drop-shadow(0 4px 8px rgba(69,50,41,.1))}
 .yw-tabd.is-on::before,.yw-tabd.is-on::after{display:none}
 .yw-tabd.is-on .yw-tabname{padding:0 2px}
 .yw-tabd.is-on .yw-tabx{margin-right:0}
 /* 기타 조절 and 실 라벨 정보 (Kim): headings of their own, the boxes in view */
-.nb-etc{margin:14px 0 6px;padding-top:12px;border-top:1px dashed #DCCBB8}
-.nb-labelbox{padding:12px 14px 10px;border-radius:2px;background:repeating-linear-gradient(0deg,rgba(150,120,90,.04) 0 1px,transparent 1px 3px),#FBF7EF;box-shadow:inset 0 0 0 1px #E3D6C4}
+.nb-etc{margin:14px 0 6px;padding-top:12px;border-top:1px dashed #DBCBBA}
+.nb-labelbox{padding:12px 14px 10px;border-radius:2px;background:repeating-linear-gradient(0deg,rgba(148,120,93,.04) 0 1px,transparent 1px 3px),#FBF7F0;box-shadow:inset 0 0 0 1px #E2D6C6}
 /* ===== Kim's own cloth (3D 디자인에 이런 라벨들): the real woven pictures, not drawn ones =====
    panels on the ivory patch (/glossary/patch_ivory.webp, its stitched border kept, the middle stretched);
    small buttons on the woven label (/brand/label_title.webp, its stitched ends kept) */
 .yw{--yw-patch:url(/glossary/patch_ivory.webp) 46 fill / 12px stretch;--yw-label:url(/brand/label_title.webp) 0 12% fill / 0 16px stretch;
-  --lift:drop-shadow(0 1px 1.5px rgba(70,50,40,.2)) drop-shadow(0 4px 8px rgba(70,50,40,.1))}
+  --lift:drop-shadow(0 1px 1.5px rgba(69,50,41,.2)) drop-shadow(0 4px 8px rgba(69,50,41,.1))}
 .yw-dock-tools,.yw .yw-dock .yw-views,.yw-loadlist,.yw-leave-card,.yw-pick{border-style:solid;border-width:12px;border-image:var(--yw-patch);background:none;box-shadow:none;border-radius:0;filter:var(--lift)}
 .yw-dock-tools::before,.yw-loadlist::before{display:none}
 .yw-dock-tools{padding:2px 6px 3px}
@@ -601,7 +601,7 @@ body:has(.yw) .aic-root{z-index:460}
 .yw .yw-sim{padding:0 6px}
 /* the open tab: the same label, the dusty rose over it (translucent) */
 .yw-tabd.is-on{border-width:0 18px;border-image:url(/labels/name-label.webp) 0 12% fill / 0 18px stretch;background:none}
-.yw-tabd.is-on::after{display:block;content:"";position:absolute;inset:3px -10px;left:-10px;right:-10px;border:0;background:rgba(224,170,174,.18);mix-blend-mode:multiply;pointer-events:none}
+.yw-tabd.is-on::after{display:block;content:"";position:absolute;inset:3px -10px;left:-10px;right:-10px;border:0;background:rgba(221,171,175,.18);mix-blend-mode:multiply;pointer-events:none}
 /* every pink label is the Handbook's pink patch (Kim: 이 색을 따라가도록) - /mobile/diary/patch_pink.webp, as
    .dict-tablabel.is-on: its stitched border kept, the middle stretched */
 .yw-tabd.is-on{border-width:10px 12px;border-image:url(/mobile/diary/patch_pink.webp) 62 fill / 10px 12px stretch}
@@ -609,18 +609,18 @@ body:has(.yw) .aic-root{z-index:460}
 .yw .yw-dock-tools .yw-opt[aria-pressed="true"],.yw .yw-dock-tools .yw-act[aria-pressed="true"],
 .yw-index .yw-tab[aria-current="step"],.asm-rail button[aria-selected="true"],
 .nb-tile[aria-checked="true"],.nb-tile[aria-pressed="true"],.nb-needle button[aria-checked="true"],.asm-mode button[aria-checked="true"]{
-  border-style:solid;border-width:7px;border-image:url(/mobile/diary/patch_pink.webp) 62 fill / 7px stretch;background:none;box-shadow:none;color:#4A3F3B}
+  border-style:solid;border-width:7px;border-image:url(/mobile/diary/patch_pink.webp) 62 fill / 7px stretch;background:none;box-shadow:none;color:#493F3B}
 /* the + menu and 불러오기 list over the 3D (Kim: it was hidden under it): the top bar above the stage */
 .yw-top{position:relative;z-index:10}
 /* the piece's name a little fainter on its label (Kim) */
-.yw-tabd.is-on .yw-tabname{color:rgba(58,50,45,.78)}
-.yw-tabd.is-on .yw-tabname::placeholder{color:rgba(120,100,95,.55)}
+.yw-tabd.is-on .yw-tabname{color:rgba(57,50,46,.78)}
+.yw-tabd.is-on .yw-tabname::placeholder{color:rgba(119,100,96,.55)}
 /* 작품 이름 (Kim, again): the cream woven label itself - not the pink patch the other chosen labels use */
 .yw-tabd.is-on{height:40px;border-style:solid;border-width:0 18px;border-image:url(/labels/name-label.webp) 0 12% fill / 0 18px stretch;background:none;box-shadow:none}
 .yw-tabd.is-on::before,.yw-tabd.is-on::after{display:none}
 /* more below: a small arrow at the column's foot while the list goes on (Kim) */
-.yw-more{position:sticky;bottom:10px;z-index:5;display:grid;place-items:center;width:34px;height:26px;margin:6px auto 0;padding:0;border:0;border-radius:2px;background:var(--weave,none),#F6EFE2;color:#6A5B55;cursor:pointer;box-shadow:0 1px 2px rgba(70,50,40,.18),0 4px 10px rgba(70,50,40,.1);animation:yw-more-bob 1.8s ease-in-out infinite}
-.yw-more:hover{color:#3A322D}
+.yw-more{position:sticky;bottom:10px;z-index:5;display:grid;place-items:center;width:34px;height:26px;margin:6px auto 0;padding:0;border:0;border-radius:2px;background:var(--weave,none),#F5EFE3;color:#695B56;cursor:pointer;box-shadow:0 1px 2px rgba(69,50,41,.18),0 4px 10px rgba(69,50,41,.1);animation:yw-more-bob 1.8s ease-in-out infinite}
+.yw-more:hover{color:#39322E}
 @keyframes yw-more-bob{0%,100%{translate:0 0}50%{translate:0 3px}}
 @media (prefers-reduced-motion:reduce){.yw-more{animation:none}}
 /* the decoration's tools (Kim): well above what was clicked, so it stays in sight */
@@ -629,9 +629,9 @@ body:has(.yw) .aic-root{z-index:460}
 .yw-movehint i{display:none}
 /* 저장할 이름 in the close window */
 .yw-leave-name{display:flex;flex-direction:column;gap:5px;margin:0 0 14px}
-.yw-leave-name span{font-size:12.5px;color:#6A5B55}
-.yw-leave-name input{height:36px;padding:0 10px;border:0;border-radius:3px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #CDBFB4;font:500 14px "Noto Serif KR",serif;color:#3A322D}
-.yw-leave-name input:focus{outline:none;box-shadow:inset 0 0 0 1.5px #A39A92}
+.yw-leave-name span{font-size:12.5px;color:#695B56}
+.yw-leave-name input{height:36px;padding:0 10px;border:0;border-radius:3px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #CCBFB5;font:500 14px "Noto Serif KR",serif;color:#39322E}
+.yw-leave-name input:focus{outline:none;box-shadow:inset 0 0 0 1.5px #A29A93}
 /* Kim (11/25: 3D 내부에 쓸데없는 말 없애 - "~하면 ~해 드립니다" - 다 알아): the work screen shows no explaining
    paragraphs; what goes wrong (.nb-err) still says so */
 .yw .nb-help,.yw .ask-protos-lead,.yw .ask-lead{display:none!important}
@@ -645,9 +645,9 @@ body:has(.yw) .aic-root{z-index:460}
 .yw .yw-bar .yw-barrow{display:flex;align-items:center;gap:1px;padding:5px 8px 5px 4px}
 .yw .yw-barrow .yw-opt{min-width:30px;padding:0 9px;display:grid;place-items:center}
 .yw .yw-barrow .yw-views-sep{align-self:stretch;margin:4px 4px}
-.yw-grip{display:grid;place-items:center;width:20px;height:28px;padding:0;border:0;background:none;color:#9C8E85;cursor:grab;touch-action:none}
+.yw-grip{display:grid;place-items:center;width:20px;height:28px;padding:0;border:0;background:none;color:#9B8E86;cursor:grab;touch-action:none}
 .yw-grip:active{cursor:grabbing}
-.yw-grip:hover{color:#5E534D}
+.yw-grip:hover{color:#5D534E}
 .yw .yw-bar .yw-barmenu{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;max-width:min(560px,calc(100vw - 40px))}
 .yw .yw-barmenu .yw-acts{flex-wrap:wrap}
 .yw .yw-bar.is-moved{align-items:flex-start}
@@ -660,7 +660,7 @@ body:has(.yw) .aic-root{z-index:460}
 /* 모양's 실 설정으로 돌아가기 · 다른 것 고르기 · 처음 값으로 (Kim: 가시적으로): small square-cornered buttons in one row */
 .asm-yarn,.asm-again{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px}
 .asm-again{margin-left:8px}
-.asm-btn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border:0;border-radius:4px;background:#FFFDF8;box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1px #CDBFB4;font:500 13px "Noto Serif KR",serif;color:#3A322D;cursor:pointer;white-space:nowrap}
-.asm-btn:hover{box-shadow:-2px 3px 6px -5px rgba(70,50,30,.45),inset 0 0 0 1.5px #A39A92;background:#FBF3EE}
-.asm-btn span{color:#8E5F64}
+.asm-btn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border:0;border-radius:4px;background:#FFFDF8;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5;font:500 13px "Noto Serif KR",serif;color:#39322E;cursor:pointer;white-space:nowrap}
+.asm-btn:hover{box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1.5px #A29A93;background:#FAF3EF}
+.asm-btn span{color:#8B6064}
 

@@ -4,17 +4,17 @@
    Every shadow falls to the lower left. Nothing under 11px. Below 1000px the left becomes a row of tabs on top. */
 /* the site footer shows here too: the glinting wordmark under every inner page (Kim) */
 /* inside the site's .wrap like the glossary (the linen is fixed behind, so the page needs no full-width box) */
-.my{position:relative;min-height:calc(100svh - 56px);box-sizing:border-box;padding:28px 32px 80px;color:#443B3B}
-.my-bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(247,242,232,.62),rgba(247,242,232,.62)),url(/opening-web/bg.jpg) center/cover}
+.my{position:relative;min-height:calc(100svh - 56px);box-sizing:border-box;padding:28px 32px 80px;color:#433B3B}
+.my-bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(247,242,233,.62),rgba(247,242,233,.62)),url(/opening-web/bg.jpg) center/cover}
 .my-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:56px;align-items:start}
-.my a:focus-visible,.my button:focus-visible,.my input:focus-visible,.my textarea:focus-visible{outline:2px solid #8E8379;outline-offset:3px;border-radius:6px}
+.my a:focus-visible,.my button:focus-visible,.my input:focus-visible,.my textarea:focus-visible{outline:2px solid #8D837A;outline-offset:3px;border-radius:6px}
 
 /* ---- the left: profile, then the menu ---- */
 .my-left{position:sticky;top:76px;display:flex;flex-direction:column}
 .my-me{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;color:inherit}
-.my-me b{margin-top:6px;font:700 19px/1.3 "Noto Serif KR",serif;color:#3A322D}
-.my-me b.is-empty,.my-prof-who b.is-empty{font-size:15px;font-weight:600;color:#8C807A}
-.my-me small{font-size:12.5px;color:#6A605F}
+.my-me b{margin-top:6px;font:700 19px/1.3 "Noto Serif KR",serif;color:#39322E}
+.my-me b.is-empty,.my-prof-who b.is-empty{font-size:15px;font-weight:600;color:#8B807B}
+.my-me small{font-size:12.5px;color:#69605F}
 .my-me:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 /* the avatar (Kim): the ivory lace oval with a ribbon (avatar_lace.webp) - empty: the gold bird on linen inside
    (avatar_bird.webp, the same frame); a photo: an oval slipping a little under the lace. Both a little less yellow. */
@@ -27,13 +27,13 @@
    one bolder and darker with the small gold embroidered triangle (public/glossary/tri_gold.webp) in front */
 .my-menu{display:flex;flex-direction:column;gap:2px;margin-top:26px}
 .my-mi{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:0 12px;border-radius:6px;
-  font:500 13px/1.3 "Noto Serif KR",serif;color:#7D7270;text-decoration:none}
-.my-mi:hover{color:#332C2C;background:rgba(224,170,174,.16)}
+  font:500 13px/1.3 "Noto Serif KR",serif;color:#7C7270;text-decoration:none}
+.my-mi:hover{color:#332C2C;background:rgba(221,171,175,.16)}
 .my-mi.is-on,.my-mi.is-on:hover{background:none;color:#141010;font-weight:800}
 .my-mi>span{position:relative;padding-left:16px}
 .my-mi.is-on>span::before{content:"";position:absolute;left:0;top:50%;width:10px;height:10px;margin-top:-5px;
-  background:url(/glossary/tri_gold.webp) center/contain no-repeat;filter:drop-shadow(-.5px 1px .5px rgba(90,62,44,.25))}
-.my-mi em{font-style:normal;font-size:11px;color:#9A8E88}
+  background:url(/glossary/tri_gold.webp) center/contain no-repeat;filter:drop-shadow(-.5px 1px .5px rgba(88,62,46,.25))}
+.my-mi em{font-style:normal;font-size:11px;color:#998E89}
 .my-mi.is-on em{font-weight:700;color:#141010}
 
 /* ---- the right: a head, then the screen ---- */
@@ -41,173 +41,173 @@
 /* the screen's title on the slim ivory lace (Kim; the glossary's lace_ivory), its line under it, more room below */
 .my-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-bottom:36px}
 .my-title{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:200px;aspect-ratio:900 / 264;margin:0 0 0 -6px;padding:0 9%;
-  background:url(/glossary/lace_ivory.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1px 1.5px 1.5px rgba(90,62,44,.1));
-  font:700 15px/1 "Noto Serif KR",serif;color:#3A322D;letter-spacing:-.01em;white-space:nowrap}
-.my-line{margin:10px 0 0;font-size:13px;color:#6A605F}
+  background:url(/glossary/lace_ivory.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1px 1.5px 1.5px rgba(88,62,46,.1));
+  font:700 15px/1 "Noto Serif KR",serif;color:#39322E;letter-spacing:-.01em;white-space:nowrap}
+.my-line{margin:10px 0 0;font-size:13px;color:#69605F}
 .my-head-end{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.my-h2{margin:0;font:700 16px/1.3 "Noto Serif KR",serif;color:#3A322D}
-.my-sub{display:flex;align-items:center;gap:14px;margin:40px 0 16px;font:700 15px/1.3 "Noto Serif KR",serif;color:#5E554E}
-.my-sub::after{content:"";flex:1;height:1px;background:rgba(142,131,121,.3)}
-.my-quiet{margin:0;font-size:13px;line-height:1.6;color:#6A605F}
+.my-h2{margin:0;font:700 16px/1.3 "Noto Serif KR",serif;color:#39322E}
+.my-sub{display:flex;align-items:center;gap:14px;margin:40px 0 16px;font:700 15px/1.3 "Noto Serif KR",serif;color:#5D554F}
+.my-sub::after{content:"";flex:1;height:1px;background:rgba(141,131,122,.3)}
+.my-quiet{margin:0;font-size:13px;line-height:1.6;color:#69605F}
 
 /* buttons: main #5E554E with ivory words, second #FFFEFB with a warm grey line; 36px pills */
 .my-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border:0;border-radius:18px;
-  background:#5E554E;color:#FBF7EF;font:600 13px/1 "Noto Sans KR",system-ui,sans-serif;white-space:nowrap;cursor:pointer;text-decoration:none;
-  box-shadow:-1.5px 2px 4px -1px rgba(60,42,34,.25);transition:background .15s}
-.my-btn:hover{background:#4A423C}
-.my-btn.is-sub{background:#FFFEFB;color:#4A423C;box-shadow:inset 0 0 0 1px rgba(142,131,121,.45),-1px 1.5px 3px -1px rgba(60,42,34,.12)}
-.my-btn.is-sub:hover{background:#F8F3EA}
+  background:#5D554F;color:#FBF7F0;font:600 13px/1 "Noto Sans KR",system-ui,sans-serif;white-space:nowrap;cursor:pointer;text-decoration:none;
+  box-shadow:-1.5px 2px 4px -1px rgba(59,42,35,.25);transition:background .15s}
+.my-btn:hover{background:#49423D}
+.my-btn.is-sub{background:#FFFEFB;color:#49423D;box-shadow:inset 0 0 0 1px rgba(141,131,122,.45),-1px 1.5px 3px -1px rgba(59,42,35,.12)}
+.my-btn.is-sub:hover{background:#F8F3EB}
 .my-btn:disabled{opacity:.45;cursor:default}
-.my-textbtn{padding:0;border:0;background:none;font:inherit;font-size:12.5px;color:#9F646A;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.my-textbtn.is-quiet{color:#8C807A}
+.my-textbtn{padding:0;border:0;background:none;font:inherit;font-size:12.5px;color:#9B656B;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.my-textbtn.is-quiet{color:#8B807B}
 
 /* chips: 뜨는 중 / 시작 전 · 중단 / 완성 */
 .my-chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:11.5px;font-weight:600}
-.my-chip.is-knit{background:#F6E8E7;color:#9F646A}
-.my-chip.is-rest{background:#F1EEEA;color:#6A605F}
-.my-chip.is-done{background:#EEE9E3;color:#5E554E}
+.my-chip.is-knit{background:#F5E8E7;color:#9B656B}
+.my-chip.is-rest{background:#F1EEEA;color:#69605F}
+.my-chip.is-done{background:#EEE9E4;color:#5D554F}
 
 /* cards: the stitched ivory cloth label stretched round the box */
 /* every box on My Page (Kim): the latest-work card's paper, as the app's 나의 도안집 card - woven cream with fine
    threads, pink running stitches down both sides, a soft shadow to the lower left */
 .my-card,.my-hook{position:relative;box-sizing:border-box;border-radius:3px;
-  background:repeating-linear-gradient(0deg,rgba(150,120,90,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(150,120,90,.045) 0 1px,transparent 1px 3px),#F6EFE2;
-  box-shadow:0 1px 2px rgba(110,90,50,.2),-6px 8px 14px -8px rgba(70,48,34,.45)}
-.my-card::before,.my-card::after,.my-hook::before,.my-hook::after{content:"";position:absolute;top:10px;bottom:10px;border-left:1.5px dashed #EEBEC7;pointer-events:none}
+  background:repeating-linear-gradient(0deg,rgba(148,120,93,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,120,93,.045) 0 1px,transparent 1px 3px),#F5EFE3;
+  box-shadow:0 1px 2px rgba(109,90,53,.2),-6px 8px 14px -8px rgba(69,48,35,.45)}
+.my-card::before,.my-card::after,.my-hook::before,.my-hook::after{content:"";position:absolute;top:10px;bottom:10px;border-left:1.5px dashed #EBBFC7;pointer-events:none}
 .my-card::before,.my-hook::before{left:7px}.my-card::after,.my-hook::after{right:7px}
 .my-empty{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0;padding:20px 24px}
-.my-empty p,.my-empty>span{margin:0;font:15px/1.5 "Noto Serif KR",serif;color:#5E554E}
+.my-empty p,.my-empty>span{margin:0;font:15px/1.5 "Noto Serif KR",serif;color:#5D554F}
 
 /* small menus (···) */
 .my-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;min-width:170px;padding:6px;border-radius:10px;background:#FFFEFB;
-  box-shadow:-5px 8px 22px -10px rgba(70,56,40,.32),0 0 0 1px rgba(142,131,121,.22)}
-.my-pop button{padding:9px 10px;border:0;border-radius:6px;background:none;font:500 13px/1.3 "Noto Sans KR",system-ui,sans-serif;color:#3F3532;text-align:left;cursor:pointer}
-.my-pop button:hover{background:#F6EFE6}
-.my-pop button.danger{color:#9B3A3A}
-.my-pop-kick{margin:4px 10px 6px;font-size:11.5px;color:#8C807A}
+  box-shadow:-5px 8px 22px -10px rgba(69,56,41,.32),0 0 0 1px rgba(141,131,122,.22)}
+.my-pop button{padding:9px 10px;border:0;border-radius:6px;background:none;font:500 13px/1.3 "Noto Sans KR",system-ui,sans-serif;color:#3E3532;text-align:left;cursor:pointer}
+.my-pop button:hover{background:#F6EFE7}
+.my-pop button.danger{color:#953C3C}
+.my-pop-kick{margin:4px 10px 6px;font-size:11.5px;color:#8B807B}
 
 /* the progress bar */
-.my-bar{display:block;margin-top:10px;height:4px;border-radius:2px;background:rgba(176,141,87,.18)}
-.my-bar i{display:block;height:100%;border-radius:2px;background:#CE999B}
+.my-bar{display:block;margin-top:10px;height:4px;border-radius:2px;background:rgba(173,141,92,.18)}
+.my-bar i{display:block;height:100%;border-radius:2px;background:#CB9A9C}
 
 /* ---- 2 나의 도안집 ---- */
 .my-search{display:flex;align-items:center;gap:8px;width:240px;height:36px;box-sizing:border-box;padding:0 14px;border-radius:18px;background:#FFFEFB;
-  box-shadow:inset 0 0 0 1px rgba(142,131,121,.4);color:#8C807A}
+  box-shadow:inset 0 0 0 1px rgba(141,131,122,.4);color:#8B807B}
 .my-search svg{width:15px;height:15px;flex:none}
-.my-search input{flex:1;min-width:0;border:0;outline:none;background:none;font:13.5px "Noto Sans KR",system-ui,sans-serif;color:#3F3532}
+.my-search input{flex:1;min-width:0;border:0;outline:none;background:none;font:13.5px "Noto Sans KR",system-ui,sans-serif;color:#3E3532}
 .my-shelf.mine{padding-bottom:0}
 .my .mine-head{display:none}
 .my .mine-tools{margin-top:0}
-.my .my-newslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;aspect-ratio:3 / 4;box-sizing:border-box;border:1.5px dashed rgba(142,131,121,.55);border-radius:6px;
-  background:rgba(255,254,250,.4);font:600 13px "Noto Serif KR",serif;color:#6A605F;cursor:pointer;transition:background .15s}
-.my .my-newslot span{font:300 26px/1 "Noto Sans KR",sans-serif;color:#8C807A}
-.my .my-newslot:hover{background:rgba(255,254,250,.75);color:#3A322D}
+.my .my-newslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;aspect-ratio:3 / 4;box-sizing:border-box;border:1.5px dashed rgba(141,131,122,.55);border-radius:6px;
+  background:rgba(255,254,250,.4);font:600 13px "Noto Serif KR",serif;color:#69605F;cursor:pointer;transition:background .15s}
+.my .my-newslot span{font:300 26px/1 "Noto Sans KR",sans-serif;color:#8B807B}
+.my .my-newslot:hover{background:rgba(255,254,250,.75);color:#39322E}
 
 /* ---- 3 갤러리 (in place of 나의 기록, Kim) ---- */
 .my-sec-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .my-pick-wrap{position:relative}
 .my-gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px;list-style:none;margin:0;padding:0}
 .my-gal li{display:flex;flex-direction:column;gap:4px;min-width:0}
-.my-gal b{margin-top:6px;font:700 14px/1.35 "Noto Serif KR",serif;color:#3A322D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.my-gal small{font-size:12px;color:#6A605F}
-.my-gal-pic{position:relative;display:block;width:100%;aspect-ratio:1;height:auto;padding:0;border:0;border-radius:6px;overflow:hidden;background:#EFE8DD;cursor:zoom-in;
-  box-shadow:-3px 5px 10px -5px rgba(70,50,35,.3),0 0 0 1px rgba(142,131,121,.18)}
+.my-gal b{margin-top:6px;font:700 14px/1.35 "Noto Serif KR",serif;color:#39322E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.my-gal small{font-size:12px;color:#69605F}
+.my-gal-pic{position:relative;display:block;width:100%;aspect-ratio:1;height:auto;padding:0;border:0;border-radius:6px;overflow:hidden;background:#EEE8DE;cursor:zoom-in;
+  box-shadow:-3px 5px 10px -5px rgba(69,50,36,.3),0 0 0 1px rgba(141,131,122,.18)}
 .my-gal-pic img{width:100%;height:100%;object-fit:cover;display:block}
-.my-gal-n{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:10px;background:rgba(60,48,42,.62);color:#FBF7EF;font-size:11px}
+.my-gal-n{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:10px;background:rgba(59,48,43,.62);color:#FBF7F0;font-size:11px}
 .my-gal-pic.is-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;
-  background:repeating-linear-gradient(135deg,rgba(142,131,121,.1) 0 7px,rgba(255,254,250,.5) 7px 14px);box-shadow:inset 0 0 0 1px rgba(142,131,121,.3)}
-.my-gal-pic.is-empty span{font:600 13px "Noto Serif KR",serif;color:#6A605F}
-.my-gal-pic.is-empty small{font-size:11.5px;color:#8C807A}
-.my-lb{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:40px;background:rgba(40,30,24,.72)}
+  background:repeating-linear-gradient(135deg,rgba(141,131,122,.1) 0 7px,rgba(255,254,250,.5) 7px 14px);box-shadow:inset 0 0 0 1px rgba(141,131,122,.3)}
+.my-gal-pic.is-empty span{font:600 13px "Noto Serif KR",serif;color:#69605F}
+.my-gal-pic.is-empty small{font-size:11.5px;color:#8B807B}
+.my-lb{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:40px;background:rgba(39,30,25,.72)}
 .my-lb figure{position:relative;margin:0;max-width:min(1000px,92vw)}
 .my-lb img{display:block;max-width:100%;max-height:78vh;border-radius:6px;box-shadow:-8px 14px 30px -10px rgba(0,0,0,.5)}
-.my-lb figcaption{display:flex;justify-content:space-between;gap:16px;margin-top:12px;font-size:13px;color:#F3ECE0}
-.my-lb-del{padding:0;border:0;background:none;font:inherit;color:#E8C9C9;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.my-lb-nav,.my-lb-x{position:absolute;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,254,250,.9);color:#3F3532;font-size:22px;cursor:pointer}
+.my-lb figcaption{display:flex;justify-content:space-between;gap:16px;margin-top:12px;font-size:13px;color:#F2ECE1}
+.my-lb-del{padding:0;border:0;background:none;font:inherit;color:#E6CACA;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.my-lb-nav,.my-lb-x{position:absolute;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,254,250,.9);color:#3E3532;font-size:22px;cursor:pointer}
 .my-lb-nav{top:calc(50% - 32px)}.my-lb-nav.is-prev{left:-56px}.my-lb-nav.is-next{right:-56px}
 .my-lb-x{top:-16px;right:-16px;width:34px;height:34px;font-size:15px}
 
 /* ---- 4 위시 보관함 ---- */
 .my-btn svg{flex:none}
 .my-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.my-pill{height:32px;padding:0 14px;border:0;border-radius:16px;background:rgba(255,254,250,.7);box-shadow:inset 0 0 0 1px rgba(142,131,121,.32);
-  font:500 13px "Noto Sans KR",system-ui,sans-serif;color:#6A605F;cursor:pointer}
-.my-pill span{margin-left:3px;font-size:11.5px;color:#A89E96}
-.my-pill.is-on{background:#5E554E;color:#FBF7EF;box-shadow:none}
-.my-pill.is-on span{color:#E6DCCF}
+.my-pill{height:32px;padding:0 14px;border:0;border-radius:16px;background:rgba(255,254,250,.7);box-shadow:inset 0 0 0 1px rgba(141,131,122,.32);
+  font:500 13px "Noto Sans KR",system-ui,sans-serif;color:#69605F;cursor:pointer}
+.my-pill span{margin-left:3px;font-size:11.5px;color:#A79E97}
+.my-pill.is-on{background:#5D554F;color:#FBF7F0;box-shadow:none}
+.my-pill.is-on span{color:#E5DCD0}
 .my-masonry{column-count:4;column-gap:16px;list-style:none;margin:0;padding:0}
 .my-wish{position:relative;display:inline-block;width:100%;box-sizing:border-box;margin:0 0 16px;break-inside:avoid;vertical-align:top}
 .my-wish.my-card{padding:16px 18px 16px}
 .my-wish-pic{display:block;width:100%;height:auto;max-height:280px;object-fit:cover;margin-bottom:10px;border-radius:4px}
-.my-wish-kind{display:flex;align-items:center;gap:5px;margin:0;font-size:11.5px;color:#8C807A}
+.my-wish-kind{display:flex;align-items:center;gap:5px;margin:0;font-size:11.5px;color:#8B807B}
 .my-wish-kind span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.my-wish b{display:block;margin-top:5px;font:700 14px/1.45 "Noto Serif KR",serif;color:#3A322D}
-.my-wish-price{margin:5px 0 0;font:600 13.5px "Noto Sans KR",system-ui,sans-serif;color:#5E554E}
-.my-wish-go{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:600;color:#9F646A;text-decoration:none}
+.my-wish b{display:block;margin-top:5px;font:700 14px/1.45 "Noto Serif KR",serif;color:#39322E}
+.my-wish-price{margin:5px 0 0;font:600 13.5px "Noto Sans KR",system-ui,sans-serif;color:#5D554F}
+.my-wish-go{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:600;color:#9B656B;text-decoration:none}
 .my-wish-go:hover{text-decoration:underline;text-underline-offset:3px}
-.my-wish.is-memo{padding:18px 18px 20px;border-radius:4px;box-shadow:-3px 5px 10px -5px rgba(70,50,35,.25),0 0 0 1px rgba(142,131,121,.15)}
-.my-wish.tone-cream{background:#FBF1D9}.my-wish.tone-rose{background:#F6E8E7}
-.my-wish-memo{margin:0;font:14px/1.7 "Noto Serif KR",serif;color:#3F3532;white-space:pre-wrap}
+.my-wish.is-memo{padding:18px 18px 20px;border-radius:4px;box-shadow:-3px 5px 10px -5px rgba(69,50,36,.25),0 0 0 1px rgba(141,131,122,.15)}
+.my-wish.tone-cream{background:#FAF1DB}.my-wish.tone-rose{background:#F5E8E7}
+.my-wish-memo{margin:0;font:14px/1.7 "Noto Serif KR",serif;color:#3E3532;white-space:pre-wrap}
 .my-wish-more{position:absolute;right:4px;top:4px;z-index:2;width:30px;height:26px;border:0;border-radius:8px;background:rgba(255,254,250,.92);
-  font:700 14px/1 sans-serif;color:#5E554E;cursor:pointer;opacity:0;box-shadow:-1px 2px 4px -2px rgba(60,42,34,.3);transition:opacity .15s}
+  font:700 14px/1 sans-serif;color:#5D554F;cursor:pointer;opacity:0;box-shadow:-1px 2px 4px -2px rgba(59,42,35,.3);transition:opacity .15s}
 .my-wish:hover .my-wish-more,.my-wish-more:focus-visible,.my-wish-more[aria-expanded="true"]{opacity:1}
 .my-pop.is-card{top:34px;right:4px;min-width:120px}
 .my-ask{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;border-radius:4px;background:rgba(255,254,250,.96)}
-.my-ask p{margin:0;font:600 14px "Noto Serif KR",serif;color:#3F3532}
+.my-ask p{margin:0;font:600 14px "Noto Serif KR",serif;color:#3E3532}
 .my-ask div{display:flex;gap:6px}
 .my-empty.is-wish{flex-direction:column;align-items:flex-start;padding:16px 18px}
 
 /* the add / change dialog */
-.my-dim{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:24px;background:rgba(60,42,34,.32)}
+.my-dim{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:24px;background:rgba(59,42,35,.32)}
 .my-sheet{width:min(440px,100%);max-height:calc(100vh - 48px);overflow:auto;box-sizing:border-box;padding:24px 24px 20px;border-radius:14px;background:#FFFDF8;
-  box-shadow:-10px 18px 40px -16px rgba(50,35,25,.45)}
-.my-sheet h2{margin:0 0 16px;font:700 18px/1.3 "Noto Serif KR",serif;color:#3A322D}
-.my-sheet-text{margin:0 0 10px;font-size:13.5px;line-height:1.65;color:#4A423C}
-.my-sheet-text.is-warn{color:#8A3F3F}
+  box-shadow:-10px 18px 40px -16px rgba(49,35,26,.45)}
+.my-sheet h2{margin:0 0 16px;font:700 18px/1.3 "Noto Serif KR",serif;color:#39322E}
+.my-sheet-text{margin:0 0 10px;font-size:13.5px;line-height:1.65;color:#49423D}
+.my-sheet-text.is-warn{color:#854040}
 .my-sheet-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .my-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.my-field>span:first-child{font-size:12px;font-weight:600;color:#6A605F}
+.my-field>span:first-child{font-size:12px;font-weight:600;color:#69605F}
 .my-field input,.my-field textarea,.my-prof-rows input{box-sizing:border-box;width:100%;min-height:38px;padding:8px 12px;border:0;border-radius:8px;background:#FFFEFB;
-  box-shadow:inset 0 0 0 1px rgba(142,131,121,.4);font:14px/1.5 "Noto Sans KR",system-ui,sans-serif;color:#3F3532;outline:none}
+  box-shadow:inset 0 0 0 1px rgba(141,131,122,.4);font:14px/1.5 "Noto Sans KR",system-ui,sans-serif;color:#3E3532;outline:none}
 .my-field textarea{resize:vertical;font-family:"Noto Serif KR",serif}
-.my-field input:focus,.my-field textarea:focus,.my-prof-rows input:focus{box-shadow:inset 0 0 0 1.5px #8E8379}
+.my-field input:focus,.my-field textarea:focus,.my-prof-rows input:focus{box-shadow:inset 0 0 0 1.5px #8D837A}
 .my-field-row{display:flex;gap:8px}
 .my-field-row input{flex:1}
 .my-field-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.my-hint{margin:-4px 0 12px;font-size:12px;line-height:1.5;color:#9F646A}
+.my-hint{margin:-4px 0 12px;font-size:12px;line-height:1.5;color:#9B656B}
 .my-form-pic{display:block;width:100%;max-height:200px;object-fit:cover;margin:0 0 12px;border-radius:8px}
 .my-seg{display:inline-flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.my-seg button{height:32px;padding:0 14px;border:0;border-radius:16px;background:#FFFEFB;box-shadow:inset 0 0 0 1px rgba(142,131,121,.4);
-  font:500 13px "Noto Sans KR",system-ui,sans-serif;color:#5E554E;cursor:pointer}
-.my-seg button.is-on{background:#5E554E;color:#FBF7EF;box-shadow:none}
-.my-seg button.is-cream:not(.is-on){background:#FBF1D9}.my-seg button.is-rose:not(.is-on){background:#F6E8E7}
+.my-seg button{height:32px;padding:0 14px;border:0;border-radius:16px;background:#FFFEFB;box-shadow:inset 0 0 0 1px rgba(141,131,122,.4);
+  font:500 13px "Noto Sans KR",system-ui,sans-serif;color:#5D554F;cursor:pointer}
+.my-seg button.is-on{background:#5D554F;color:#FBF7F0;box-shadow:none}
+.my-seg button.is-cream:not(.is-on){background:#FAF1DB}.my-seg button.is-rose:not(.is-on){background:#F5E8E7}
 .my-drop{display:grid;place-items:center;min-height:150px;margin-bottom:12px;border-radius:10px;overflow:hidden;cursor:pointer;
-  background:repeating-linear-gradient(135deg,rgba(142,131,121,.08) 0 7px,rgba(255,254,250,.6) 7px 14px);box-shadow:inset 0 0 0 1px rgba(142,131,121,.35)}
-.my-drop span{display:flex;align-items:center;gap:6px;font-size:13px;color:#6A605F}
+  background:repeating-linear-gradient(135deg,rgba(141,131,122,.08) 0 7px,rgba(255,254,250,.6) 7px 14px);box-shadow:inset 0 0 0 1px rgba(141,131,122,.35)}
+.my-drop span{display:flex;align-items:center;gap:6px;font-size:13px;color:#69605F}
 .my-drop img{display:block;width:100%;max-height:240px;object-fit:cover}
 
 /* ---- 5 나의 프로필 ---- */
 .my-prof{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
 .my-prof-main{padding:20px 26px 14px}
-.my-prof-top{display:flex;align-items:center;gap:18px;padding-bottom:18px;border-bottom:1px solid rgba(142,131,121,.22)}
+.my-prof-top{display:flex;align-items:center;gap:18px;padding-bottom:18px;border-bottom:1px solid rgba(141,131,122,.22)}
 .my-prof-who{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.my-prof-who b{font:700 19px/1.3 "Noto Serif KR",serif;color:#3A322D}
+.my-prof-who b{font:700 19px/1.3 "Noto Serif KR",serif;color:#39322E}
 .my-prof-btns{display:flex;gap:6px}
 .my-prof-rows{margin:0}
-.my-prof-rows>div{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:16px;min-height:56px;padding:8px 0;border-bottom:1px solid rgba(142,131,121,.16)}
+.my-prof-rows>div{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:16px;min-height:56px;padding:8px 0;border-bottom:1px solid rgba(141,131,122,.16)}
 .my-prof-rows>div:last-child{border-bottom:0}
-.my-prof-rows dt{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600;color:#6A605F}
-.my-prof-rows dt small{font-size:11px;font-weight:400;color:#9F646A}
-.my-prof-rows dd{margin:0;font:15px/1.5 "Noto Serif KR",serif;color:#3A322D}
-.my-prof-rows dd .is-empty{font-size:13.5px;color:#A89E96}
+.my-prof-rows dt{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600;color:#69605F}
+.my-prof-rows dt small{font-size:11px;font-weight:400;color:#9B656B}
+.my-prof-rows dd{margin:0;font:15px/1.5 "Noto Serif KR",serif;color:#39322E}
+.my-prof-rows dd .is-empty{font-size:13.5px;color:#A79E97}
 .my-prof-rows dd .my-seg{margin:0}
 .my-prof-rows input{max-width:320px}
 .my-prof-side{display:flex;flex-direction:column;gap:16px}
 .my-data{padding:20px 24px}
-.my-data p{margin:10px 0 0;font-size:13px;line-height:1.65;color:#5E554E}
+.my-data p{margin:10px 0 0;font-size:13px;line-height:1.65;color:#5D554F}
 .my-data-btns{display:flex;gap:8px;margin-top:14px}
 .my-data .my-hint{margin:10px 0 0}
-.my-login{margin:0;padding:16px 18px;border:1.5px dashed rgba(142,131,121,.5);border-radius:10px;font-size:12.5px;line-height:1.65;color:#6A605F;background:rgba(255,254,250,.35)}
+.my-login{margin:0;padding:16px 18px;border:1.5px dashed rgba(141,131,122,.5);border-radius:10px;font-size:12.5px;line-height:1.65;color:#69605F;background:rgba(255,254,250,.35)}
 
 /* ---- narrower ---- */
 @media (max-width:1400px){.my-masonry{column-count:3}}
@@ -229,23 +229,23 @@
 /* 나의 도안집: the latest work on the hook above the shelves, laid out as the app's 나의 도안집 card (Kim): the cover,
    item, name, where, bar, yarn · hook; ··· at the top right; 도안 보기 (ivory) | 이어서 뜨기 → (pink) under it */
 .my-latest{max-width:460px;margin-bottom:28px}
-.my-recent{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;font-weight:700;color:#9F646A}
-.my-recent::before{content:"";width:6px;height:6px;border-radius:50%;background:#CE999B}
+.my-recent{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;font-weight:700;color:#9B656B}
+.my-recent::before{content:"";width:6px;height:6px;border-radius:50%;background:#CB9A9C}
 .my-hook{padding:16px 18px 14px}
 .my-hook-in{display:flex;gap:14px;align-items:flex-start}
-.my-hook-cover{flex:none;width:74px;filter:drop-shadow(-3px 5px 5px rgba(70,46,28,.18))}
+.my-hook-cover{flex:none;width:74px;filter:drop-shadow(-3px 5px 5px rgba(68,46,30,.18))}
 .my-hook-cover .mm-tag{display:none}
 .my-hook-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding-right:26px}
-.my-hook-text h3{margin:0;font:700 17px/1.3 "Noto Serif KR",serif;color:#3A322D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.my-hook-small{margin:0;font-size:11.5px;line-height:1.5;color:#6B5D55}
-.my-hook-where{margin:0;font-size:12.5px;line-height:1.5;color:#6B5D55}
+.my-hook-text h3{margin:0;font:700 17px/1.3 "Noto Serif KR",serif;color:#39322E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.my-hook-small{margin:0;font-size:11.5px;line-height:1.5;color:#6A5D56}
+.my-hook-where{margin:0;font-size:12.5px;line-height:1.5;color:#6A5D56}
 .my-hook .my-bar{max-width:none;margin:4px 0 2px;height:3px}
 .my-hook-more{position:absolute;right:6px;top:4px;z-index:2}
-.my-hook-more>button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:#6B5D55;cursor:pointer;border-radius:8px}
-.my-hook-more>button:hover{background:rgba(246,239,230,.8)}
+.my-hook-more>button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:#6A5D56;cursor:pointer;border-radius:8px}
+.my-hook-more>button:hover{background:rgba(246,239,231,.8)}
 .my-hook-more svg{width:20px;height:20px}
 .my-hook-btns{display:flex;gap:10px;margin-top:14px}
-.my-hook-btns .dpatch{flex:1;min-height:44px;font:500 13px/1.2 "Noto Serif KR",serif;color:#3F3532;cursor:pointer}
+.my-hook-btns .dpatch{flex:1;min-height:44px;font:500 13px/1.2 "Noto Serif KR",serif;color:#3E3532;cursor:pointer}
 
 /* ---- every button on My Page (Kim: the pills were wrong) ----
    buttons: the app's ivory cloth label (patch_cream, small) - the main one in darker, bolder words;
@@ -253,27 +253,27 @@
    choices inside a form: plain words, the chosen one on the ivory label */
 .my .my-btn{height:auto;min-height:0;padding:0 8px;border-radius:0;background:none;box-shadow:none;border-style:solid;border-width:12px;
   border-image-source:url(/mobile/diary/patch_cream.webp);border-image-slice:62 fill;border-image-repeat:stretch;
-  font:700 13px/1.25 "Noto Serif KR",serif;color:#3F3532;filter:drop-shadow(-1.5px 2px 1.5px rgba(90,62,44,.16));transition:transform .15s}
-.my .my-btn.is-sub{font-weight:500;color:#5E554E}
+  font:700 13px/1.25 "Noto Serif KR",serif;color:#3E3532;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16));transition:transform .15s}
+.my .my-btn.is-sub{font-weight:500;color:#5D554F}
 .my .my-btn:hover,.my .my-btn.is-sub:hover{background:none;transform:translateY(-1px)}
 .my .my-btn:disabled{transform:none}
 .my .my-btn svg{width:14px;height:14px}
 .my .my-pills{gap:4px 20px}
-.my .my-pill{height:auto;padding:6px 0 6px 16px;position:relative;border-radius:0;background:none;box-shadow:none;font:500 13px/1.3 "Noto Serif KR",serif;color:#7D7270}
+.my .my-pill{height:auto;padding:6px 0 6px 16px;position:relative;border-radius:0;background:none;box-shadow:none;font:500 13px/1.3 "Noto Serif KR",serif;color:#7C7270}
 .my .my-pill:hover{color:#332C2C}
-.my .my-pill span{color:#9A8E88;font-size:11px}
+.my .my-pill span{color:#998E89;font-size:11px}
 .my .my-pill.is-on{background:none;color:#141010;font-weight:800}
 .my .my-pill.is-on span{color:#141010;font-weight:700}
 .my .my-pill.is-on::before{content:"";position:absolute;left:0;top:50%;width:10px;height:10px;margin-top:-5px;
-  background:url(/glossary/tri_gold.webp) center/contain no-repeat;filter:drop-shadow(-.5px 1px .5px rgba(90,62,44,.25))}
-.my .my-seg button,.my-sheet .my-seg button{height:auto;min-height:32px;padding:0 10px;border:0;border-radius:0;background:none;box-shadow:none;font:500 13px "Noto Serif KR",serif;color:#7D7270}
+  background:url(/glossary/tri_gold.webp) center/contain no-repeat;filter:drop-shadow(-.5px 1px .5px rgba(88,62,46,.25))}
+.my .my-seg button,.my-sheet .my-seg button{height:auto;min-height:32px;padding:0 10px;border:0;border-radius:0;background:none;box-shadow:none;font:500 13px "Noto Serif KR",serif;color:#7C7270}
 .my .my-seg button.is-on,.my-sheet .my-seg button.is-on{border-style:solid;border-width:10px;border-image-source:url(/mobile/diary/patch_cream.webp);border-image-slice:62 fill;border-image-repeat:stretch;
-  min-height:0;padding:0 6px;color:#141010;font-weight:800;filter:drop-shadow(-1px 1.5px 1px rgba(90,62,44,.14))}
+  min-height:0;padding:0 6px;color:#141010;font-weight:800;filter:drop-shadow(-1px 1.5px 1px rgba(88,62,46,.14))}
 .my-sheet .my-seg button.is-cream:not(.is-on),.my-sheet .my-seg button.is-rose:not(.is-on){background:none}
 .my-sheet .my-btn{height:auto;min-height:0;padding:0 8px;border-radius:0;background:none;box-shadow:none;border-style:solid;border-width:12px;
   border-image-source:url(/mobile/diary/patch_cream.webp);border-image-slice:62 fill;border-image-repeat:stretch;
-  font:700 13px/1.25 "Noto Serif KR",serif;color:#3F3532;filter:drop-shadow(-1.5px 2px 1.5px rgba(90,62,44,.16))}
-.my-sheet .my-btn.is-sub{font-weight:500;color:#5E554E}
+  font:700 13px/1.25 "Noto Serif KR",serif;color:#3E3532;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16))}
+.my-sheet .my-btn.is-sub{font-weight:500;color:#5D554F}
 @media (prefers-reduced-motion:reduce){.my .my-btn{transition:none}}
 /* 찾기 next to 고르기 (Kim): only as wide as its word; it opens up while being typed in */
 .my .mine-right .mine-find{width:76px;height:28px;padding:0 9px;gap:5px;align-self:center}
@@ -287,47 +287,47 @@
 .my-split{display:grid;grid-template-columns:380px minmax(0,1fr);gap:32px;align-items:start}
 .my-split-list{min-width:0;padding:18px 12px 8px 18px;border-radius:6px;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E") 0 0 / 160px 160px,#FCF9F3;
-  box-shadow:0 0 0 1px rgba(142,131,121,.16),-10px 16px 28px -18px rgba(60,42,34,.28),-2px 3px 6px -3px rgba(60,42,34,.1)}
-.my-split-scroll{max-height:calc(100vh - 250px);overflow-y:auto;overscroll-behavior:contain;padding:0 8px 12px 0;scrollbar-width:thin;scrollbar-color:rgba(142,131,121,.35) transparent}
+  box-shadow:0 0 0 1px rgba(141,131,122,.16),-10px 16px 28px -18px rgba(59,42,35,.28),-2px 3px 6px -3px rgba(59,42,35,.1)}
+.my-split-scroll{max-height:calc(100vh - 250px);overflow-y:auto;overscroll-behavior:contain;padding:0 8px 12px 0;scrollbar-width:thin;scrollbar-color:rgba(141,131,122,.35) transparent}
 .my-lace-sub{display:flex;justify-content:center;margin:18px 0 8px}
 .my-lace-sub:first-child{margin-top:4px}
 .my-lace-sub span{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:156px;aspect-ratio:900 / 264;padding:0 9%;
-  background:url(/glossary/lace_ivory.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1px 1.5px 1.5px rgba(90,62,44,.1));font:700 12.5px/1 "Noto Serif KR",serif;color:#4A3D38}
+  background:url(/glossary/lace_ivory.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1px 1.5px 1.5px rgba(88,62,46,.1));font:700 12.5px/1 "Noto Serif KR",serif;color:#493D39}
 .my-rows{list-style:none;margin:0;padding:0}
-.my-row{display:grid;grid-template-columns:52px minmax(0,1fr) 14px;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 8px;border:0;border-bottom:1px solid rgba(142,131,121,.16);
+.my-row{display:grid;grid-template-columns:52px minmax(0,1fr) 14px;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 8px;border:0;border-bottom:1px solid rgba(141,131,122,.16);
   background:none;font:inherit;text-align:left;color:inherit;cursor:pointer;border-radius:0}
 .my-rows li:last-child .my-row{border-bottom-color:transparent}
-.my-row.is-on{background:rgba(224,170,174,.28);border-radius:12px;border-bottom-color:transparent}
-.my-row:hover b{color:#8A4A55}
-.my-row-pic{display:grid;place-items:center;width:52px;height:52px;border-radius:6px;overflow:hidden;background:#F1EBE0;color:#8C807A;box-shadow:inset 0 0 0 1px rgba(142,131,121,.2)}
+.my-row.is-on{background:rgba(221,171,175,.28);border-radius:12px;border-bottom-color:transparent}
+.my-row:hover b{color:#864B55}
+.my-row-pic{display:grid;place-items:center;width:52px;height:52px;border-radius:6px;overflow:hidden;background:#F1EBE1;color:#8B807B;box-shadow:inset 0 0 0 1px rgba(141,131,122,.2)}
 .my-row-pic img{width:100%;height:100%;object-fit:cover;display:block}
-.my-row-pic.is-memo{font:700 18px "Noto Serif KR",serif;color:#8C807A}
-.my-row-pic.tone-cream{background:#FBF1D9}.my-row-pic.tone-rose{background:#F6E8E7}
+.my-row-pic.is-memo{font:700 18px "Noto Serif KR",serif;color:#8B807B}
+.my-row-pic.tone-cream{background:#FAF1DB}.my-row-pic.tone-rose{background:#F5E8E7}
 .my-row-text{display:flex;flex-direction:column;gap:3px;min-width:0}
-.my-row-text b{font:600 13.5px/1.35 "Noto Serif KR",serif;color:#3A322D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.my-row-text span{font-size:11.5px;line-height:1.5;color:#6B5D55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.my-row svg.my-chev{width:14px;height:14px;color:#B8A9A1}
-.my-row.is-on svg.my-chev{color:#8A4A55}
+.my-row-text b{font:600 13.5px/1.35 "Noto Serif KR",serif;color:#39322E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.my-row-text span{font-size:11.5px;line-height:1.5;color:#6A5D56;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.my-row svg.my-chev{width:14px;height:14px;color:#B7A9A2}
+.my-row.is-on svg.my-chev{color:#864B55}
 .my-memo{position:sticky;top:76px;max-height:calc(100vh - 110px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:34px 38px 36px;border-radius:6px;
-  background:repeating-linear-gradient(to bottom,transparent 0 33px,rgba(176,141,87,.12) 33px 34px) local,#FBF7EF;
-  box-shadow:0 0 0 1px rgba(142,131,121,.14),-10px 16px 28px -18px rgba(60,42,34,.28),-2px 3px 6px -3px rgba(60,42,34,.1);
-  animation:my-memo-up .4s cubic-bezier(.22,1,.36,1) both;scrollbar-width:thin;scrollbar-color:rgba(142,131,121,.35) transparent}
+  background:repeating-linear-gradient(to bottom,transparent 0 33px,rgba(173,141,92,.12) 33px 34px) local,#FBF7F0;
+  box-shadow:0 0 0 1px rgba(141,131,122,.14),-10px 16px 28px -18px rgba(59,42,35,.28),-2px 3px 6px -3px rgba(59,42,35,.1);
+  animation:my-memo-up .4s cubic-bezier(.22,1,.36,1) both;scrollbar-width:thin;scrollbar-color:rgba(141,131,122,.35) transparent}
 @keyframes my-memo-up{from{opacity:0;transform:translateY(28px)}}
-.my-memo-kick{display:flex;align-items:center;gap:6px;margin:0;font-size:12px;color:#8C807A}
-.my-memo h2{margin:8px 0 0;font:700 21px/1.35 "Noto Serif KR",serif;color:#3A322D}
-.my-memo-sub{margin:8px 0 0;font-size:13.5px;line-height:1.6;color:#5E554E}
-.my-memo-pic{display:block;width:100%;max-height:420px;object-fit:contain;margin:22px 0 0;border-radius:6px;background:#F1EBE0}
-.my-memo-text{margin:22px 0 0;font:15px/34px "Noto Serif KR",serif;color:#3F3532;white-space:pre-wrap}
+.my-memo-kick{display:flex;align-items:center;gap:6px;margin:0;font-size:12px;color:#8B807B}
+.my-memo h2{margin:8px 0 0;font:700 21px/1.35 "Noto Serif KR",serif;color:#39322E}
+.my-memo-sub{margin:8px 0 0;font-size:13.5px;line-height:1.6;color:#5D554F}
+.my-memo-pic{display:block;width:100%;max-height:420px;object-fit:contain;margin:22px 0 0;border-radius:6px;background:#F1EBE1}
+.my-memo-text{margin:22px 0 0;font:15px/34px "Noto Serif KR",serif;color:#3E3532;white-space:pre-wrap}
 .my-memo-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
 .my-memo-empty{display:grid;place-items:center;min-height:280px;margin-top:22px;border-radius:8px;
-  background:repeating-linear-gradient(135deg,rgba(142,131,121,.08) 0 7px,rgba(255,254,250,.5) 7px 14px);box-shadow:inset 0 0 0 1px rgba(142,131,121,.3)}
-.my-memo-empty span{display:flex;flex-direction:column;align-items:center;gap:10px;font:600 14px "Noto Serif KR",serif;color:#6A605F}
-.my-memo-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:12.5px;color:#6A605F}
-.my-memo-nav button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,254,250,.9);box-shadow:inset 0 0 0 1px rgba(142,131,121,.35);font-size:18px;color:#3F3532;cursor:pointer}
+  background:repeating-linear-gradient(135deg,rgba(141,131,122,.08) 0 7px,rgba(255,254,250,.5) 7px 14px);box-shadow:inset 0 0 0 1px rgba(141,131,122,.3)}
+.my-memo-empty span{display:flex;flex-direction:column;align-items:center;gap:10px;font:600 14px "Noto Serif KR",serif;color:#69605F}
+.my-memo-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:12.5px;color:#69605F}
+.my-memo-nav button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,254,250,.9);box-shadow:inset 0 0 0 1px rgba(141,131,122,.35);font-size:18px;color:#3E3532;cursor:pointer}
 .my-memo-nav button:disabled{opacity:.35;cursor:default}
 .my-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;list-style:none;padding:0}
-.my-thumbs button{width:56px;height:56px;padding:0;border:0;border-radius:6px;overflow:hidden;cursor:pointer;opacity:.7;box-shadow:inset 0 0 0 1px rgba(142,131,121,.25)}
-.my-thumbs button[aria-current="true"]{opacity:1;box-shadow:0 0 0 2px #CE999B}
+.my-thumbs button{width:56px;height:56px;padding:0;border:0;border-radius:6px;overflow:hidden;cursor:pointer;opacity:.7;box-shadow:inset 0 0 0 1px rgba(141,131,122,.25)}
+.my-thumbs button[aria-current="true"]{opacity:1;box-shadow:0 0 0 2px #CB9A9C}
 .my-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 @media (max-width:1180px){.my-split{grid-template-columns:320px minmax(0,1fr);gap:24px}}
 @media (max-width:999.98px){.my-split{grid-template-columns:minmax(0,1fr)}.my-memo{position:static;max-height:none}.my-split-scroll{max-height:none}}
@@ -338,10 +338,10 @@
    memo slip */
 .my-prof-main{border-radius:6px;padding:24px 28px 14px;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E") 0 0 / 160px 160px,#FCF9F3;
-  box-shadow:0 0 0 1px rgba(142,131,121,.16),-10px 16px 28px -18px rgba(60,42,34,.28),-2px 3px 6px -3px rgba(60,42,34,.1)}
+  box-shadow:0 0 0 1px rgba(141,131,122,.16),-10px 16px 28px -18px rgba(59,42,35,.28),-2px 3px 6px -3px rgba(59,42,35,.1)}
 .my-data{border-radius:6px;padding:26px 28px 24px;
-  background:repeating-linear-gradient(to bottom,transparent 0 33px,rgba(176,141,87,.12) 33px 34px) local,#FBF7EF;
-  box-shadow:0 0 0 1px rgba(142,131,121,.14),-10px 16px 28px -18px rgba(60,42,34,.28),-2px 3px 6px -3px rgba(60,42,34,.1)}
+  background:repeating-linear-gradient(to bottom,transparent 0 33px,rgba(173,141,92,.12) 33px 34px) local,#FBF7F0;
+  box-shadow:0 0 0 1px rgba(141,131,122,.14),-10px 16px 28px -18px rgba(59,42,35,.28),-2px 3px 6px -3px rgba(59,42,35,.1)}
 .my-data p{line-height:34px;margin-top:6px}
 /* every heading on My Page in the middle with room around it (Kim: too cramped) - the lace title, its line under it,
    the screen's buttons under that; the list's lace subheads with more air above and below */
@@ -354,28 +354,28 @@
 .my-lace-sub:first-child{margin-top:10px}
 /* the latest-work card (Kim): at the left again, on the glossary list's grained cream paper (no side stitches) */
 .my-hook{border-radius:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E") 0 0 / 160px 160px,#FCF9F3;
-  box-shadow:0 0 0 1px rgba(142,131,121,.16),-10px 16px 28px -18px rgba(60,42,34,.28),-2px 3px 6px -3px rgba(60,42,34,.1)}
+  box-shadow:0 0 0 1px rgba(141,131,122,.16),-10px 16px 28px -18px rgba(59,42,35,.28),-2px 3px 6px -3px rgba(59,42,35,.1)}
 .my-hook::before,.my-hook::after{content:none}
 /* 갤러리's dashed slot: record a work by hand (Kim) */
-.my-row-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:60px;margin:10px 0 4px;border:1.5px dashed rgba(142,131,121,.5);border-radius:10px;
-  background:rgba(255,254,250,.35);font:600 13px "Noto Serif KR",serif;color:#6A605F;cursor:pointer;transition:background .15s}
-.my-row-new span{font:300 20px/1 "Noto Sans KR",sans-serif;color:#8C807A}
-.my-row-new:hover{background:rgba(255,254,250,.8);color:#3A322D}
-.my-row-mark{font-size:20px;color:#B9A27A}
+.my-row-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:60px;margin:10px 0 4px;border:1.5px dashed rgba(141,131,122,.5);border-radius:10px;
+  background:rgba(255,254,250,.35);font:600 13px "Noto Serif KR",serif;color:#69605F;cursor:pointer;transition:background .15s}
+.my-row-new span{font:300 20px/1 "Noto Sans KR",sans-serif;color:#8B807B}
+.my-row-new:hover{background:rgba(255,254,250,.8);color:#39322E}
+.my-row-mark{font-size:20px;color:#B7A27D}
 .my-drop-many{display:flex!important;flex-wrap:wrap;gap:6px;padding:8px}
 .my-drop-many img{width:72px!important;height:72px;object-fit:cover;border-radius:6px}
 /* 위시 보관함 on shelves like 나의 도안집 (Kim): each wish a "book" - its picture as the cover, a note as its paper */
 .my-wish-shelf{margin-top:4px}
 .my .my-wbook{gap:6px}
-.my-wcover{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:3 / 4;border-radius:3px 6px 6px 3px;overflow:hidden;background:#F1EBE0;
-  box-shadow:0 1px 2px rgba(110,90,50,.2),-6px 8px 14px -8px rgba(70,48,34,.45)}
+.my-wcover{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:3 / 4;border-radius:3px 6px 6px 3px;overflow:hidden;background:#F1EBE1;
+  box-shadow:0 1px 2px rgba(109,90,53,.2),-6px 8px 14px -8px rgba(69,48,35,.45)}
 .my-wcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.my-wcover-mark{color:#8C807A}
+.my-wcover-mark{color:#8B807B}
 .my-wcover-mark svg{width:26px;height:26px}
 .my-wcover.is-memo{place-items:start;padding:14px 12px;box-sizing:border-box;
-  background:repeating-linear-gradient(to bottom,transparent 0 21px,rgba(176,141,87,.14) 21px 22px)}
-.my-wcover.tone-cream{background-color:#FBF1D9}.my-wcover.tone-rose{background-color:#F6E8E7}
-.my-wcover-memo{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;font:12px/22px "Noto Serif KR",serif;color:#3F3532;white-space:pre-wrap;text-align:left}
+  background:repeating-linear-gradient(to bottom,transparent 0 21px,rgba(173,141,92,.14) 21px 22px)}
+.my-wcover.tone-cream{background-color:#FAF1DB}.my-wcover.tone-rose{background-color:#F5E8E7}
+.my-wcover-memo{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;font:12px/22px "Noto Serif KR",serif;color:#3E3532;white-space:pre-wrap;text-align:left}
 .my-wbook:hover .my-wcover{transform:translateY(-2px);transition:transform .2s}
 /* + 위시 담기's little menu: right beside the slot (Kim), its middle at the slot's middle */
 .my .bk-books li.my-wnew-wrap{position:relative}
@@ -383,14 +383,14 @@
 /* a wish opened over the page: the memo slip, not sticky, with ✕ */
 .my-memo.my-memo-pop{position:relative;top:auto;width:min(560px,100%);max-height:calc(100vh - 80px)}
 .my-pop-x{position:absolute;right:12px;top:12px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,254,250,.9);
-  box-shadow:inset 0 0 0 1px rgba(142,131,121,.3);font-size:14px;color:#3F3532;cursor:pointer}
+  box-shadow:inset 0 0 0 1px rgba(141,131,122,.3);font-size:14px;color:#3E3532;cursor:pointer}
 /* the latest-work card's two labels: not the full width (Kim), side by side at the right */
 .my-hook-btns{justify-content:flex-end}
 .my-hook-btns .dpatch{flex:none;width:140px;min-height:40px}
 /* the screen titles on Kim's ivory cloth label (public/brand/label_title.webp: stitched ends, 2.43 : 1) and back at
    the left, the screen's buttons at the right end of the same line (Kim) */
 .my-title{width:168px;aspect-ratio:480 / 197;padding:0 18px;margin:0;background:url(/brand/label_title.webp) center / 100% 100% no-repeat;
-  filter:drop-shadow(-1.5px 2.5px 2px rgba(90,62,44,.16))}
+  filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.16))}
 .my-head{flex-direction:row;align-items:center;justify-content:space-between;text-align:left;gap:16px 24px;margin:36px 0 40px}
 .my-head>div:first-child{align-items:flex-start}
 .my-head-end{margin-top:0;justify-content:flex-end}
@@ -403,52 +403,52 @@
    lace, the fields as cream paper strips with a stitched edge; the little menus (링크·사진·메모, ···) on the
    grained cream paper with a running stitch inside */
 .my-sheet{border-radius:6px;padding:26px 28px 22px;
-  background:repeating-linear-gradient(to bottom,transparent 0 33px,rgba(176,141,87,.12) 33px 34px) local,#FBF7EF;
-  box-shadow:0 0 0 1px rgba(142,131,121,.16),-12px 18px 36px -16px rgba(50,35,25,.45),-2px 3px 6px -3px rgba(60,42,34,.12)}
+  background:repeating-linear-gradient(to bottom,transparent 0 33px,rgba(173,141,92,.12) 33px 34px) local,#FBF7F0;
+  box-shadow:0 0 0 1px rgba(141,131,122,.16),-12px 18px 36px -16px rgba(49,35,26,.45),-2px 3px 6px -3px rgba(59,42,35,.12)}
 /* (the dialogs' titles on the slim ivory lace, Kim) */
 .my-sheet h2{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:210px;aspect-ratio:900 / 264;margin:0 auto 18px;padding:0 24px;
-  background:url(/glossary/lace_ivory.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1.5px 2.5px 2px rgba(90,62,44,.16));
-  font:700 14.5px/1.2 "Noto Serif KR",serif;color:#3A322D;white-space:nowrap}
+  background:url(/glossary/lace_ivory.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.16));
+  font:700 14.5px/1.2 "Noto Serif KR",serif;color:#39322E;white-space:nowrap}
 .my-sheet[role="alertdialog"] h2{width:230px}
-.my-sheet .my-field>span:first-child{font:600 12.5px "Noto Serif KR",serif;color:#5E554E}
+.my-sheet .my-field>span:first-child{font:600 12.5px "Noto Serif KR",serif;color:#5D554F}
 .my-sheet .my-field input,.my-sheet .my-field textarea{border-radius:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E") 0 0 / 160px 160px,#FCF9F3;
-  box-shadow:inset 0 0 0 1px rgba(142,131,121,.3),inset 0 0 0 4px #FCF9F3,inset 0 0 0 5px rgba(176,141,87,.0);font-family:"Noto Serif KR",serif;
-  outline:1px dashed rgba(176,141,87,.45);outline-offset:-5px}
-.my-sheet .my-field input:focus,.my-sheet .my-field textarea:focus{box-shadow:inset 0 0 0 1.5px #B9A27A;outline-color:rgba(176,141,87,.7)}
-.my-sheet .my-drop{border-radius:4px;background:rgba(255,254,250,.55);box-shadow:none;border:1.5px dashed rgba(176,141,87,.5)}
+  box-shadow:inset 0 0 0 1px rgba(141,131,122,.3),inset 0 0 0 4px #FCF9F3,inset 0 0 0 5px rgba(173,141,92,.0);font-family:"Noto Serif KR",serif;
+  outline:1px dashed rgba(173,141,92,.45);outline-offset:-5px}
+.my-sheet .my-field input:focus,.my-sheet .my-field textarea:focus{box-shadow:inset 0 0 0 1.5px #B7A27D;outline-color:rgba(173,141,92,.7)}
+.my-sheet .my-drop{border-radius:4px;background:rgba(255,254,250,.55);box-shadow:none;border:1.5px dashed rgba(173,141,92,.5)}
 .my-sheet .my-drop span{font-family:"Noto Serif KR",serif}
 .my-sheet-text{font-family:"Noto Serif KR",serif;line-height:34px}
 .my-pop{border-radius:4px;padding:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E") 0 0 / 160px 160px,#FCF9F3;
-  box-shadow:0 0 0 1px rgba(142,131,121,.22),-6px 10px 20px -10px rgba(70,56,40,.35);outline:1px dashed rgba(176,141,87,.45);outline-offset:-4px}
+  box-shadow:0 0 0 1px rgba(141,131,122,.22),-6px 10px 20px -10px rgba(69,56,41,.35);outline:1px dashed rgba(173,141,92,.45);outline-offset:-4px}
 .my-pop button{border-radius:3px;font-family:"Noto Serif KR",serif}
-.my-pop button:hover{background:rgba(224,170,174,.16)}
+.my-pop button:hover{background:rgba(221,171,175,.16)}
 /* 위시 · a memo's #해시태그 (Kim): small see-through dusty-rose tags - a row under the tabs filters the shelf (one at
    a time; again to let go), and in an opened memo they are the same tags */
 .my-tags{display:flex;flex-wrap:wrap;gap:6px 8px;margin:12px 0 2px}
-.my-tag{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border:0;border-radius:99px;background:rgba(224,170,174,.16);
-  font:500 12px/1 "Noto Serif KR",serif;color:#7A5A5C;cursor:pointer;transition:background .15s ease}
-.my-tag:hover{background:rgba(224,170,174,.28)}
-.my-tag.is-on{background:rgba(224,170,174,.28);color:#4B3436;font-weight:700}
-.my-tag:focus-visible{outline:2px solid #C9A050;outline-offset:2px}
+.my-tag{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border:0;border-radius:99px;background:rgba(221,171,175,.16);
+  font:500 12px/1 "Noto Serif KR",serif;color:#785B5C;cursor:pointer;transition:background .15s ease}
+.my-tag:hover{background:rgba(221,171,175,.28)}
+.my-tag.is-on{background:rgba(221,171,175,.28);color:#4A3436;font-weight:700}
+.my-tag:focus-visible{outline:2px solid #C6A057;outline-offset:2px}
 .my-memo-text .my-tag{min-height:0;padding:1px 6px;margin:0 1px;font-size:inherit;line-height:1.5;vertical-align:baseline}
 /* the shelf tabs (나의 도안집, 위시 보관함; Kim: the names and counts ran together): wider apart, the count small and
    faint a little away from its name, the chosen one bold over its line (web only) */
 @media (min-width:768px){
   .my .mine-tabs{gap:30px}
-  .my .mine-tab span{margin-left:4px;font-size:11px;color:#A89C94}
+  .my .mine-tab span{margin-left:4px;font-size:11px;color:#A79C95}
   .my .mine-tab[aria-selected="true"]{font-weight:700}
-  .my .mine-tab[aria-selected="true"] span{font-weight:400;color:#8C807A}
+  .my .mine-tab[aria-selected="true"] span{font-weight:400;color:#8B807B}
 }
 /* the nickname on the ivory cloth label used everywhere (Kim; web) - no underline on hover, the label lifts a little */
 @media (min-width:1000px){
   .my-me b{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:120px;height:46px;margin-top:10px;padding:0 28px;
-    background:url(/brand/label_title.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1.5px 2.5px 2px rgba(90,62,44,.16));
-    font:700 15px/1 "Noto Serif KR",serif;color:#4A3F3B;white-space:nowrap;transition:transform .15s ease}
-  .my-me b.is-empty{font-size:13px;font-weight:600;color:#8C807A}
+    background:url(/brand/label_title.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.16));
+    font:700 15px/1 "Noto Serif KR",serif;color:#493F3B;white-space:nowrap;transition:transform .15s ease}
+  .my-me b.is-empty{font-size:13px;font-weight:600;color:#8B807B}
   .my-me:hover b{text-decoration:none;transform:translateY(-1px)}
 }
 @media (prefers-reduced-motion:reduce){.my-me b{transition:none}.my-me:hover b{transform:none}}
 
 /* closing X (Kim: 외곽에 원 없이 심플하게 X만): no round plate, no ring - the gold X alone, a light wash on hover */
 .my-pop-x,.my-lb-x{background:none!important;box-shadow:none!important;border-radius:6px}
-.my-pop-x:hover,.my-lb-x:hover{background:rgba(110,83,80,.08)!important}
+.my-pop-x:hover,.my-lb-x:hover{background:rgba(108,83,81,.08)!important}

@@ -4,11 +4,11 @@
    44 x 44, fields 16px and up. The wizard's steps are the web's own pages; only their layout and type change
    here (prefixed with body to win over newbook.css). */
 @media (max-width:767.98px){
-  body:has(.mf){background:radial-gradient(130% 70% at 100% 0%,#FBF4F1 0%,#F7EDEB 55%,#F3E6E3 100%) fixed #F7EDEB}
+  body:has(.mf){background:radial-gradient(130% 70% at 100% 0%,#FBF4F1 0%,#F6EDEB 55%,#F2E6E3 100%) fixed #F6EDEB}
   body:has(.mf) .m-nav{display:none}
   body:has(.mf) .wrap{padding-bottom:0}
   .mf{box-sizing:border-box;margin:0 -20px;padding:calc(env(safe-area-inset-top,0px) + 10px) 26px calc(env(safe-area-inset-bottom,0px) + 30px);min-height:100dvh;
-    font-family:"Noto Sans KR",system-ui,sans-serif;color:#4B3F3A;word-break:keep-all;overflow-wrap:anywhere}
+    font-family:"Noto Sans KR",system-ui,sans-serif;color:#4A3F3B;word-break:keep-all;overflow-wrap:anywhere}
   .mf button{font:inherit;color:inherit}
   .mf .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
@@ -18,13 +18,13 @@
   /* ---- the cloth labels: linen weave, dashed stitches at both ends (yellow / pink / cream) ---- */
   .mf-label{display:flex;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .mf-label-in{position:relative;flex:1;display:flex;align-items:center;gap:10px;box-sizing:border-box;min-height:44px;padding:12px 22px;border-radius:2px;
-    background:repeating-linear-gradient(0deg,rgba(120,90,80,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,80,.045) 0 1px,transparent 1px 3px),var(--lbl,#F7F1E6);
-    box-shadow:0 1px 2px rgba(110,90,50,.25),-4px 5px 10px -5px rgba(70,48,34,.38)}
-  .mf-label-in::before,.mf-label-in::after{content:"";position:absolute;top:7px;bottom:7px;border-left:1.5px dashed var(--st,#C9B9A2)}
+    background:repeating-linear-gradient(0deg,rgba(118,90,81,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(118,90,81,.045) 0 1px,transparent 1px 3px),var(--lbl,#F7F1E7);
+    box-shadow:0 1px 2px rgba(109,90,53,.25),-4px 5px 10px -5px rgba(69,48,35,.38)}
+  .mf-label-in::before,.mf-label-in::after{content:"";position:absolute;top:7px;bottom:7px;border-left:1.5px dashed var(--st,#C8B9A4)}
   .mf-label-in::before{left:7px}.mf-label-in::after{right:7px}
-  .mf-label.is-yellow{--lbl:#F4EBC0;--st:#CDB46F}
-  .mf-label.is-pink{--lbl:#F3E0DF;--st:#D2A7A6}
-  .mf-label.is-cream{--lbl:#F7F1E6;--st:#EEBEC7}
+  .mf-label.is-yellow{--lbl:#F3EBC3;--st:#CBB475}
+  .mf-label.is-pink{--lbl:#F2E0DF;--st:#CFA8A7}
+  .mf-label.is-cream{--lbl:#F7F1E7;--st:#EBBFC7}
   .mf-label:active .mf-label-in{filter:brightness(.97)}
   .mf-label[aria-disabled="true"]{opacity:.5;cursor:default}
   .mf-label b{font-weight:700}
@@ -35,20 +35,20 @@
   .mfh-brand{display:flex;flex-direction:column;align-items:center}
   .mfh-logo{width:140px;margin:0;line-height:0}
   .mfh-foil{display:block;width:140px;height:64px;overflow:visible}
-  .mfh-cap{margin:7px 0 0;padding-left:.26em;font:600 7px/1 var(--font-cormorant),"Cormorant Garamond",serif;letter-spacing:.26em;text-transform:uppercase;color:#8A7258}
+  .mfh-cap{margin:7px 0 0;padding-left:.26em;font:600 7px/1 var(--font-cormorant),"Cormorant Garamond",serif;letter-spacing:.26em;text-transform:uppercase;color:#88725A}
   /* the lace oval: the picture under the lace's inner edge; only a picture (no shadow, no words, no tap) */
   /* the lace as big as the screen allows: what is left after the logo, the labels and four even gaps
      (--mfh-rest: more labels when a work is on the hook), between 230 and 380px tall */
   .mfh-lace{position:relative;flex:none;height:min(clamp(240px,calc(100dvh - var(--mfh-rest,360px)),420px),calc((100vw - 36px) * 1030 / 840));aspect-ratio:840 / 1030;width:auto;margin:0 auto;pointer-events:none;cursor:default}
   .mfh.has-resume{--mfh-rest:455px}
-  .mfh-lace-frame{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(-1.5px 2px 3px rgba(90,62,44,.07))}
+  .mfh-lace-frame{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(-1.5px 2px 3px rgba(88,62,46,.07))}
 
   /* cloth patches: the whole patch is its image (border-image with fill) - the frayed edge and running
      stitches on the border, the middle the image's own cloth repeated (round), not stretched. No background
      of their own (Kim: a separate box showed behind the words) */
   .mf-patch{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:4px 8px;
     border-style:solid;border-width:17px;border-image-source:var(--patch);border-image-slice:62 fill;border-image-repeat:stretch;background:none;
-    filter:drop-shadow(-1.5px 2px 1.5px rgba(90,62,44,.14));text-align:left;color:#4B3F3A;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+    filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.14));text-align:left;color:#4A3F3B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
   .mf-patch:active{transform:scale(.98)}
   .mf-patch.is-yellow{--patch:url(/mobile/diary/patch_yellow.webp)}
   .mf-patch.is-cream{--patch:url(/mobile/diary/patch_cream.webp)}
@@ -60,87 +60,87 @@
   .mfh-make{margin-top:0}
   .mfh-make-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
   .mfh-make-text b{font:600 15px/1.35 "Noto Serif KR",serif}
-  .mfh-make-text small{font-size:12px;line-height:1.4;color:#5E5048}
-  .mfh-go{flex:none;font:italic 500 14px/1 var(--font-cormorant),"Cormorant Garamond",serif;color:#5A4A3E;white-space:nowrap}
+  .mfh-make-text small{font-size:12px;line-height:1.4;color:#5D5049}
+  .mfh-go{flex:none;font:italic 500 14px/1 var(--font-cormorant),"Cormorant Garamond",serif;color:#594A3F;white-space:nowrap}
   .mfh-resume{margin-top:8px}
   /* the small book: the shelf's cover at 38 x 51, laid out for that size (the shelf's padding and its 44px
      drawing would crush it): the spine, the page edges and the gold drawing, whole and centred */
   .mfh-resume .mm-cover{flex:none;align-self:center;width:38px;height:auto;aspect-ratio:3 / 4;padding:4px 3px 4px 8px;gap:0;overflow:visible;
-    box-shadow:inset 5px 0 0 rgba(60,40,30,.16),inset 6px 0 0 rgba(255,250,240,.45),-2px 3px 5px -2px rgba(70,48,34,.38)}
+    box-shadow:inset 5px 0 0 rgba(59,40,31,.16),inset 6px 0 0 rgba(255,250,241,.45),-2px 3px 5px -2px rgba(69,48,35,.38)}
   .mfh-resume .mm-cover::after{right:-2px;top:3px;bottom:3px;width:2px}
   .mfh-resume .mm-icon{width:22px;height:22px}
   .mfh-resume .mm-tag,.mfh-resume .mm-plate{display:none}
   .mfh-resume-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .mfh-resume-text small{font-size:11.5px;color:#7A6C64}
+  .mfh-resume-text small{font-size:11.5px;color:#796C65}
   .mfh-resume-text b{font:700 14px/1.35 "Noto Serif KR",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mfh-where{font-size:12px;color:#5E5048}
+  .mfh-where{font-size:12px;color:#5D5049}
   .mfh-resume .mm-bar{margin-top:4px}
-  .mfh-resume .mm-bar i{background:#CE999B}
-  .mfh-chev{flex:none;width:20px;text-align:center;font-size:22px;color:#8C7B72}
+  .mfh-resume .mm-bar i{background:#CB9A9C}
+  .mfh-chev{flex:none;width:20px;text-align:center;font-size:22px;color:#8B7B73}
   .mfh-foot{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:8px}
   .mfh-foot .mf-patch{min-height:62px}
   .mfh-two{display:flex;flex-direction:column;gap:2px;min-width:0}
   .mfh-two b{font:700 13.5px/1.3 "Noto Serif KR",serif;white-space:nowrap}
-  .mfh-two small{font-size:11.5px;line-height:1.4;color:#5E5048;white-space:nowrap}
+  .mfh-two small{font-size:11.5px;line-height:1.4;color:#5D5049;white-space:nowrap}
   .mfh-ai{gap:8px}
-  .mfh-star{flex:none;width:28px;height:28px;filter:drop-shadow(-1px 1px 1px rgba(90,60,20,.3))}
+  .mfh-star{flex:none;width:28px;height:28px;filter:drop-shadow(-1px 1px 1px rgba(88,60,23,.3))}
 
   /* ---- ③-⑨ 도안 만들기: the frame ---- */
   .mfw{display:flex;flex-direction:column;height:100dvh;min-height:0;padding-bottom:0;overflow:hidden}
   .mfw-bar{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:44px;margin:0 -12px}
-  .mfw-icon{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;color:#4B3F3A}
+  .mfw-icon{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;color:#4A3F3B}
   .mfw-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .mfw-where{margin:0;text-align:center;font-size:13.5px;color:#7A6C64}
-  .mfw-where b{color:#3F3532;font-weight:700}
+  .mfw-where{margin:0;text-align:center;font-size:13.5px;color:#796C65}
+  .mfw-where b{color:#3E3532;font-weight:700}
   .mfw-prog{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0 0;padding:0;list-style:none}
-  .mfw-prog li{height:3px;border-radius:2px;background:rgba(176,141,87,.18)}
-  .mfw-prog li.on{background:#CE999B} /* the web's rose (Kim) */
+  .mfw-prog li{height:3px;border-radius:2px;background:rgba(173,141,92,.18)}
+  .mfw-prog li.on{background:#CB9A9C} /* the web's rose (Kim) */
   .mfw-form{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 -26px}
   .mfw-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 26px 24px;-webkit-overflow-scrolling:touch}
   .mfw-screen{animation:mfw-in .3s cubic-bezier(.22,.61,.36,1) both}
   .mfw-screen.is-back{animation-name:mfw-in-back}
-  .mfw-q{margin:30px 0 0;font:700 21px/1.45 "Noto Serif KR",serif;color:#3F3532;letter-spacing:-.01em}
-  .mfw-sub{margin:8px 0 0;font-size:13.5px;line-height:1.6;color:#5E5048}
+  .mfw-q{margin:30px 0 0;font:700 21px/1.45 "Noto Serif KR",serif;color:#3E3532;letter-spacing:-.01em}
+  .mfw-sub{margin:8px 0 0;font-size:13.5px;line-height:1.6;color:#5D5049}
   /* the fixed foot: one full-width yellow label, the page fading out above it */
   .mfw-foot{flex:none;padding:18px 26px calc(env(safe-area-inset-bottom,0px) + 30px);margin-top:-18px;position:relative;z-index:2;
-    background:linear-gradient(to bottom,rgba(247,237,235,0),#F7EDEB 18px)}
+    background:linear-gradient(to bottom,rgba(246,237,235,0),#F6EDEB 18px)}
   .mfw-next .mf-label-in{justify-content:center;padding:14px 22px;font:600 15px/1.4 "Noto Serif KR",serif;text-align:center}
   /* ⑨ the dark ribbon: gold words, notched ends */
-  .mfw-final{display:flex;width:100%;min-height:44px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(-3px 4px 5px rgba(50,34,28,.35))}
-  .mfw-final-face{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 26px;background:#4A3830;color:#E9D49C;
+  .mfw-final{display:flex;width:100%;min-height:44px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(-3px 4px 5px rgba(49,34,29,.35))}
+  .mfw-final-face{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 26px;background:#493831;color:#E7D4A1;
     font:600 15px/1.35 "Noto Serif KR",serif;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%)}
-  .mfw-final-face small{font-size:11px;letter-spacing:.06em;color:#C9B07A}
+  .mfw-final-face small{font-size:11px;letter-spacing:.06em;color:#C7B07E}
   .mfw-final[aria-disabled="true"]{opacity:.5}
 
   /* ---- the web's pages inside: their own headings, bars and buttons are the frame's here ---- */
-  body .mfw .nb-page{display:block;min-width:0;padding:0;border-radius:0;background:none;box-shadow:none;color:#4B3F3A}
+  body .mfw .nb-page{display:block;min-width:0;padding:0;border-radius:0;background:none;box-shadow:none;color:#4A3F3B}
   body .mfw .nb-progress,body .mfw .nb-foot,body .mfw .nb-ribbon,body .mfw .tp-progress,body .mfw .tp-ask,body .mfw #nbTitle,body .mfw .nb-marker{display:none}
   body .mfw .nb-turn{animation:none!important}
   body .mfw .ask-line{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 0;font-size:13px}
   body .mfw .ask-text{font-size:13px;text-decoration:underline dotted;text-underline-offset:4px}
   body .mfw .nb-sec{margin:28px 0 0}
-  body .mfw .nb-sec-title{margin:0 0 16px;padding-bottom:6px;font:700 15px/1.4 "Noto Serif KR",serif;color:#3F3532;border-bottom:1px solid #E2D6CB}
-  body .mfw .nb-lbl,body .mfw .nb-field>label{display:block;margin:0 0 10px;padding-left:8px;border-left:2px solid #EEABB9;font:600 14px/1.4 "Noto Serif KR",serif;color:#4B3F3A}
+  body .mfw .nb-sec-title{margin:0 0 16px;padding-bottom:6px;font:700 15px/1.4 "Noto Serif KR",serif;color:#3E3532;border-bottom:1px solid #E1D6CC}
+  body .mfw .nb-lbl,body .mfw .nb-field>label{display:block;margin:0 0 10px;padding-left:8px;border-left:2px solid #EAACB9;font:600 14px/1.4 "Noto Serif KR",serif;color:#4A3F3B}
   body .mfw .nb-field{margin:0 0 28px}
-  body .mfw .nb-input,body .mfw .nb-input-sm,body .mfw select{font-size:17px;height:44px;border:0;border-bottom:1px solid #CDBFB4;border-radius:0;background:transparent}
+  body .mfw .nb-input,body .mfw .nb-input-sm,body .mfw select{font-size:17px;height:44px;border:0;border-bottom:1px solid #CCBFB5;border-radius:0;background:transparent}
   body .mfw textarea{font-size:16px}
-  body .mfw .nb-help,body .mfw .nb-hint,body .mfw .nb-none,body .mfw small{font-size:12.5px;line-height:1.6;color:#6B5D55}
+  body .mfw .nb-help,body .mfw .nb-hint,body .mfw .nb-none,body .mfw small{font-size:12.5px;line-height:1.6;color:#6A5D56}
   body .mfw .nb-err,body .mfw .nb-warn{font-size:12.5px;line-height:1.6}
   body .mfw .nb-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px}
   body .mfw .nb-unit,body .mfw .nb-mm{font-size:13.5px}
   /* chips: round pills; picked = dark */
   body .mfw .nb-chips{gap:8px}
   body .mfw .nb-chip{min-height:44px;padding:0 16px;border-radius:22px;font-size:14px}
-  body .mfw .nb-chip[aria-checked="true"]{background:#6E5A54;border-color:#6E5A54;color:#fff}
+  body .mfw .nb-chip[aria-checked="true"]{background:#6D5A55;border-color:#6D5A55;color:#ffffff}
   /* the groups (accordion): 54px rows; open: three columns of 84px tiles */
   body .mfw .nb-fold-row{min-height:54px}
-  body .mfw .nb-fold-label{font:600 15px/1.4 "Noto Serif KR",serif;color:#4B3F3A}
-  body .mfw .nb-fold-value{font-size:13.5px;color:#6B5D55}
+  body .mfw .nb-fold-label{font:600 15px/1.4 "Noto Serif KR",serif;color:#4A3F3B}
+  body .mfw .nb-fold-value{font-size:13.5px;color:#6A5D56}
   body .mfw .nb-items{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   body .mfw .nb-item{height:84px;box-sizing:border-box;justify-content:center;gap:6px;padding:8px 4px;border-radius:12px;font-size:13.5px;line-height:1.25}
   body .mfw .nb-item .nb-art{width:34px;height:34px;flex:none}
   body .mfw .nb-item>span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  body .mfw .nb-item[aria-checked="true"]{border-color:#6E5A54;box-shadow:inset 0 0 0 1px #6E5A54}
+  body .mfw .nb-item[aria-checked="true"]{border-color:#6D5A55;box-shadow:inset 0 0 0 1px #6D5A55}
   body .mfw button,body .mfw [role="radio"]{min-height:44px}
 
   /* ③ the name: the HANDMADE label, 34 under the question */
@@ -163,30 +163,30 @@
   body .mfw .nb-drawing svg{width:auto;max-width:100%;height:190px}
 
   /* ⑤ the item's intro: a sheet from the bottom */
-  .mfw-dim{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;background:rgba(60,42,34,.3);animation:ms-dim .2s ease}
-  .mfw-sheet{width:100%;box-sizing:border-box;max-height:88dvh;overflow-y:auto;padding:10px 22px calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:18px 18px 0 0;background:#FBF6EF;
-    box-shadow:0 -6px 24px rgba(60,42,34,.18);animation:ms-up .28s cubic-bezier(.22,.61,.36,1);font-family:"Noto Sans KR",sans-serif;color:#4B3F3A}
-  .mfw-grip{display:block;width:40px;height:4px;margin:0 auto 16px;border-radius:2px;background:#DCCFC6}
+  .mfw-dim{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;background:rgba(59,42,35,.3);animation:ms-dim .2s ease}
+  .mfw-sheet{width:100%;box-sizing:border-box;max-height:88dvh;overflow-y:auto;padding:10px 22px calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:18px 18px 0 0;background:#FBF6F0;
+    box-shadow:0 -6px 24px rgba(59,42,35,.18);animation:ms-up .28s cubic-bezier(.22,.61,.36,1);font-family:"Noto Sans KR",sans-serif;color:#4A3F3B}
+  .mfw-grip{display:block;width:40px;height:4px;margin:0 auto 16px;border-radius:2px;background:#DBCFC7}
   .mfw-intro{display:flex;gap:18px;align-items:flex-start}
   .mfw-tag{position:relative;flex:none;display:grid;place-items:center;width:110px;height:130px;border-radius:6px 6px 10px 10px;transform:rotate(-2deg);
-    background:repeating-linear-gradient(0deg,rgba(120,90,80,.05) 0 1px,transparent 1px 3px),#F7F1E6;box-shadow:-4px 6px 12px -6px rgba(70,48,34,.45)}
-  .mfw-tag-hole{position:absolute;left:50%;top:9px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#EADFD3;box-shadow:inset 0 1px 1px rgba(70,48,34,.3)}
+    background:repeating-linear-gradient(0deg,rgba(118,90,81,.05) 0 1px,transparent 1px 3px),#F7F1E7;box-shadow:-4px 6px 12px -6px rgba(69,48,35,.45)}
+  .mfw-tag-hole{position:absolute;left:50%;top:9px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#E9DFD4;box-shadow:inset 0 1px 1px rgba(69,48,35,.3)}
   .mfw-tag .nb-art{width:66px;height:66px;margin-top:10px}
   .mfw-intro-text{flex:1;min-width:0}
-  .mfw-group{margin:4px 0 0;font-size:12.5px;color:#D17889}
-  .mfw-intro-text h2{margin:4px 0 0;font:700 22px/1.35 "Noto Serif KR",serif;color:#3F3532}
-  .mfw-intro-text p:last-child{margin:8px 0 0;font-size:14px;line-height:1.6;color:#4F423B}
-  .mfw-facts{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 0;border-top:1px solid #E6DCCF;border-bottom:1px solid #E6DCCF}
-  .mfw-facts>div{padding:12px 8px;border-left:1px solid #E6DCCF}
+  .mfw-group{margin:4px 0 0;font-size:12.5px;color:#CB7A89}
+  .mfw-intro-text h2{margin:4px 0 0;font:700 22px/1.35 "Noto Serif KR",serif;color:#3E3532}
+  .mfw-intro-text p:last-child{margin:8px 0 0;font-size:14px;line-height:1.6;color:#4E423C}
+  .mfw-facts{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 0;border-top:1px solid #E5DCD0;border-bottom:1px solid #E5DCD0}
+  .mfw-facts>div{padding:12px 8px;border-left:1px solid #E5DCD0}
   .mfw-facts>div:first-child{border-left:0;padding-left:0}
-  .mfw-facts dt{font-size:11.5px;color:#7A6C64}
+  .mfw-facts dt{font-size:11.5px;color:#796C65}
   .mfw-facts dd{margin:4px 0 0;font-size:13px;line-height:1.45}
   .mfw-dots{display:inline-flex;gap:3px;margin-right:6px;vertical-align:middle}
-  .mfw-dots i{width:7px;height:7px;border-radius:50%;border:1px solid #6E5A54}
-  .mfw-dots i.on{background:#6E5A54}
-  .mfw-note{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:#6B5D55}
+  .mfw-dots i{width:7px;height:7px;border-radius:50%;border:1px solid #6D5A55}
+  .mfw-dots i.on{background:#6D5A55}
+  .mfw-note{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:#6A5D56}
   .mfw-sheet .mfw-next{margin-top:20px}
-  .mfw-other{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;font-size:13.5px;color:#6B5D55;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .mfw-other{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;font-size:13.5px;color:#6A5D56;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 }
 /* ---- every cloth label on the phone is a real patch, as on the home (Kim): the patch image itself (edge,
    running stitches and cloth: border-image fill, the middle repeated), no painted weave, no drawn stitches.
@@ -195,7 +195,7 @@
   body .mf-label .mf-label-in,body .mtb-new>span,body .mm-new>span,body .mst-yellow>span,body .ms-label>span,body .mm-label>span{
     box-sizing:border-box;background:none;box-shadow:none;border-style:solid;border-width:var(--pw,12px);
     border-image-source:var(--patch,url(/mobile/diary/patch_cream.webp));border-image-slice:62 fill;border-image-repeat:stretch;
-    filter:drop-shadow(-1.5px 2px 1.5px rgba(90,62,44,.14))}
+    filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.14))}
   body .mf-label .mf-label-in::before,body .mf-label .mf-label-in::after,body .mtb-new>span::before,body .mtb-new>span::after,body .mm-new>span::before,body .mm-new>span::after,
   body .mst-yellow>span::before,body .mst-yellow>span::after,body .ms-label>span::before,body .ms-label>span::after,body .mm-label>span::before,body .mm-label>span::after{display:none}
   /* colours: yellow / cream / pink patches */
@@ -211,7 +211,7 @@
   body .mfw-next .mf-label-in{padding:6px 12px}
   /* shorter, centred (Kim) */
   body .mfw-next{width:66%;min-width:220px;max-width:320px;margin-left:auto;margin-right:auto}
-  body .mf-label:active .mf-label-in,body .mtb-new:active>span,body .mm-new:active>span,body .mst-yellow:active>span,body .ms-label:active>span,body .mm-label:active>span{filter:drop-shadow(-1px 1.5px 1px rgba(90,62,44,.14)) brightness(.98)}
+  body .mf-label:active .mf-label-in,body .mtb-new:active>span,body .mm-new:active>span,body .mst-yellow:active>span,body .ms-label:active>span,body .mm-label:active>span{filter:drop-shadow(-1px 1.5px 1px rgba(88,62,46,.14)) brightness(.98)}
 }
 
 @keyframes mfw-in{from{opacity:0;transform:translateX(28px)}}
@@ -236,9 +236,9 @@
   body .mfh .mfh-foot .mf-patch{min-height:64px}
   body .mfh .mfh-foot{gap:10px;margin-top:10px}
   body .mfh .mfh-resume{margin-top:10px;padding-left:14px}
-  body .mfh .mfh-resume::before{content:"";position:absolute;left:2px;top:2px;bottom:2px;width:4px;border-radius:2px;background:rgba(224,170,174,.6)}
-  body .mfh .mfh-two b{color:#3F3532}
-  body .mfh .mfh-two small,body .mfh .mfh-where{color:#7A6C64}
+  body .mfh .mfh-resume::before{content:"";position:absolute;left:2px;top:2px;bottom:2px;width:4px;border-radius:2px;background:rgba(221,171,175,.6)}
+  body .mfh .mfh-two b{color:#3E3532}
+  body .mfh .mfh-two small,body .mfh .mfh-where{color:#796C65}
 }
 
 /* the home's medallion and logo in the opening scene's own proportions (Kim: Start shrinks the scene a little and
@@ -264,5 +264,5 @@
 
 /* app home buttons in English, in the NavBar's letters (Kim): Cormorant Garamond 600, a little tracking */
 @media (max-width:999px){
-  body .mfh .mfh-en b{font:600 17px/1.2 var(--font-cormorant),"Cormorant Garamond",Georgia,serif;letter-spacing:.04em;color:#3A322D}
+  body .mfh .mfh-en b{font:600 17px/1.2 var(--font-cormorant),"Cormorant Garamond",Georgia,serif;letter-spacing:.04em;color:#39322E}
 }
