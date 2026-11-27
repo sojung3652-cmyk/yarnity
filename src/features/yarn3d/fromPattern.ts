@@ -16,6 +16,8 @@ import { compileChart, type Chart, type ChartKey } from "@/lib/crochetChart";
 import { chartFor } from "@/lib/stitchCharts";
 import { chartFromSteps } from "@/lib/stitchGrammar";
 import { placeMotif } from "@/lib/motif";
+import { coasterPaint, coasterPlan, isDotCoaster, isRoundCoaster, type CoasterPlan } from "@/lib/coasterShapes";
+import { gauge } from "@/lib/pattern";
 import type { FormCourse, WallStitch, YarnMaterial, YarnPattern, YarnShape, YarnStand } from "./engine";
 
 /** the pattern's own fields the engine reads (Draft and Project both have them) */
@@ -105,16 +107,25 @@ function builtAs(p: YarnSource, pp: Plan): YarnSource {
 
 export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
   if (!yarn3dSupported(p) || !pp.rows.length) return null;
+  // 코스터 모양 · 도트로 뜨기 (lib/coasterShapes): the outline's cells, painted as a picture is, lying on the table
+  const dotC = isDotCoaster(p);
+  if (dotC) p = { ...p, paint: coasterPaint(p, gauge({ ...p, crochetStitch: null })) };
   if (p.object === "bag" && (p.build === "panels" || p.build === "hobo1") && !p.free && !p.paint) { const q = builtAs(p, pp); return toYarnPattern(q, plan(q as PlanInput)); }
   const counts = (...parts: string[]) => pp.rows.filter(r => parts.includes(r.part)).map(r => Math.max(1, Math.round(r.n)));
   let shape: YarnShape, rowColors: (string | undefined)[] | null = null, stand: YarnStand | null = null, seam = false, tones: ("main" | "second" | "seam")[] | null = null;
   // 모자·후드 기본형 (lib/wear): set on a head as it is worn, every stitch of the plan's rows in its place
   const worn = isWear(p.item) && !p.paint && !p.free ? wornForm(p, pp) : null;
+  let guide: YarnPattern["guide"] | null = null;
   if (worn) { shape = { kind: "form", key: worn.key, courses: worn.courses, size: worn.size }; stand = worn.stand; seam = !!worn.seam; tones = worn.tones ?? null; }
-  else if (p.paint) {
+  else if (isRoundCoaster(p)) {
+    // 코스터 모양: every stitch where the formula puts it - the ring, the rounds following the outline, each stitch as
+    // tall as it is worked; the colours by round (레몬), the steps and where the height changes for 구조
+    const cp = coasterPlan(p, pp.g), f = coasterForm(cp);
+    shape = f.shape; rowColors = cp.palette; guide = f.guide;
+  } else if (p.paint) {
     // a painted picture: its stitches as the pattern counts them, holes and colours as painted
     const { W, H } = paintSize(p.paint, pp.g);
-    shape = { kind: "grid", W, H, wCm: p.paint.wCm, hCm: p.paint.hCm, cells: paintMask(p.paint, W, H), pieces: p.paint.pieces ?? 1 };
+    shape = { kind: "grid", W, H, wCm: p.paint.wCm, hCm: p.paint.hCm, cells: paintMask(p.paint, W, H), pieces: p.paint.pieces ?? 1, ...(dotC ? { lie: true } : {}) };
     rowColors = p.paint.palette.length ? p.paint.palette : null;
   } else if (p.free) {
     // a drawn shape: its rounds as they are, each in the colour drawn at its height
@@ -219,7 +230,7 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
     ...(p.object === "bag" && p.flapCm && p.flapCm > 0 && !GH ? { flap: { cm: p.flapCm, shape: p.taper === "both" ? "triangle" as const : p.taper === "left" ? "slant-l" as const : p.taper === "right" ? "slant-r" as const : p.flapShape ?? "half", ...(p.taper ? { tip: flapTip } : {}), ...(stairs ? { shape: "square" as const, tip: flapTip, steps: stairs } : {}), ...(p.flapOver === "top" ? { over: true } : {}), ...(p.flapColor ? { color: p.flapColor } : {}) } } : {}),
     ...(p.crochetStitch && p.crochetStitch !== "sc" ? { stitchH: CROCHET[p.crochetStitch].h } : {}),
     ...(p.crochetStitch === "blo" || (p.object === "bag" && p.build === "ribbed") ? { ridge: true } : {}),
-    ...(wall ? { wall } : {}), ...(motif ? { motif } : {}),
+    ...(wall ? { wall } : {}), ...(motif ? { motif } : {}), ...(guide ? { guide } : {}),
     ...(p.handleColor && p.handle !== "none" ? { strapColor: p.handleColor } : {}),
     // (와이어 코어 holds the shape it is given: it does not hang, it does not slump - Kim)
     ...(p.drape && !wire ? { gravity: true } : {}), ...(wire ? { softK: .3 } : {}),
@@ -320,6 +331,29 @@ function motifOnForm(p: YarnSource, pp: Plan, courses: FormCourse[], off: number
 function hashOf(cs: FormCourse[]): string {
   let h = 5381; for (const c of cs) if (c.cols) for (const v of c.cols) h = ((h * 33) ^ v) >>> 0; else h = ((h * 33) ^ 7) >>> 0;
   return h.toString(36);
+}
+
+/** 코스터 모양 as a form: a point at the ring (stood on, not drawn), then each round's heads where the formula put
+ *  them, lying on the table (the plane's y is away from the viewer); a star's point rows as short rows of their
+ *  own, each standing on the row before on the same point. The fabric faces up. */
+export function coasterForm(cp: CoasterPlan): { shape: Extract<YarnShape, { kind: "form" }>; guide: NonNullable<YarnPattern["guide"]> } {
+  const cen: [number, number, number] = [0, -60, 0], courses: FormCourse[] = [{ p: [0, 0, 0], on: -1, ghost: true, cen }], bands: number[] = [];
+  const TY: Record<string, WallStitch> = { sl: "sc", sc: "sc", hdc: "hdc", dc: "dc", tr: "tr", ch: "ch" };
+  const flat = (q: { x: number; y: number }[]) => q.flatMap(v => [v.x, 0, -v.y]);
+  let last = 0, rowsOn: number[] = [];
+  for (const r of cp.rounds) {
+    if (r.rows) {
+      const now: number[] = [];
+      r.rows.pieces.forEach((pc, q) => { courses.push({ p: flat(pc), closed: false, on: rowsOn.length ? rowsOn[q] : last, cen, ci: r.color, ty: pc.map(v => TY[v.t]) }); bands.push(r.step); now.push(courses.length - 1); });
+      rowsOn = now; continue;
+    }
+    const cols = r.pts.some(v => v.col != null) ? r.pts.map(v => v.col ?? r.color) : undefined;
+    courses.push({ p: flat(r.pts), closed: true, on: last, cen, ci: r.color, ty: r.pts.map(v => TY[v.t]), ...(cols ? { cols } : {}) }); bands.push(r.step); last = courses.length - 1;
+  }
+  let h = 5381; for (const c of courses) for (const v of c.p) h = ((h * 33) ^ Math.round(v * 100)) >>> 0;
+  for (const c of courses) if (c.cols) for (const v of c.cols) h = ((h * 33) ^ v) >>> 0;
+  return { shape: { kind: "form", key: "coaster|" + cp.kind + "|" + h.toString(36), courses, size: [cp.widthCm, cp.heightCm, null] },
+    guide: { steps: cp.steps, bands, marks: cp.marks.map(([x, y]) => [x, 0, -y] as [number, number, number]) } };
 }
 
 /** a chart repeated nx across and ny up */

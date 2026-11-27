@@ -708,3 +708,10 @@ body:has(.yw) .aic-root{z-index:460}
 .yw-mkfoot .cloth-label.is-blocked .cloth-face{background:#B8A6A3!important}
 .yw .yw-name.yw-name-in{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;padding:0 6px!important}
 
+/* 코스터 모양 (Kim's 시안): 구조's steps at the stage's top left, the flatness in the status line */
+.yw-guide{position:absolute;left:16px;top:14px;z-index:3;margin:0;padding:8px 12px;list-style:none;display:flex;gap:4px 12px;flex-wrap:wrap;max-width:calc(100% - 32px);background:#FFFDF8;border-radius:4px;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5;font-size:12.5px;color:#39322E}
+.yw-guide li{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.yw-guide li+li::before{content:"→";margin-right:7px;color:#9B8E86}
+.yw-guide i{width:14px;height:3px;border-radius:1px}
+.yw-guide .yw-guide-mk{width:7px;height:7px;border-radius:50%}
+.yw-state{margin-left:10px;color:#5E3A3D}

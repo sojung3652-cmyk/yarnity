@@ -38,6 +38,8 @@ import { CROCHET, type CrochetStitch } from "@/lib/pattern";
 import { CHART_MULT, type ChartKey } from "@/lib/crochetChart";
 import { DrawPad } from "./DrawPad";
 import { PaintPad } from "./PaintPad";
+import { CoasterPanel, kindOf } from "./CoasterShapes";
+import { COASTER_KO, VERDICT_KO, coasterPlan, isDotCoaster, isShapedCoaster } from "@/lib/coasterShapes";
 import { GoldX } from "@/components/GoldX";
 import { SuppliesPage, YarnPage, yarnStepOk, yarnThickOk } from "./YarnStep";
 import { Head, MotifSwitch, PanelYarn, Slide, Tiles, WebCheck, WebHook, WebItems, WebStitch, WebStitchByNeedle, WebYarn } from "./WebPages";
@@ -279,7 +281,8 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
   const [repick, setRepick] = useState(false);
   const resetItem = () => { const d = fromDefaults(item.id); setDraft(d); setNums(numsOf(d)); setRepick(false); window.dispatchEvent(new Event("yw:shape")); };
   const pickShape = (s: Shape) => {
-    const d: Partial<Draft> = { shape: s };
+    // (a coaster's shape from the phone's 원형 | 사각: the shape made by technique is put away)
+    const d: Partial<Draft> = { shape: s, ...(item.id === "coaster" ? { coaster: undefined } : {}) };
     if (s === "oval" && item.ovalDefault) { d.a = item.ovalDefault.a; d.b = item.ovalDefault.b; }
     else if (s === "circle" && item.ovalDefault) { d.a = item.defaults.a; }
     else if (s !== "circle" && item.kind === "base-body" && draft.b >= draft.a) d.b = Math.max(4, draft.a - 5);
@@ -1028,6 +1031,8 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
       : (() => { const N = openingN(pp), flap = pp.rows.filter(r => r.part === "flap"), ringRow = pp.rows.find(r => r.how.includes("링에 감싸며"));
         return (draft.shape === "circle" ? `바닥을 ${pp.bottomRounds}단 동안 늘려 한 바퀴 ${pp.last}코` : `시작 사슬 ${pp.c - 1}코, 바닥 ${pp.bottomRounds}단에 한 바퀴 ${pp.last}코`) + `, 몸통은 ${pp.bodyRows}단${N !== pp.last ? `, 입구는 ${N}코` : ""}입니다.`
           + (flap.length ? ` 덮개는 ${flap[0].n}코로 ${flap.length}단입니다.` : "") + (ringRow ? ` 앞뒤 가운데 ${ringRow.n}코씩을 링에 감쌉니다.` : ""); })();
+    // 코스터 모양 (Kim's 시안): on the web only for now - phones keep 원형 | 사각 until their own design is picked
+    const coasterWeb = item.id === "coaster" && !onPhone && !draft.free && !draft.paint;
     const railParts: [string, string, boolean][] = kit
       ? [...kit.map((p): [string, string, boolean] => [p.key, p.title, true]), ["stitch", "무늬", !!(draft.motif || draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))] as [string, string, boolean], ...(isWear(item.id) && item.id !== "bonnet" ? [] : [["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)] as [string, string, boolean]])]
       : built
@@ -1036,7 +1041,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
       // every part for every piece with walls (Kim: 뭘 뜰지에 따라 소환하지 말고, 전체적으로 다) - a pouch can have a
       // wrist loop, a basket a flap
       ? [["bottom", "바닥", true], ["body", "몸통", true], ["handle", "손잡이", draft.handle !== "none"], ["top", "입구", hasFlap || closureNow !== "open" || !!exNow.zipper], ["stitch", "무늬", !!(draft.motif || draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))], ["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)]]
-      : [["size", "크기", true], ["stitch", "무늬", !!(draft.motif || draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))], ["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)]];
+      : [["size", coasterWeb ? "모양" : "크기", true], ["stitch", "무늬", !!(draft.motif || draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))], ["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)]];
     const partNow = railParts.some(([k]) => k === asmPart) ? asmPart : railParts[0][0];
     const setBody = (f: Partial<typeof form>) => apply(bodyPatch(draft, { ...form, ...f }));
     const setBottom = (k: "a" | "b" | "h", v0: number) => { const v = snapOf(draft, k, v0), nd = { ...draft, [k]: v }; apply({ [k]: v, ...(draft.asm && (draft.asm.belly >= .03 || k === "a") ? bodyPatch(nd, draft.asm.belly < .03 && draft.topA == null ? { ...draft.asm, top: nd.a } : draft.asm) : {}) }); };
@@ -1056,7 +1061,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
           <Tiles label="만드는 방법" value={built ?? "round"} cols={2} onPick={pickBuild}
             options={[["round", "바닥부터 둘레로", "바닥 위에 몸통"], ["panels", "판 2장 + 띠", "옆·바닥을 띠 하나로"], ["hobo1", "판 하나 호보", "양 끝 기둥이 끈"], ["ribbed", "옆으로 뜬 골지 판", "세로 골 · 손잡이 구멍"]]} />
         </div>}
-        {draft.a > 0 && !kit && <div className="asm-all">
+        {draft.a > 0 && !kit && item.id !== "coaster" && <div className="asm-all">
           <Slide label="전체 크기" min={ra[0]} max={ra[1]} step={.5} value={Math.min(ra[1], Math.max(ra[0], draft.a))} onChange={v => apply(snapAll(scaleDraft(draft, v / draft.a)))} text={`폭 ${draft.a}cm`} nudge={d => nextStop("a", d)} />
           <p className="nb-help">전체를 같은 비율로 키우거나 줄입니다. 화면 위 "크기 틀"(Ctrl+T)로 3D에서 바로 끌어도 됩니다.</p>
         </div>}
@@ -1127,9 +1132,15 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
             <p className="nb-help">판 양 끝의 몇 코만 각각 길게 떠서 두 기둥을 만들고, 끝을 이어 어깨끈으로 씁니다.</p>
             {edgeBox}
           </>}
-          {partNow === "size" && <>
+          {partNow === "size" && coasterWeb && <>
+            <h3>모양<small>{item.name}</small></h3>
+            <CoasterPanel draft={draft} apply={apply} input={input} pp={pp} />
+          </>}
+          {partNow === "size" && !coasterWeb && <>
             <h3>크기<small>{item.name}</small></h3>
             {shapes.length > 1 && <Tiles label="모양" value={draft.shape} cols={3} onPick={v => pickShape(v as Shape)} options={shapes.map(sh => [sh, SHAPE_KO[sh]])} />}
+            {/* 코스터 모양 on phones: shown, not changed here until the phone's own design is picked (Kim) */}
+            {item.id === "coaster" && draft.coaster && <p className="nb-help">{`웹에서 고른 코스터 모양(${COASTER_KO[kindOf(draft)]}${draft.coaster.make === "dot" ? " · 도트" : ""})은 휴대폰에서는 아직 바꿀 수 없습니다. 3D와 도안은 그대로 보입니다.`}</p>}
             <div className="nb-two nb-wtwo">{fields.map(sizeInput)}</div>
             {item.kind === "flat-rows" && !knitNow && taperBox}
             {fitLine}
@@ -1356,7 +1367,10 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
       { label: "모양", on: yarnSet, onClick: () => { window.dispatchEvent(new Event("yw:shape")); window.dispatchEvent(new Event("yw:yarnset")); } },
     ],
   } : undefined;
-  const workNode = web ? big3d.render({ title: draft.name.trim() || NO_NAME, name: { value: draft.name, onChange: v => patch({ name: v }) }, sub: picked ? itemLabel : undefined, caption: sizeCaption, backLabel: "← 책으로", making, leave: leave3d, binder: binderX, panel: making ? undefined : workPanel,
+  // 코스터 모양: its size as made, and whether it lies flat (Kim's 시안: the status line under the 3D)
+  const shapedNow = item.id === "coaster" && isShapedCoaster(input), coasterNow = shapedNow && !isDotCoaster(input) ? coasterPlan(input, gauge({ ...input, crochetStitch: null })) : null;
+  const coasterState = item.id === "coaster" && !draft.free && !draft.paint && (draft.coaster || draft.shape === "circle") ? (isDotCoaster(input) ? VERDICT_KO.rows : VERDICT_KO[coasterNow?.verdict ?? "flat"]) : undefined;
+  const workNode = web ? big3d.render({ title: draft.name.trim() || NO_NAME, name: { value: draft.name, onChange: v => patch({ name: v }) }, sub: picked ? itemLabel : undefined, caption: shapedNow ? `${COASTER_KO[kindOf(draft)]} · 폭 ${coasterNow ? coasterNow.widthCm : draft.a}cm${coasterNow ? ` × ${coasterNow.heightCm}cm` : ""}` : sizeCaption, state: coasterState, backLabel: "← 책으로", making, leave: leave3d, binder: binderX, panel: making ? undefined : workPanel,
     empty: !picked,
     // the first window asks only the name (Kim: 처음에는 이름만, 나머지는 제작에서) - the yarn next; what to make is
     // said in 모양 (words, drawing, or a 기본형 there)
@@ -1371,7 +1385,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
     } : undefined,
     // the first thing on the stage (Kim): the yarn as it will look, before any shape
     intro: <YarnCheck source={swatchSrc} plan={swatchPlan} big />, startShape: yarnSet,
-    dims: kit ? undefined : input.object === "coaster" || input.object === "bag" ? [input.a, input.object === "bag" && input.h ? input.h : input.shape === "circle" ? input.a : input.b ?? input.a] : undefined,
+    dims: kit ? undefined : coasterNow ? [coasterNow.widthCm, coasterNow.heightCm] : input.object === "coaster" || input.object === "bag" ? [input.a, input.object === "bag" && input.h ? input.h : input.shape === "circle" ? input.a : input.b ?? input.a] : undefined,
     parts: partsOf(pp, isKnit({ item: item.id }) ? "코잡기" : undefined, item.id), onClosed: () => setRev(r => r + 1),
     // 단추 / 라벨 dragged on the 3D (Kim): kept where they were let go, their size as it was
     onExtraMove: exMove, extraTools: { name: exName, size: exSize, remove: exRemove, replace: exReplace, isButton: exIsBtn, current: exPicOf },

@@ -199,6 +199,8 @@ export interface Draft {
    *  words, the symbol chart and the yarn of each colour read it; `motifEdit` the board as last drawn (kept so
    *  nothing drawn is lost; nothing else reads it) */
   motif?: import("./motif").Motif;
+  /** 코스터 모양 (Kim; lib/coasterShapes): the shape picked in the 3D window and how it is made */
+  coaster?: import("./coasterShapes").CoasterSpec;
   motifEdit?: import("./motif").Motif;
 }
 

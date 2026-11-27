@@ -5,6 +5,8 @@ import { ITEM, itemIdOf, type ItemId } from "./items";
 import type { Draft } from "./types";
 import type { ShapeSpec } from "./sketchShape";
 import { KITS } from "./wear";
+import { COASTER_KO, VERDICT_SHORT, coasterPaint, coasterPlan } from "./coasterShapes";
+import { gauge, type PlanInput } from "./pattern";
 
 /** the body between the bottom and the opening: the opening's width (cm), how far its sides swell (0 straight
  *  .. 1 a round belly) and how round that swelling is (0 a soft point .. 1 full, like a ball) */
@@ -43,6 +45,13 @@ export function scaleDraft(d: Draft, k: number): Partial<Draft> {
 
 const SHAPE_KO = { circle: "원", oval: "타원", rect: "네모" } as const;
 /** the parts a draft is made of, in the order they are worked: [part, what it is] */
+/** 코스터 모양 in one line (Kim's 시안: "하트 · 폭 10cm · 5단 · 평평합니다") */
+export function coasterLine(d: Draft): string {
+  const s = d.coaster!, g = gauge({ ...(d as unknown as PlanInput), crochetStitch: null }), k = COASTER_KO[s.kind];
+  if (s.make === "dot") { const f = coasterPaint({ a: d.a, coaster: s, color: d.color }, g); return `${k} · 도트 · 폭 ${d.a}cm · ${f.gw} × ${f.gh}칸 · ${VERDICT_SHORT.rows}`; }
+  const cp = coasterPlan({ a: d.a, coaster: s, color: d.color }, g), rounds = cp.rounds.filter(r => !r.rows).length, rows = cp.rounds.filter(r => r.rows).length;
+  return `${k} · 폭 ${d.a}cm · ${rounds}단${rows ? ` · 뾰족 ${rows}줄` : ""} · ${VERDICT_SHORT[cp.verdict]}`;
+}
 export function partLines(d: Draft): [string, string][] {
   const it = ITEM[itemIdOf(d)], out: [string, string][] = [], kit = !d.free && !d.paint ? KITS[it.id] : undefined;
   // 모자·소품 기본형 (lib/wear KITS): their own parts
@@ -63,6 +72,7 @@ export function partLines(d: Draft): [string, string][] {
     else if (d.closure === "drawstring") out.push(["입구", "끈으로 조이기"]);
   } else if (it.kind === "tube") out.push(["몸통", `둘레 ${d.a}cm · 높이 ${d.h}cm`]);
   else if (it.kind === "flat-rows") out.push(["편물", `${d.a} × ${d.b}cm`]);
+  else if (it.id === "coaster" && d.coaster) out.push(["모양", coasterLine(d)]);
   else out.push(["편물", d.shape === "circle" ? `원 지름 ${d.a}cm` : `${SHAPE_KO[d.shape]} ${d.a} × ${d.b}cm`]);
   const ex = d.extras ?? {};
   if (ex.button) out.push(["단추", ex.buttonAt ? `${ex.buttonAt[2].toFixed(1)}cm` : "1개"]);

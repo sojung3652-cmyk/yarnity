@@ -19,6 +19,7 @@
 import type { ChartKey } from "./crochetChart";
 import { CROCHET, NET, type Plan, type PlanInput, type Row } from "./pattern";
 import { archOf } from "./stitchGrammar";
+import { CT_KO, sayGroups, type CG } from "./coasterShapes";
 
 export type Tok =
   | { t: "st"; n: number; name: string; at?: string; more?: boolean }   // "[at ]name n코[ 더]": n stitches
@@ -119,6 +120,8 @@ export function rowToks(raw: Plan, p: PlanInput, i: number): { toks: Tok[]; end:
   const rd = (body: Tok[], lead: Tok[] = []) => round(body, TC, lead), ok = (toks: Tok[]) => ({ toks, end: "count" as const });
   const turnT: Tok = { t: "ch", n: TC, kind: "turn" };
 
+  // ---- 코스터 모양 (lib/coasterShapes): what is worked into each stitch, as groups and their repeats
+  if (r.cst) return ok(coasterToks(r.cst, TC));
   // ---- 구조 부품 (lib/structure): a step with no stitch of its own, joining, a panel / a strip / a post or a
   // cord, and any flat row that loses stitches at its ends (a slant, a triangle - a flat piece's or a flap's)
   // 매직링에서 시작하는 네모 바닥: the ring, then each round's increases spread (the corners and the long sides)
@@ -256,6 +259,23 @@ export function rowToks(raw: Plan, p: PlanInput, i: number): { toks: Tok[]; end:
   }
   // handle: a chain, and back along it
   return ok([{ t: "ch", n: r.n, kind: "base" }, turnT, ...st(r.n, name, "되돌아")]);
+}
+
+/** a shaped coaster's round (or a star point's row): its groups - "다음 코에 한길긴뜨기 3코", a point's
+ *  "다음 코에 두길긴뜨기 1코 - 사슬 2코 - 같은 코에 두길긴뜨기 1코", "짧은뜨기 2코 모아뜨기" - runs of one group and
+ *  the shortest repeat bracketed */
+function coasterToks(c: NonNullable<Row["cst"]>, TC: number): Tok[] {
+  const one = (g: CG): Tok[] => {
+    if (g.into >= 2) return [{ t: "tog", n: g.into, name: CT_KO[g.w[0][0]] }];
+    if (g.into === 1 && !g.w.length) return [skip(1)];
+    if (g.into === 0) return g.w.flatMap(([t, n]): Tok[] => (t === "ch" ? [sp(n)] : st(n, CT_KO[t])));
+    if (g.w.length === 1 && g.w[0][1] === 1) return st(1, CT_KO[g.w[0][0]]);
+    return g.w.flatMap(([t, n], i): Tok[] => (t === "ch" ? [sp(n)] : st(n, CT_KO[t], i === 0 ? "다음 코에" : "같은 코에")));
+  };
+  const runs = (rs: { g: CG; k: number }[]): Tok[] => rs.flatMap(({ g, k }) => (g.into === 1 && g.w.length === 1 && g.w[0][1] === 1 && g.w[0][0] !== "ch" ? st(k, CT_KO[g.w[0][0]]) : rep(one(g), k)));
+  const s = sayGroups(c.groups), body = [...runs(s.head), ...rep(runs(s.unit), s.times), ...runs(s.tail)];
+  if (c.rows) return [{ t: "ch", n: TC, kind: "turn" }, ...(c.turn ? [note("뒤집어서")] : [note("뾰족마다 다음 코부터")]), ...body];
+  return round(body, TC, c.ring ? [note("매직링")] : c.lead ? [note(c.lead)] : []);
 }
 
 /** The plan in the Korean notation: every row's words replaced, its counts untouched. `raw`: plan(p).

@@ -9,6 +9,7 @@ import { planBalaclava, planBonnet, planBucketHat, planBustier, planEarflap, pla
 import { CHART_MULT, type ChartKey } from "./crochetChart";
 import { PATTERN_BY_ID, STITCH_PATTERNS, type Rep } from "./stitchPatterns";
 
+import { coasterPaint, coasterPlan, coasterRows, dotEdgeCount, isDotCoaster, isShapedCoaster, type CG, type CoasterSpec } from "./coasterShapes";
 export type HookKey = "2호" | "3호" | "4호" | "5호" | "6호" | "7호" | "8호" | "10호";
 export type Weight = "thin" | "medium" | "thick";
 export type Shape = "circle" | "oval" | "rect";
@@ -199,6 +200,8 @@ export interface PlanInput {
   motifColors?: "one" | "alt" | "ring" | null;
   /** 칸으로 그리기 (lib/motif): colours laid on the rows - the counts stay; the words, the chart and the 3D colour them */
   motif?: import("./motif").Motif | null;
+  /** 코스터 모양 (lib/coasterShapes, Kim): the shape picked and how it is made - unset, the coaster as it always was */
+  coaster?: CoasterSpec | null;
 }
 
 /** items that are knitted with needles (the rest is crochet) */
@@ -349,6 +352,9 @@ export interface Row {
   bulge?: true;
   /** written for three sizes at once (lib/sizes multiSized): the three counts, S M L */
   nSizes?: [number, number, number];
+  /** a shaped coaster's round (lib/coasterShapes): what is worked into each stitch of the round before - the
+   *  Korean notation writes it from these; `ring` into the magic ring, `rows` a star point's row (`turn` turned) */
+  cst?: { groups: CG[]; ring: boolean; rows: boolean; turn: boolean; lead?: string };
 }
 
 /** the stitches round a bag's opening: its last round, before any flap or handle */
@@ -405,6 +411,13 @@ export function gauge(p: PlanInput): Gauge {
 /** `rep`: a body's stitch pattern (a bag's) - the bottom's last round takes more or fewer increases so that it
  *  ends on the pattern's multiple (Kim: 바닥 공식의 마지막 단에서 늘림을 조절, the body itself never increases);
  *  never fewer stitches than the round before. `from`: the last round's count as the size alone gives it. */
+/** a plain circle's round r in words (6 r stitches: the increases moved half a step on the odd rounds) */
+export function circleHow(r: number): string {
+  if (r === 1) return "매직링에 짧은뜨기 6코";
+  if (r === 2) return "모든 코에 늘림";
+  if (r % 2 === 0 || r < 4) return `(짧은뜨기 ${r - 2}, 늘림 1) × 6`;
+  const k = Math.floor((r - 2) / 2); return `짧은뜨기 ${k}, (늘림 1, 짧은뜨기 ${r - 2}) × 5, 늘림 1, 짧은뜨기 ${r - 2 - k}`;
+}
 export function planBottom(p: PlanInput, g: Gauge, rep?: Rep | null): { rows: RawRow[]; c: number; from?: number } {
   const rows: RawRow[] = [], m = rep && rep.n > 1 ? rep.n : 0;
   const fitWhy = (n: number) => ` · 무늬가 ${m}코 단위라 ${n}코(${m} × ${n / m})로 맞춥니다`;
@@ -417,11 +430,7 @@ export function planBottom(p: PlanInput, g: Gauge, rep?: Rep | null): { rows: Ra
         rows.push({ part: "bottom", n, inc, how: inc ? `짧은뜨기 ${n}코 (늘림 ${inc}코를 고르게 나눠서)` : `늘림 없이 짧은뜨기 ${n}코`, why: (inc ? `${prev} + 늘림 ${inc} = ${n}` : `${n}코 그대로`) + fitWhy(n) });
         return { rows, c: 0, from: 6 * r };
       }
-      let how: string;
-      if (r === 1) how = "매직링에 짧은뜨기 6코";
-      else if (r === 2) how = "모든 코에 늘림";
-      else if (r % 2 === 0 || r < 4) how = `(짧은뜨기 ${r - 2}, 늘림 1) × 6`;
-      else { const k = Math.floor((r - 2) / 2); how = `짧은뜨기 ${k}, (늘림 1, 짧은뜨기 ${r - 2}) × 5, 늘림 1, 짧은뜨기 ${r - 2 - k}`; }
+      const how = circleHow(r);
       rows.push({ part: "bottom", n, how, why: r === 1 ? "시작" : `${prev} + 늘림 6 = ${n}${r >= 4 && r % 2 ? " · 늘림 자리를 반 칸 밀어 둥글게" : ""}`, inc: r === 1 ? 0 : 6 });
     }
     return { rows, c: 0 };
@@ -598,7 +607,8 @@ export function plan(p: PlanInput): Plan {
   // (the edging is 짧은뜨기 whatever the piece is worked in: it goes on after the stitch is named; the last steps after it)
   const done = (q: Plan) => brushed(wired(snapped(handlesFirst(edged(q, p), p), p), p), p);
   const pp = formed(planSc(p), p), st = p.build === "ribbed" && p.object === "bag" ? "blo" : p.crochetStitch;
-  if (!st || st === "sc") return done(pp);
+  // (a shaped coaster's stitches are its own - their heights are its shape)
+  if (!st || st === "sc" || isShapedCoaster(p)) return done(pp);
   const c = CROCHET[st], name = st === "blo" ? "짧은뜨기 이랑뜨기(뒷고리)" : c.ko;
   // (되돌아짧은뜨기 - crab stitch, the joining - is its own stitch whatever the piece is worked in)
   const rows = pp.rows.map(r => ({ ...r, how: r.how.replace(/(?<!되돌아)짧은뜨기/g, name) }));
@@ -716,6 +726,7 @@ function planSc(p: PlanInput): Plan {
   if (p.object === "bag" && p.build === "panels") return planPanels(p, gauge(p));
   if (p.object === "bag" && p.build === "hobo1") return planHobo(p, gauge(p));
   if (p.object === "bag" && p.build === "ribbed") return planRibbed(p, gauge({ ...p, crochetStitch: null }));
+  if (isShapedCoaster(p)) return planCoaster(p);
   const g = gauge(p);
   // a bag's body in a stitch pattern: the bottom ends on the pattern's multiple, and the body keeps that count
   // (an edging round in a stitch pattern - 폰 크로스백 - needs the opening's round to be its multiple too)
@@ -899,6 +910,24 @@ function planSc(p: PlanInput): Plan {
   // its diameter; an oval or a square one: its length, the round shared by its two long sides)
   const fit: Fit | null = rep && from != null && from !== last ? { n: rep.n, plus: 0, from, to: last, cm: Math.round((last - from) * g.w / (p.shape === "circle" ? Math.PI : 2) * 10) / 10, of: "width", flat: false } : null;
   return { g, c, rows, bottomRounds: bottom.length, bodyRows: rows.filter(r => r.part === "body").length, last, ...(fit ? { fit } : {}) };
+}
+
+/** 코스터 모양 (lib/coasterShapes): worked in 짧은뜨기 heights - the shape is made by the stitches' own heights -
+ *  round and round from a magic ring, or (도트로 뜨기) flat in rows over the gauge's cells, its stepped edge left as
+ *  it is or edged with a round of 짧은뜨기 */
+function planCoaster(p: PlanInput): Plan {
+  const g = gauge({ ...p, crochetStitch: null });
+  if (isDotCoaster(p)) {
+    const paint = coasterPaint(p, g), pp = planPaint({ ...p, crochetStitch: null, paint });
+    if (p.coaster?.dotEdge !== "sc") return pp;
+    const { W, H } = paintSize(paint, g), mask = paintMask(paint, W, H), n = dotEdgeCount(mask, W, H);
+    const edge = { part: "rim", n, inc: 0, own: true, border: "loop", idx: pp.rows.length, label: "테두리",
+      how: `가장자리를 따라 사슬 1, 짧은뜨기 ${n}코, 첫 코에 빼뜨기 (총 ${n}코)`,
+      why: "계단진 가장자리를 짧은뜨기 1바퀴로 정리합니다 · 바깥에 닿은 칸의 변마다 1코 (코의 위아래, 단의 양 끝)" } as Row;
+    return { ...pp, rows: [...pp.rows, edge] };
+  }
+  const cp = coasterPlan(p, g), rows = coasterRows(cp, g, circleHow), bottom = rows.filter(r => r.part === "bottom");
+  return { g, c: 0, rows, bottomRounds: bottom.length, bodyRows: 0, last: bottom[bottom.length - 1]?.n ?? 0 };
 }
 
 /** a chain hook's loop (cm); a ring handle's diameter when none is typed, and the share of half the opening it takes */

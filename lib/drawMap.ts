@@ -3,7 +3,8 @@
 // around it, each turned to grow outward; rows and tubes as rows of + with their chains / slip stitches.
 // Browser-only: reads CSS colour tokens from :root.
 import { CHART_MULT } from "./crochetChart";
-import { dots, isKnit, NET, outline, paintMask, paintSize, type PaintShape, type Plan, type Row, type Shape } from "./pattern";
+import { dots, gauge, isKnit, NET, outline, paintMask, paintSize, type PaintShape, type Plan, type Row, type Shape } from "./pattern";
+import { coasterPaint, coasterPlan, isDotCoaster, isRoundCoaster, type CPt } from "./coasterShapes";
 import { placeMotif, type Placed } from "./motif";
 import { drawSym, type StitchSym } from "./stitchSymbols";
 import { isChainRow, pieceLayout, pieceOf, pieceRows } from "./structure";
@@ -368,7 +369,10 @@ function drawMotifColors(cv: HTMLCanvasElement, p: Project, pp: Plan, placed: Pl
 }
 
 export function drawTrack(cv: HTMLCanvasElement, p: Project, pp: Plan) {
-  delete cv.dataset.folds; delete cv.dataset.lines; delete cv.dataset.colors;
+  delete cv.dataset.folds; delete cv.dataset.lines; delete cv.dataset.colors; delete cv.dataset.coaster;
+  // 코스터 모양 (lib/coasterShapes): dots as the painted picture they are; the round ones as their own chart
+  if (isDotCoaster(p)) return drawPaint(cv, { ...p, paint: coasterPaint(p, gauge({ ...p, crochetStitch: null })) }, pp);
+  if (isRoundCoaster(p)) return drawCoaster(cv, p, pp);
   if (p.paint) return drawPaint(cv, p, pp);
   const ci = Math.max(0, Math.min(p.current, pp.rows.length - 1)), cur = pp.rows[ci];
   // 칸으로 그리기: while the row being made is one the colours are laid on, the colour chart of those rows
@@ -398,6 +402,45 @@ export function drawTrack(cv: HTMLCanvasElement, p: Project, pp: Plan) {
     },
     label: "몸통을 옆에서 본 코 도안",
   });
+}
+
+/** 코스터 모양 as a round chart: every stitch drawn where the formula put it (the 3D's own places), from the
+ *  stitch it is worked into out to its head - as long as the stitch is tall - in its own symbol (빼뜨기 a dot, 짧은뜨기
+ *  +, 긴뜨기 T, 한길긴뜨기 and 두길긴뜨기 T crossed once and twice, a chain an oval); the ring in the middle, the rounds'
+ *  numbers at their starts, the round being made and its count. */
+function drawCoaster(cv: HTMLCanvasElement, p: Project, pp: Plan) {
+  const { ctx, W, H } = setup(cv), cp = coasterPlan(p, pp.g), col = colors(p.color), g = pp.g;
+  let mx = 0, my = 0; cp.rounds.forEach(r => r.pts.forEach(q => { mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); }));
+  const pad = 34, sc = Math.min((W - pad * 2) / (2 * mx + g.w), (H - pad * 2) / (2 * my + g.w)), cx = W / 2, cy = H / 2;
+  const X = (x: number) => cx + x * sc, Y = (y: number) => cy - y * sc, wpx = g.w * sc, weight = wpx < 7 ? 1 : 1.25;
+  const cur = Math.max(0, Math.min(p.current, cp.rounds.length - 1)), stOf = (i: number) => (i < cur ? "done" : i === cur ? "now" : "future") as St;
+  drawSym(ctx, "ring", cx, cy, Math.max(6, g.h * sc * .8), 0, col[stOf(0)], weight);
+  const SYM: Record<string, StitchSym> = { sl: "sl", sc: "sc", hdc: "hdc", dc: "dc", tr: "tr", ch: "ch" };
+  let prev: CPt[] = [{ x: 0, y: 0, t: "sc" }];
+  const footOf = (q: CPt, below: CPt[]) => { let b = below[0], bd = 1e9; for (const o of below) { const d = (o.x - q.x) ** 2 + (o.y - q.y) ** 2; if (d < bd) { bd = d; b = o; } } return b; };
+  cp.rounds.forEach((r, i) => {
+    const st = stOf(i), below = r.rows ? null : prev, colr = col[st];
+    const pieces = r.rows ? r.rows.pieces : [r.pts];
+    pieces.forEach((pc, k) => {
+      const under = below ?? (i > 0 && cp.rounds[i - 1].rows ? cp.rounds[i - 1].rows!.pieces[k] : prev);
+      pc.forEach(q => {
+        const f = q.t === "ch" ? null : footOf(q, under), fx = f ? f.x : q.x, fy = f ? f.y : q.y;
+        const sx = X(q.x) - X(fx), sy = Y(q.y) - Y(fy), len = Math.hypot(sx, sy), ang = len > .5 ? Math.atan2(sx, -sy) : Math.atan2(X(q.x) - cx, -(Y(q.y) - cy));
+        if (q.t === "ch") { drawSym(ctx, "ch", X(q.x), Y(q.y), Math.max(5, wpx * .9), ang + Math.PI / 2, colr, weight); return; }
+        const size = q.t === "sl" ? Math.max(4, wpx * .6) : Math.max(6, Math.min(len * 1.05, wpx * 3.2));
+        drawSym(ctx, SYM[q.t], (X(q.x) + X(fx)) / 2, (Y(q.y) + Y(fy)) / 2, size, ang, colr, weight);
+      });
+    });
+    if (!r.rows) prev = r.pts;
+  });
+  // the rounds' numbers at their first stitch, the one being made in bold; its count under the chart
+  const fam = getComputedStyle(document.body).fontFamily || "serif", fs = W < 430 ? 9.5 : 11;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#5B4B45";
+  cp.rounds.forEach((r, i) => { if (r.rows || (cp.rounds.length > 12 && i % 2 && i !== cur)) return; const q = r.pts[0], k = Math.hypot(q.x, q.y) || 1, o = 9 / sc; ctx.font = `${i === cur ? "600 " : ""}${fs}px ${fam}`; ctx.globalAlpha = i > cur ? .5 : .9; ctx.fillText(String(r.no), X(q.x + q.x / k * o), Y(q.y + q.y / k * o)); });
+  ctx.globalAlpha = .9; ctx.textAlign = "left"; ctx.font = `${fs}px ${fam}`;
+  const now = cp.rounds[cur]; ctx.fillText(`${now.label ?? `${now.no}단`} (총 ${now.n}코)`, 10, H - 14); ctx.globalAlpha = 1;
+  cv.dataset.coaster = cp.rounds.map(r => r.pts.length).join(",");
+  cv.setAttribute("aria-label", `${cp.rounds.length}단의 코스터 코 도안, ${cur + 1}단째`);
 }
 
 /** Flat pieces and tubes: rows of + stacked bottom to top (row 1 at the bottom) over the start chain, stitches

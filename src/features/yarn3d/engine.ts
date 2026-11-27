@@ -59,7 +59,7 @@ export type YarnShape =
   // a painted picture (직접 그리기 · 자유롭게): W x H stitches, row-major from the bottom, -1 = a hole, else the
   // colour's index in `colors`; it stands up facing you (two of it, front and back, for pieces 2)
   /** (`turn`: worked sideways - the rows stand upright in the piece, a row's stitches running up it; W, wCm are a row's, H, hCm the rows') */
-  | { kind: "grid"; W: number; H: number; wCm: number; hCm: number; cells: number[]; pieces?: 1 | 2; turn?: boolean }
+  | { kind: "grid"; W: number; H: number; wCm: number; hCm: number; cells: number[]; pieces?: 1 | 2; turn?: boolean; /** lying on the table, its first row nearest (도트 코스터) */ lie?: boolean }
   // a crochet stitch pattern (lib/crochetChart: shells, mesh...), lying flat: every stitch from its base to its top
   | { kind: "chart"; chart: Chart; wCm: number; hCm: number }
   // a piece set where it lies when worn (a hat on a head): nothing settles. `key` names the form (what it was
@@ -156,7 +156,12 @@ export interface YarnPattern {
   rings?: { cm: number };
   /** a small loop of yarn at each side of the opening (a chain strap's hooks) */
   sideLoops?: boolean;
+  /** 구조 보기 (코스터 모양): each drawn course's step (0 매직링 .. 3 테두리) - its rings drawn in the step's colour - and
+   *  where a stitch's height changes (cm), marked */
+  guide?: { steps: string[]; bands: number[]; marks: [number, number, number][] };
 }
+/** the four steps' colours in the structure view (the site's gold, sage, rose and mocha) */
+export const GUIDE_COLORS = [0xb6944d, 0x8fa68a, 0xc0787e, 0x6b5049];
 export type WallStitch = "sc" | "hdc" | "dc" | "tr" | "pop" | "ch";
 export interface YarnInfo { round: boolean; widthCm: number; depthCm: number; heightCm: number | null; fit: string; skip: { stitch: number; row: number } | null }
 export interface YarnViewer {
@@ -746,7 +751,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
             const c = at(i, j);
             if (c < 0) { flush(); runC = -2; continue; }
             if (c !== runC) { flush(); runC = c; }
-            const n = g.turn ? V((j - (H - 1) / 2) * ey, i * ex + ex / 2, z0) : V((i - (W - 1) / 2) * ex, j * ey + ey / 2, z0); id[j * W + i] = n; run.push(n);
+            const n = g.turn ? V((j - (H - 1) / 2) * ey, i * ex + ex / 2, z0) : g.lie ? V((i - (W - 1) / 2) * ex, 0, ((H - 1) / 2 - j) * ey) : V((i - (W - 1) / 2) * ex, j * ey + ey / 2, z0); id[j * W + i] = n; run.push(n);
             if (run.length > 1) E.push([run[run.length - 2], n, ex, 1]);
             const b = j > 0 ? id[(j - 1) * W + i] : -1; if (b >= 0) { E.push([n, b, ey, 1]); below.set(n, b); }
           }
@@ -814,7 +819,21 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     const ring: number[] = [], vert: number[] = []; D.E.forEach(e => { if (e[3] === 1) (Math.abs(e[2] - D.sw) < 1e-9 ? ring : vert).push(e[0], e[1]); });
     const mk = (idx: number[], color: number, op: number) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", pg.getAttribute("position")); g.setIndex(idx); return new THREE.LineSegments(g, kept("l" + color + "/" + op, () => new THREE.LineBasicMaterial({ color: lin(color), transparent: true, opacity: op }))); };
     const LC = D.C[D.C.length - 1] ?? { idx: [], closed: false }, hi: number[] = []; for (let i = 0; i < LC.idx.length - (LC.closed ? 0 : 1); i++) hi.push(LC.idx[i], LC.idx[(i + 1) % LC.idx.length]);
-    const g = new THREE.Group(); g.add(mk(vert, 0xb99447, .28), mk(ring, 0xb08a3e, .9), mk(hi, 0xc0787e, 1), new THREE.Points(pg, kept("p", () => new THREE.PointsMaterial({ color: lin(0xa8823a), size: .11, sizeAttenuation: true }))));
+    const g = new THREE.Group();
+    const gd = pat.guide && D.form && pat.guide.bands.length === D.C.length ? pat.guide : null;
+    if (gd) {
+      // 코스터 모양: each round's ring in its step's colour, the posts faint, a dot where the stitch height changes
+      const byBand: number[][] = [[], [], [], []];
+      D.C.forEach((c, k) => { const b = byBand[Math.max(0, Math.min(3, gd.bands[k]))]; for (let i = 0; i < c.idx.length - (c.closed ? 0 : 1); i++) b.push(c.idx[i], c.idx[(i + 1) % c.idx.length]); });
+      g.add(mk(vert, 0xb99447, .22)); byBand.forEach((b, i) => { if (b.length) g.add(mk(b, GUIDE_COLORS[i], .95)); });
+      g.add(new THREE.Points(pg, kept("p", () => new THREE.PointsMaterial({ color: lin(0xa8823a), size: .11, sizeAttenuation: true }))));
+      if (gd.marks.length) {
+        const U = 10 / MM, mg = new THREE.BufferGeometry(), mp = new Float32Array(gd.marks.length * 3);
+        gd.marks.forEach(([x, y, z], i) => { mp[i * 3] = x * U; mp[i * 3 + 1] = y * U + .05; mp[i * 3 + 2] = z * U; });
+        mg.setAttribute("position", new THREE.BufferAttribute(mp, 3));
+        g.add(new THREE.Points(mg, kept("mk", () => new THREE.PointsMaterial({ color: lin(0x8b6064), size: .42, sizeAttenuation: true }))));
+      }
+    } else g.add(mk(vert, 0xb99447, .28), mk(ring, 0xb08a3e, .9), mk(hi, 0xc0787e, 1), new THREE.Points(pg, kept("p", () => new THREE.PointsMaterial({ color: lin(0xa8823a), size: .11, sizeAttenuation: true }))));
     g.userData.pos = pg.getAttribute("position"); return g;
   }
   function updateHolo(D: ItemData) { const a = holo!.userData.pos as THREE.BufferAttribute; for (let i = 0; i < D.P.length; i++) a.setXYZ(i, D.P[i].x, D.P[i].y, D.P[i].z); a.needsUpdate = true; }
@@ -959,6 +978,9 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     // at every place by the GPU (instancing), not made 60,000 times over and joined
     const knitInst = new Map<string, number[]>();
     const firstBody = D.C.findIndex(c => c.body);
+    // (코스터 모양: a shaped round's heads stretch along its outline - a tall stitch's head is pulled wider, as the
+    // real fabric's is - so they are drawn as wide as the gap to the next, up to nearly three stitches)
+    const headWide = !!pat.guide;
     const wl = pat.wall && pat.wall.W > 0 && pat.wall.H > 0 ? pat.wall : null;
     if (D.knit) yield* buildKnit(D, R, mat, geos);
     else for (let ci = 0; ci < D.C.length; ci++) {
@@ -981,7 +1003,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
           const ty: WallStitch = c.ty ? (typeof c.ty === "string" ? c.ty : c.ty[i] ?? "sc") : wr >= 0 ? (wl!.t[wr]?.[(i * (D.skip?.stitch ?? 1)) % wl!.W] ?? "sc") : sH < 1.4 ? "sc" : sH < 2 ? "hdc" : "dc";
           const col = mrow ? motifColor(mrow, i, c.idx.length) : c.cols ? colorOf(c.cols[i] ?? c.ci) : wr >= 0 && wl!.c && wl!.colors ? (wl!.colors[wl!.c[wr]?.[(i * (D.skip?.stitch ?? 1)) % wl!.W] ?? 0] ?? color) : color;
           const t = D.P[n].clone(), b0 = lp(c.bot![i]), nx = D.P[c.idx[(i + 1) % c.idx.length]], pv = D.P[c.idx[(i - 1 + c.idx.length) % c.idx.length]];
-          const along0 = c.closed || i < c.idx.length - 1 ? nx.clone().sub(t) : t.clone().sub(pv), alongV = c.cen ? along0 : flatY(along0), sw = c.cen ? Math.min(D.sw * 1.6, Math.max(D.sw * .45, alongV.length())) : Math.max(D.sw * .6, alongV.length());
+          const along0 = c.closed || i < c.idx.length - 1 ? nx.clone().sub(t) : t.clone().sub(pv), alongV = c.cen ? along0 : flatY(along0), sw = c.cen ? Math.min(D.sw * (headWide ? 2.8 : 1.6), Math.max(D.sw * .45, alongV.length())) : Math.max(D.sw * .6, alongV.length());
           const al = alongV.lengthSq() < 1e-12 ? new THREE.Vector3(1, 0, 0) : alongV.normalize();
           // straight under its own head (its base on the row below was half a stitch over)
           const dv = b0.clone().sub(t); dv.addScaledVector(al, -dv.dot(al)); const b = t.clone().add(dv), upV = t.clone().sub(b), h = upV.length() || D.rh, up = upV.clone().divideScalar(h);
