@@ -71,6 +71,8 @@ export interface WorkExtra {
   startShape?: boolean;
   /** said after the size in the status line (코스터 모양: 다 뜨면 평평합니다 / 가장자리가 물결칩니다 / 가운데가 오목해집니다) */
   state?: string;
+  /** phones (Kim's 시안 B): what is put together, in one line beside the way on (코스터: "하트 · 폭 10cm · 6단") */
+  sum?: string;
 }
 
 type Tool = "rotate" | "pan";
@@ -500,6 +502,7 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
           <div className="yw-mkfoot">
             {/* Kim (11/25: 쓸데없는 말 없애, 다 알아): no "다 정하셨으면 ..." under the button; only what is missing */}
             <span className="yw-mknote">{mk.blocked ? "정하지 않은 항목이 있습니다." : ""}</span>
+            {extra?.sum && <span className="yw-mksum">{extra.sum}</span>}
             <ClothLabel side="next" type="submit" blocked={mk.blocked}>{mk.doneLabel}</ClothLabel>
           </div>
           {note && <p className="yw-toast" role="status">{note}</p>}

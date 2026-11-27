@@ -56,7 +56,7 @@ import { YarnPagePreview } from "@/src/features/yarn3d/YarnPagePreview";
 import { bookPause } from "@/src/features/yarn3d/pause";
 import { setSheet, useSheet, WEB_SHEETS3 } from "@/components/mobile/sheetStore";
 import { PATTERN_BY_ID, chartNameOf } from "@/lib/stitchPatterns";
-import { autoName, bodyOf, bodyPatch, bodyWidth, partLines, scaleDraft } from "@/lib/assemble";
+import { autoName, bodyOf, bodyPatch, bodyWidth, coasterLine, partLines, scaleDraft } from "@/lib/assemble";
 import { SIZE_KEYS, SIZES, sizeOf, type SizeKey } from "@/lib/sizes";
 import { COLORS } from "./YarnStep";
 import { hoboNote, ribbedNote, stripNote, taper, taperNote } from "@/lib/structure";
@@ -1368,7 +1368,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
   // 코스터 모양: its size as made, and whether it lies flat (Kim's 시안: the status line under the 3D)
   const shapedNow = item.id === "coaster" && isShapedCoaster(input), coasterNow = shapedNow && !isDotCoaster(input) ? coasterPlan(input, gauge({ ...input, crochetStitch: null })) : null;
   const coasterState = item.id === "coaster" && !draft.free && !draft.paint && (draft.coaster || draft.shape === "circle") ? (isDotCoaster(input) ? VERDICT_KO.rows : VERDICT_KO[coasterNow?.verdict ?? "flat"]) : undefined;
-  const workNode = web ? big3d.render({ title: draft.name.trim() || NO_NAME, name: { value: draft.name, onChange: v => patch({ name: v }) }, sub: picked ? itemLabel : undefined, caption: shapedNow ? `${COASTER_KO[kindOf(draft)]} · 폭 ${coasterNow ? coasterNow.widthCm : draft.a}cm${coasterNow ? ` × ${coasterNow.heightCm}cm` : ""}` : sizeCaption, state: coasterState, backLabel: "← 책으로", making, leave: leave3d, binder: binderX, panel: making ? undefined : workPanel,
+  const workNode = web ? big3d.render({ title: draft.name.trim() || NO_NAME, name: { value: draft.name, onChange: v => patch({ name: v }) }, sub: picked ? itemLabel : undefined, sum: item.id === "coaster" && !draft.free && !draft.paint && (draft.coaster || draft.shape === "circle") ? coasterLine({ ...draft, coaster: draft.coaster ?? { kind: "circle" } }).replace(/ · [^·]*$/, "") : undefined, caption: shapedNow ? `${COASTER_KO[kindOf(draft)]} · 폭 ${coasterNow ? coasterNow.widthCm : draft.a}cm${coasterNow ? ` × ${coasterNow.heightCm}cm` : ""}` : sizeCaption, state: coasterState, backLabel: "← 책으로", making, leave: leave3d, binder: binderX, panel: making ? undefined : workPanel,
     empty: !picked,
     // the first window asks only the name (Kim: 처음에는 이름만, 나머지는 제작에서) - the yarn next; what to make is
     // said in 모양 (words, drawing, or a 기본형 there)

@@ -715,7 +715,8 @@ body:has(.yw) .aic-root{z-index:460}
 .yw-guide i{width:14px;height:3px;border-radius:1px}
 .yw-guide .yw-guide-mk{width:7px;height:7px;border-radius:50%}
 .yw-state{margin-left:10px;color:#5E3A3D}
-.yw-flatchip{display:none}
+.yw-flatchip,.yw-mksum{display:none}
 @media (max-width:767.98px){
+  .yw-mksum{display:block;margin-right:8px;padding:6px 9px;border-radius:4px;background:#FFFDF8;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5;font-size:11.5px;color:#39322E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
   .yw-flatchip{display:block;position:absolute;left:10px;bottom:10px;z-index:3;margin:0;padding:4px 9px;border-radius:4px;background:#FFFDF8;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5;font-size:11.5px;color:#5E3A3D}
 }

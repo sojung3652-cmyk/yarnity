@@ -157,7 +157,7 @@ function rawR(s: CoasterSpec, t: number): number {
       // u: the angle from the top. Two lobes either side of the top, the top dipping in, the bottom coming to a
       // point (|u| makes it a V there); a little wider than tall
       const u = Math.abs(((wrap(t - Math.PI / 2) + Math.PI) % TAU) - Math.PI), dip = num(s.dip, .55), pt = num(s.point, .6);
-      const r = .8 + .24 * Math.exp(-(((u - .95) / .72) ** 2)) - dip * .34 * Math.exp(-((u / .34) ** 2)) + pt * .3 * Math.max(0, (u - 2) / (Math.PI - 2)) ** 1.6;
+      const r = .8 + .24 * Math.exp(-(((u - .95) / .72) ** 2)) - dip * .34 * Math.exp(-((u / .34) ** 2)) + pt * .3 * Math.max(0, (u - 1.55) / (Math.PI - 1.55)) ** 1.15;
       return r * (1 + .12 * Math.cos(t) ** 2);
     }
     case "cloud": {
@@ -346,7 +346,7 @@ function petals(s: CoasterSpec, a: number, g: Gauge): CRound[] {
   for (let b = 2; b <= 60; b++) for (let uu = umin; uu <= umin + 40; uu++) {
     if (!fits(b, uu)) continue;
     // (the last round's increases near a flat round's - 2π × 코 높이 ÷ 코 너비 - or it ruffles before the petals)
-    const c = Math.abs(b * g.h + reach - a / 2) + (daisy ? (uu - 2) * .6 * g.h : Math.abs(uu - 6 * b / n) * .15 * g.h) + Math.abs(n * uu - 6 * (b - 1) - TAU * g.h / g.w) * .25 * g.h;
+    const c = Math.abs(b * g.h + reach - a / 2) + (daisy ? (uu - 2) * .25 * g.h : Math.abs(uu - 6 * b / n) * .15 * g.h) + Math.abs(n * uu - 6 * (b - 1) - TAU * g.h / g.w) * .25 * g.h;
     if (c < cost) { cost = c; B = b; u = uu; }
   }
   const rounds: CRound[] = []; for (let r = 1; r < B; r++) rounds.push(circleRound(r, g));
@@ -394,10 +394,10 @@ function star(s: CoasterSpec, a: number, g: Gauge): CRound[] {
   const n = countOf(s), every = 1 + Math.round(num(s.len, .5) * 2);
   const rowsFor = (u: number) => { let k = 0, c = u; while (c > 1) { k++; if (k % every === 0) c -= 2; } return k + 1; };
   let best: [number, number] = [2, 3], err = 1e9;
-  for (let B = 2; B <= 40; B++) {
-    let u = Math.round(6 * B / n); if (u % 2 === 0) u += (6 * B / n >= u ? 1 : -1); u = Math.max(3, u);
+  for (let B = 2; B <= 40; B++) for (let u = 3; u <= 41; u += 2) {
     const P0 = 6 * (B - 1); if (n * u <= P0 || n * u > 2 * P0) continue;
-    const e = Math.abs(B * g.h + rowsFor(u) * g.h - a / 2); if (e < err) { err = e; best = [B, u]; }
+    // (the last round's increases near a flat round's, as for the petals)
+    const e = Math.abs(B * g.h + rowsFor(u) * g.h - a / 2) + Math.abs(n * u - P0 - TAU * g.h / g.w) * .08 * g.h; if (e < err) { err = e; best = [B, u]; }
   }
   const [B, u] = best, rounds: CRound[] = []; for (let r = 1; r < B; r++) rounds.push(circleRound(r, g));
   const last = n * u, prevN = 6 * (B - 1), rad = B * g.h;
@@ -419,7 +419,8 @@ function star(s: CoasterSpec, a: number, g: Gauge): CRound[] {
       // (Kim: 계단식은 말이 안 된다 - the stitches are joined to the ones before and after, so the point's two sides
       // are straight lines from its base to its tip: each row as wide as the triangle is at its height, its
       // stitches drawn together where a row keeps its count and the sides come in)
-      const wide = u * g.w * Math.max(.1, 1 - (k - 1) / Math.max(1, rowsTot)), gap = Math.max(g.w * .45, Math.min(g.w, wide / nc));
+      // (the first row spans its point's whole share of the round, so two points meet at the valley between them)
+      const base = Math.max(u * g.w, 2 * (rad + g.h * .96) * Math.sin(Math.PI / n)), wide = base * Math.max(.1, 1 - (k - 1) / Math.max(1, rowsTot)), gap = Math.max(g.w * .45, Math.min(g.w * 1.25, wide / nc));
       for (let j = 0; j < nc; j++) { const o = (j - (nc - 1) / 2) * gap * (k % 2 ? 1 : -1); row.push({ x: ux * d + vx * o, y: uy * d + vy * o, t: "sc" }); }
       pieces.push(row);
     }

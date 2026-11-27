@@ -201,8 +201,10 @@ function kerchiefForm(p: PlanInput, pp: Plan): Worn {
   const cen: V3 = [0, yc, 0], out: FormCourse[] = [], kind = K.kind, tip = place(0, 0);
   out.push({ p: [tip[0], tip[1] - rh * .6, tip[2] - rh * .6], on: -1, ghost: true, cen });
   K.counts.forEach((n, r) => {
-    const pts: number[] = []; for (let i = 0; i < n; i++) pts.push(...place((i - (n - 1) / 2) * sw, (r + .5) * rh));
-    const ty: WallStitch[] | undefined = kind === "net" ? Array.from({ length: n }, (_, i): WallStitch => ((i + (r % 2 ? 2 : 0)) % 4 === 0 ? "sc" : "ch")) : kind === "vst" ? Array.from({ length: n }, (_, i): WallStitch => (i % 3 === 1 ? "ch" : "dc")) : undefined;
+    // (worked back and forth: every other row from the other end, so each row goes on from where the last one ended)
+    const pts: number[] = []; for (let k = 0; k < n; k++) { const i = r % 2 ? n - 1 - k : k; pts.push(...place((i - (n - 1) / 2) * sw, (r + .5) * rh)); }
+    const ty0: WallStitch[] | undefined = kind === "net" ? Array.from({ length: n }, (_, i): WallStitch => ((i + (r % 2 ? 2 : 0)) % 4 === 0 ? "sc" : "ch")) : kind === "vst" ? Array.from({ length: n }, (_, i): WallStitch => (i % 3 === 1 ? "ch" : "dc")) : undefined;
+    const ty = ty0 && r % 2 ? [...ty0].reverse() : ty0;
     out.push({ p: pts, on: out.length - 1, cen, ...(ty ? { ty } : {}) });
   });
   // the two cords, from the long edge's ends: down from where they are tied

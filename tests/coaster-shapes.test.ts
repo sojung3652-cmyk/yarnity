@@ -94,7 +94,7 @@ describe("크기와 슬라이더: everything worked out again", () => {
   it("the width asked is the width made (within a round or two)", () => {
     for (const [kind] of COASTER_KINDS) for (const a of [8, 12, 18]) {
       const cp = coasterPlan(P(kind, {}, a), g0);
-      expect(Math.abs(cp.widthCm - a), `${kind} ${a}`).toBeLessThan(kind === "daisy" || kind === "star" || kind === "flower" ? 2.6 : 1.6);
+      expect(Math.abs(cp.widthCm - a), `${kind} ${a}`).toBeLessThan(1.6);
     }
   });
   it("points, petals, bumps and segments change the rounds", () => {

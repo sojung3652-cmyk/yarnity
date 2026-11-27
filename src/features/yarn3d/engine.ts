@@ -59,7 +59,7 @@ export type YarnShape =
   // a painted picture (직접 그리기 · 자유롭게): W x H stitches, row-major from the bottom, -1 = a hole, else the
   // colour's index in `colors`; it stands up facing you (two of it, front and back, for pieces 2)
   /** (`turn`: worked sideways - the rows stand upright in the piece, a row's stitches running up it; W, wCm are a row's, H, hCm the rows') */
-  | { kind: "grid"; W: number; H: number; wCm: number; hCm: number; cells: number[]; pieces?: 1 | 2; turn?: boolean; /** lying on the table, its first row nearest (도트 코스터) */ lie?: boolean }
+  | { kind: "grid"; W: number; H: number; wCm: number; hCm: number; cells: number[]; pieces?: 1 | 2; turn?: boolean; /** lying on the table, its first row nearest (도트 코스터) */ lie?: boolean; /** an edging round of 짧은뜨기 round the painted cells (도트 코스터 테두리), this many stitches */ edge?: number }
   // a crochet stitch pattern (lib/crochetChart: shells, mesh...), lying flat: every stitch from its base to its top
   | { kind: "chart"; chart: Chart; wCm: number; hCm: number }
   // a piece set where it lies when worn (a hat on a head): nothing settles. `key` names the form (what it was
@@ -782,6 +782,46 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
             C.push({ idx, closed: false, bot: null, ci: g.cells[Math.min(g.H - 1, Math.floor((j2 + .5) / H * g.H)) * g.W + Math.min(g.W - 1, Math.floor((i2 + .5) / W * g.W))] });
           });
         }
+        // 테두리 (도트 코스터): a round of 짧은뜨기 all round the painted cells - the boundary followed cell edge by
+        // cell edge, its stitches evenly along it, each worked into the cell beside it
+        if (g.edge && g.lie && !g.turn) {
+          const on = (i: number, j: number) => i >= 0 && i < W && j >= 0 && j < H && id[j * W + i] >= 0;
+          const X = (i: number) => (i - W / 2) * ex, Z = (j: number) => (H / 2 - j) * ey;
+          // boundary edges, each from corner to corner with the painted cell on its left (seen from above)
+          const nextOf = new Map<string, [number, number]>(), key = (a: number, b: number) => a + "," + b;
+          for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+            if (!on(i, j)) continue;
+            if (!on(i, j - 1)) nextOf.set(key(i, j), [i + 1, j]);
+            if (!on(i + 1, j)) nextOf.set(key(i + 1, j), [i + 1, j + 1]);
+            if (!on(i, j + 1)) nextOf.set(key(i + 1, j + 1), [i, j + 1]);
+            if (!on(i - 1, j)) nextOf.set(key(i, j + 1), [i, j]);
+          }
+          let loop: [number, number][] = [];
+          const seen = new Set<string>();
+          for (const k0 of nextOf.keys()) {
+            if (seen.has(k0)) continue; const lp: [number, number][] = []; let k = k0;
+            while (!seen.has(k) && nextOf.has(k)) { seen.add(k); const [a, b] = k.split(",").map(Number); lp.push([a, b]); const nx = nextOf.get(k)!; k = key(nx[0], nx[1]); }
+            if (lp.length > loop.length) loop = lp;
+          }
+          if (loop.length > 3) {
+            const pts = loop.map(([a, b]) => new THREE.Vector3(X(a), 0, Z(b))), len: number[] = [0];
+            for (let q = 1; q <= pts.length; q++) len.push(len[q - 1] + pts[q - 1].distanceTo(pts[q % pts.length]));
+            const L = len[pts.length], N = Math.max(4, Math.round(g.edge)), idx: number[] = [], bot: Bot[] = [];
+            for (let q = 0; q < N; q++) {
+              const sv = (q + .5) / N * L; let m = 0; while (m < pts.length - 1 && len[m + 1] < sv) m++;
+              const A = pts[m], B = pts[(m + 1) % pts.length], f = (sv - len[m]) / Math.max(1e-9, len[m + 1] - len[m]), at = A.clone().lerp(B, f);
+              // outward: away from the cells (the edge's own normal, its painted side on the left)
+              const dx = B.x - A.x, dz = B.z - A.z, dl = Math.hypot(dx, dz) || 1, o = new THREE.Vector3(dz / dl, 0, -dx / dl);
+              // (the side with no cell is outside - a heart's notch included)
+              const probe = at.clone().addScaledVector(o, Math.min(ex, ey) * .3);
+              if (on(Math.floor(probe.x / ex + W / 2), Math.floor(H / 2 - probe.z / ey))) o.negate();
+              const head = at.clone().addScaledVector(o, Math.min(ex, ey) * .5); P.push(head); idx.push(P.length - 1);
+              let bi = -1, bd = 1e9; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const c = id[j * W + i]; if (c < 0) continue; const d = P[c].distanceToSquared(at); if (d < bd) { bd = d; bi = c; } }
+              bot.push([bi, bi, 0]);
+            }
+            C.push({ idx: [...idx, idx[0]], closed: false, bot: [...bot, bot[0]], ci: 0 });
+          }
+        }
       });
       return { ex, ey };
     };
@@ -807,6 +847,8 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       const k = skipOf(s.W, s.H * (s.pieces ?? 1)), { ex, ey } = grid(s, k);
       fixed = true; skip = k > 1 ? { stitch: k, row: k } : null; rhOut = ey; swOut = ex;
     } else if (s.kind === "form") {
+      // (a turn is as long as a few rows at most: farther apart, the rows are not one strand's - two pieces)
+      const D_RH_MAX = rh * 4;
       // a piece set where it lies: its stitches as given; each stands on the nearest stitch of the course it is worked into
       const U = 10 / MM, at: number[][] = s.courses.map(c => { const idx: number[] = []; for (let i = 0; i + 2 < c.p.length; i += 3) { P.push(new THREE.Vector3(c.p[i] * U, c.p[i + 1] * U, c.p[i + 2] * U)); idx.push(P.length - 1); } return idx; });
       s.courses.forEach((c, k) => {
@@ -815,6 +857,15 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
         if (below && below.length) bot = idx.map(n => { let b = below[0], bd = 1e9; for (const m of below) { const d = P[n].distanceToSquared(P[m]); if (d < bd) { bd = d; b = m; } } E.push([n, b, Math.sqrt(bd), 1]); return [b, b, 0] as Bot; });
         for (let i = 0; i + (c.closed ? 0 : 1) < idx.length; i++) E.push([idx[i], idx[(i + 1) % idx.length], sw, 1]);
         C.push({ idx, closed: !!c.closed, bot, ci: c.ci ?? 0, cen: new THREE.Vector3(c.cen[0] * U, c.cen[1] * U, c.cen[2] * U), ...(c.cols ? { cols: c.cols } : {}), ...(c.ty ? { ty: c.ty } : {}), ...(c.kn ? { kn: c.kn } : {}) });
+      });
+      // (Kim: 모든 코는 그 전 코와 다음 코와 이어져 있어야 해) a row worked back and forth goes on to the next row up
+      // its turning chain: each open row and the row worked on it are joined, end to the nearer end, by the yarn
+      // (코스터 모양 draws its own joins - pat.guide)
+      if (!pat.guide) s.courses.forEach((c, k) => {
+        const d = s.courses[k + 1]; if (!d || c.ghost || d.ghost || c.closed || d.closed || c.on < 0 || d.on !== k || at[k].length < 1 || at[k + 1].length < 1) return;
+        const A = at[k][at[k].length - 1], B0 = at[k + 1][0], B1 = at[k + 1][at[k + 1].length - 1], B = P[A].distanceToSquared(P[B0]) <= P[A].distanceToSquared(P[B1]) ? B0 : B1;
+        if (P[A].distanceTo(P[B]) > D_RH_MAX) return;
+        const mid = P[A].clone().lerp(P[B], .5); P.push(mid); C.push({ idx: [A, P.length - 1, B], closed: false, bot: null, ci: d.ci ?? c.ci ?? 0 });
       });
       fixed = true; form = true;
     } else {

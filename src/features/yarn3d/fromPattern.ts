@@ -125,7 +125,7 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
   } else if (p.paint) {
     // a painted picture: its stitches as the pattern counts them, holes and colours as painted
     const { W, H } = paintSize(p.paint, pp.g);
-    shape = { kind: "grid", W, H, wCm: p.paint.wCm, hCm: p.paint.hCm, cells: paintMask(p.paint, W, H), pieces: p.paint.pieces ?? 1, ...(dotC ? { lie: true } : {}) };
+    shape = { kind: "grid", W, H, wCm: p.paint.wCm, hCm: p.paint.hCm, cells: paintMask(p.paint, W, H), pieces: p.paint.pieces ?? 1, ...(dotC ? { lie: true, ...(p.coaster?.dotEdge === "sc" ? { edge: pp.rows[pp.rows.length - 1]?.n ?? 0 } : {}) } : {}) };
     rowColors = p.paint.palette.length ? p.paint.palette : null;
   } else if (p.free) {
     // a drawn shape: its rounds as they are, each in the colour drawn at its height
