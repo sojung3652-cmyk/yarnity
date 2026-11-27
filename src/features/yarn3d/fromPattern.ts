@@ -16,7 +16,7 @@ import { compileChart, type Chart, type ChartKey } from "@/lib/crochetChart";
 import { chartFor } from "@/lib/stitchCharts";
 import { chartFromSteps } from "@/lib/stitchGrammar";
 import { placeMotif } from "@/lib/motif";
-import type { WallStitch, YarnMaterial, YarnPattern, YarnShape, YarnStand } from "./engine";
+import type { FormCourse, WallStitch, YarnMaterial, YarnPattern, YarnShape, YarnStand } from "./engine";
 
 /** the pattern's own fields the engine reads (Draft and Project both have them) */
 export interface YarnSource extends PlanInput {
@@ -178,6 +178,9 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
   const more = (p.moreColors ?? []).filter(c => !c?.held).map(c => c?.hex).filter((h): h is string => !!h && /^#[0-9a-f]{6}$/i.test(h));
   // (a motif hat's seams: the next yarn picked, or the yarn's own colour a tone deeper - Kim: 모티프 경계가 보이게)
   const colors = rowColors ? rowColors.map(c => c ?? color) : shape.kind === "chart" ? [color, more[0] ?? shade(color, .55), more[1] ?? shade(color, -.45)] : tones ? tones.map(t => (t === "main" ? color : t === "second" ? more[0] ?? shade(color, .55) : shade(color, -.3))) : seam ? [color, more[0] ?? shade(color, -.3)] : [color];
+  // 칸으로 그리기 on a worn piece (Kim: 모자·옷도): its courses in the placed colours, the motif's palette after the
+  // piece's own colours
+  if (worn && p.motif && shape.kind === "form") { const wm = motifOnForm(p, pp, shape.courses, colors.length); if (wm) { shape = { ...shape, key: shape.key + "|m" + hashOf(wm), courses: wm }; colors.push(...p.motif.palette.map(c => c.hex)); } }
   // 보틀백 (Kim: 병 모양 받침 위에): the bottle it is made for stands in it, drawn to the bag's own width
   if (p.item === "bottlebag" && p.object === "bag" && !p.free) { const d = p.bottleD && p.bottleD > 0 ? p.bottleD : Math.max(2, p.a - 1), h = p.bottleH && p.bottleH > 0 ? p.bottleH : (p.h ?? 16) / .75; stand = { kind: "bottle", prof: bottleProfile(d / 2, h), fitTo: d }; }
   const pack = p.item === "backpack" && p.object === "bag" && !p.free;
@@ -275,7 +278,7 @@ function wallOfChart(ch: Chart): { W: number; H: number; t: WallStitch[][]; c: n
  *  of the bottom and the body follow drawnRounds (a taller round drawn as more than one keeps its row's colours).
  *  null: the shape has no rows the motif can follow (a painted picture, a chart, a worn form). */
 function motifCourses(p: YarnSource, pp: Plan, shape: YarnShape): { rows: (number[] | null)[]; colors: string[] } | null {
-  const m = p.motif!, placed = placeMotif(m, pp), idx = (...parts: string[]) => pp.rows.map((r, i) => (parts.includes(r.part) ? i : -1)).filter(i => i >= 0);
+  const m = p.motif!, placed = placeMotif(m, pp, p.item), idx = (...parts: string[]) => pp.rows.map((r, i) => (parts.includes(r.part) ? i : -1)).filter(i => i >= 0);
   const of = (ri: number, flat: boolean) => { const row = placed.rows[ri]; return row ? (flat ? [...row].reverse() : row) : null; };
   let rows: (number[] | null)[];
   if (shape.kind === "round" || shape.kind === "oval" || shape.kind === "rect") {
@@ -290,6 +293,33 @@ function motifCourses(p: YarnSource, pp: Plan, shape: YarnShape): { rows: (numbe
   else if (shape.kind === "tube") rows = idx("rounds").map(i => of(i, false));
   else return null;
   return rows.some(Boolean) ? { rows, colors: m.palette.map(c => c.hex) } : null;
+}
+
+/** A worn form's courses (lib/../worn) are its own: made from the plan's counts, bottom-up or crown-down as the
+ *  piece is worked, with more of them where a piece is made twice (a pair of socks, front and back) or has parts
+ *  the plan writes apart. Each course takes the colours of the plan row it is: the next row, of the few coming,
+ *  with as many stitches (when the rows run out, a second piece starts them again). A ring's stitches go round
+ *  from the join at the back, as the rows are worked. Courses that match no row keep their own colours. */
+function motifOnForm(p: YarnSource, pp: Plan, courses: FormCourse[], off: number): FormCourse[] | null {
+  const placed = placeMotif(p.motif!, pp, p.item), rows = placed.span.map(i => ({ n: Math.round(pp.rows[i].n), row: placed.rows[i] }));
+  if (!rows.some(r => r.row)) return null;
+  let k = 0, any = false;
+  const out = courses.map(c => {
+    if (c.ghost) return c;
+    const n = c.p.length / 3, find = (from: number) => { for (let j = from; j < Math.min(rows.length, from + 6); j++) if (rows[j].n === n) return j; return -1; };
+    let j = find(k); if (j < 0 && k >= rows.length - 2) j = find(0);
+    if (j < 0) return c;
+    k = j + 1; const r = rows[j].row; if (!r) return c;
+    any = true; return { ...c, cols: r.map(v => off + v) };
+  });
+  return any ? out : null;
+}
+
+/** the engine knows a worn form by its key: the coloured courses get a key of their own, or a new pattern would be
+ *  taken for the form already built and keep its old colours */
+function hashOf(cs: FormCourse[]): string {
+  let h = 5381; for (const c of cs) if (c.cols) for (const v of c.cols) h = ((h * 33) ^ v) >>> 0; else h = ((h * 33) ^ 7) >>> 0;
+  return h.toString(36);
 }
 
 /** a chart repeated nx across and ny up */

@@ -51,9 +51,9 @@ export interface Across { n: number; reps: number; left: number; x0: number }
  *  end (just before the join, at the side); worked flat they are shared at the two edges so the pattern sits in
  *  the middle. Once: in the middle of a flat row; in the round in the middle of the front - a quarter of the way
  *  round from the join at the side. */
-export function across(n: number, w: number, span: MotifSpan, round: boolean): Across {
+export function across(n: number, w: number, span: MotifSpan, round: boolean, front = .25): Across {
   if (span === "all" && n >= w) { const reps = Math.floor(n / w), left = n - reps * w; return { n, reps, left, x0: round ? 0 : Math.floor(left / 2) }; }
-  const x0 = round && n >= w ? Math.min(n - w, Math.max(0, Math.round(n / 4 - w / 2))) : Math.floor((n - w) / 2);
+  const x0 = round && n >= w ? Math.min(n - w, Math.max(0, Math.round(n * front - w / 2))) : Math.floor((n - w) / 2);
   return { n, reps: n >= w ? 1 : 0, left: Math.max(0, n - w), x0 };
 }
 export interface Up { R: number; reps: number; start: number }
@@ -65,11 +65,11 @@ export function upOf(R: number, h: number, span: MotifSpan, at: Motif["at"]): Up
 
 /** One row of n stitches (chart order: stitch 0 the right-hand one) at the part's row j: each stitch's colour.
  *  null: the unit does not reach this row (all 바탕). */
-export function placeRow(m: Motif, n: number, j: number, up: Up, round: boolean): number[] | null {
+export function placeRow(m: Motif, n: number, j: number, up: Up, round: boolean, front = .25): number[] | null {
   const [, , w, h] = repOf(m), t = j - up.start;
   if (t < 0 || t >= up.reps * h) return null;
   const ky = Math.floor(t / h); let ry = t % h; if (m.mirror === "ud" && ky % 2) ry = h - 1 - ry;
-  const a = across(n, w, m.across, round), out = new Array<number>(n).fill(0);
+  const a = across(n, w, m.across, round, front), out = new Array<number>(n).fill(0);
   for (let i = 0; i < n; i++) {
     const s = i - a.x0; if (s < 0 || s >= Math.max(1, a.reps) * w || (a.reps === 0 && s >= w)) continue;
     const kx = Math.floor(s / w); let rx = s % w; if (m.mirror === "lr" && kx % 2) rx = w - 1 - rx;
@@ -106,19 +106,24 @@ export interface Placed {
   /** stitches of each colour over the part, and all of them */
   counts: number[]; total: number;
 }
-/** the motif laid on the plan's rows */
-export function placeMotif(m: Motif, pp: Plan): Placed {
+/** where the front's middle is along a round, from its join: a bag's rounds join at a side (a quarter round on),
+ *  a worn piece's - a hat, a hood, a top, a sock - at the back (half way round) */
+export const frontOf = (item?: string | null) => (item && WORN.has(item) ? .5 : .25);
+const WORN = new Set(["knitfold", "knittop", "buckethat", "motifhat", "hoodscarf", "earflap", "kerchief", "bonnet", "bustier", "halter", "balaclava", "motifscarf", "bigsocks"]);
+/** the motif laid on the plan's rows (`item`: where its front is, frontOf) */
+export function placeMotif(m: Motif, pp: Plan, item?: string | null): Placed {
+  const front = frontOf(item);
   const span = spanRows(pp, m.part), [, , , h] = repOf(m), up = upOf(span.length, h, m.up, m.at);
   const rows: (number[] | null)[] = pp.rows.map(() => null), counts = new Array<number>(m.palette.length).fill(0);
   let total = 0; const seen = new Map<number, [number, boolean]>();
   span.forEach((ri, j) => {
-    const r = pp.rows[ri], n = Math.max(0, Math.round(r.n)), round = roundPart(r.part), row = placeRow(m, n, j, up, round);
+    const r = pp.rows[ri], n = Math.max(0, Math.round(r.n)), round = roundPart(r.part), row = placeRow(m, n, j, up, round, front);
     rows[ri] = row; total += n;
     if (row) { row.forEach(c => { counts[c] = (counts[c] ?? 0) + 1; }); const k = seen.get(n); seen.set(n, [(k?.[0] ?? 0) + 1, round]); }
     else counts[0] += n;
   });
   const best = [...seen.entries()].sort((a, b) => b[1][0] - a[1][0] || b[0] - a[0])[0];
-  const ref = best ? across(best[0], repOf(m)[2], m.across, best[1][1]) : null;
+  const ref = best ? across(best[0], repOf(m)[2], m.across, best[1][1], front) : null;
   return { rows, span, up, ref, counts, total };
 }
 
@@ -181,7 +186,7 @@ export const SWAP_KNIT = "쓰지 않는 실은 뒤로 걸쳐 가져가고, 5코 
  *  they are worked; the first row that changes colour says how. Counts and stitches are left as they are. */
 export function withMotif(pp: Plan, p: { motif?: Motif | null; item?: string; craft?: string | null; object?: string }): Plan {
   const m = p.motif; if (!m || !m.palette.length) return pp;
-  const placed = placeMotif(m, pp), names = m.palette.map((c, i) => c.name || ROLE(i)), knit = isKnit(p);
+  const placed = placeMotif(m, pp, p.item), names = m.palette.map((c, i) => c.name || ROLE(i)), knit = isKnit(p);
   let told = false;
   const rows = pp.rows.map((r, i) => {
     const row = placed.rows[i]; if (!row) return r;

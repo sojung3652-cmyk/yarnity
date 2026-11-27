@@ -90,7 +90,7 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
     return c >= 0 && c < m.W && r >= 0 && r < m.H ? [c, r] : null;
   };
 
-  const placed = useMemo(() => placeMotif(m, pp), [m, pp]);
+  const placed = useMemo(() => placeMotif(m, pp, draft.item), [m, pp, draft.item]);
   const [c0, r0, uw, uh] = repOf(m);
 
   // ---- drawing the board
@@ -208,7 +208,7 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
   const boards = useMemo(() => (lib ? engineBoards(craft) : []), [craft, lib]);
   const counts = boardCounts(m), parts = motifParts(pp, draft.item);
   // each colour's yarn as the yarn reckoning gives it (lib/yarnUse): the 바탕 also works the rest of the piece
-  const use = useMemo(() => yarnUse(pp, { weight: draft.weight, yarnMm: draft.yarnMm, yarnMode: draft.yarnMode, skeinG: draft.skeinG, skeinM: draft.skeinM, materials: draft.materials, motif: m }), [pp, m, draft.weight, draft.yarnMm, draft.yarnMode, draft.skeinG, draft.skeinM, draft.materials]);
+  const use = useMemo(() => yarnUse(pp, { weight: draft.weight, yarnMm: draft.yarnMm, yarnMode: draft.yarnMode, skeinG: draft.skeinG, skeinM: draft.skeinM, materials: draft.materials, motif: m, item: draft.item }), [draft.item, pp, m, draft.weight, draft.yarnMm, draft.yarnMode, draft.skeinG, draft.skeinM, draft.materials]);
   const yarn = use.byColor?.map(c => c.m) ?? [], note = fitNote(m, placed), [s10, r10] = per10(pp.g);
 
   // ---- the bottom strip: the picked row as it is worked on the piece (or as drawn, outside the unit)

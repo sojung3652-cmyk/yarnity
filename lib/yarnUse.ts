@@ -50,7 +50,7 @@ export interface YarnUse {
   byColor?: { name: string; hex: string; st: number; m: number; g: number }[];
 }
 
-export function yarnUse(pp: Plan, d: { weight: Weight | string; yarnMm?: number | null; yarnMode?: string; skeinG?: number | null; skeinM?: number | null; skeins?: number | null; colors?: number; materials?: string[]; motif?: Motif | null }): YarnUse {
+export function yarnUse(pp: Plan, d: { weight: Weight | string; yarnMm?: number | null; yarnMode?: string; skeinG?: number | null; skeinM?: number | null; skeins?: number | null; colors?: number; materials?: string[]; motif?: Motif | null; item?: string | null }): YarnUse {
   const w = pp.g.w;
   let cm = 0;
   for (const r of pp.rows) {
@@ -73,7 +73,7 @@ export function yarnUse(pp: Plan, d: { weight: Weight | string; yarnMm?: number 
   const n = Math.max(1, d.colors ?? 1);
   let byColor: YarnUse["byColor"];
   if (d.motif?.palette.length) {
-    const placed = placeMotif(d.motif, pp), each = motifYarn(placed.counts, pp.g), others = each.slice(1).reduce((a, b) => a + b, 0);
+    const placed = placeMotif(d.motif, pp, d.item), each = motifYarn(placed.counts, pp.g), others = each.slice(1).reduce((a, b) => a + b, 0);
     byColor = d.motif.palette.map((c, i) => { const mm = i === 0 ? Math.max(each[0] ?? 0, m - others) : each[i] ?? 0; return { name: c.name, hex: c.hex, st: placed.counts[i] ?? 0, m: mm, g: Math.ceil((mm / per100) * 100) }; });
   }
   return { ...(byColor ? { byColor } : {}), m, g, skeins, perColor: n > 1 ? Math.ceil(m / n) : null, short: skeins != null && d.skeins != null && d.skeins > 0 && d.skeins < skeins,
