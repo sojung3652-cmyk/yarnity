@@ -835,7 +835,22 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       // the middle; a knit stitch a V, a purl a bump, a yarn over a small ring, a bobble its strands bulging out,
       // a loop stitch a loop standing up; each chain its own loop. A stitch standing out (a front post, the
       // crossing of a cable) is lifted, one sunk lowered; each in its own colour. All of it is one mesh.
+      // 탄성 (Kim: 무늬를 테스트할 때 탄성이 꺼져 버린다): the chart's swatch lies on the table as the plain one does -
+      // as soft as the yarn and 탄성 make it, its edge lifting in waves, ripples and rumples (softenBody's flat
+      // piece; the chart's stitches are drawn from their own places, so the lift is put on every strand here)
+      const lift = (() => {
+        const raw = pat.firm ? 0 : st.soft * 1.25 * (pat.softK ?? 1) * (.6 + .4 * Math.min(2, pat.hookMm / pat.yarnMm)), sv = Math.max(0, Math.min(1, raw)), o = Math.max(0, Math.min(1, (raw - 1) / 2));
+        if (pat.shape.kind !== "chart" || sv < .03) return null;
+        const rm = Math.max(pat.shape.wCm, pat.shape.hCm) * 10 / MM / 2 || 1, soft = Math.max(0, sv - .25) / .75, A = Math.min(D.rh, rm * .07);
+        return (x: number, z: number) => {
+          const u = x / rm, v = z / rm, k = (Math.hypot(u, v)) ** 2.4, edge = .5 + .5 * Math.sin(3 * Math.atan2(v, u) + 1.3);
+          const ripple = (.5 + .5 * Math.sin(u * 3.4 + 1.7) * Math.cos(v * 2.6 + .4)) * (.35 + .65 * Math.max(Math.abs(u), Math.abs(v)));
+          const rumple = o * A * 1.6 * Math.sin(u * 5.1 + .6) * Math.cos(v * 4.3 + 1.2) * (.4 + .6 * Math.min(1, k + .2));
+          return sv * A * (.7 + 1.3 * soft) * (1 + 1.8 * o) * k * edge + soft * A * .9 * (1 + o) * ripple + rumple;
+        };
+      })();
       const s = pat.shape, at = chartAt, parts: THREE.BufferGeometry[] = [], add = (pts: THREE.Vector3[], closed: boolean, rad: number, color: string) => {
+        if (lift) pts = pts.map(q => new THREE.Vector3(q.x, q.y + lift(q.x, q.z), q.z)); // (copies: a point may be shared by two strands)
         const cv = new THREE.CatmullRomCurve3(pts, closed, "catmullrom", .5); cv.arcLengthDivisions = shortDiv(pts.length);
         parts.push(buildYarn(cv.getSpacedPoints(Math.max(12, Math.ceil(cv.getLength() / (rad * .75 * step)))), rad, { M, closed, color }));
       };
