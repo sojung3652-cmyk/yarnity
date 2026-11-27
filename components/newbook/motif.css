@@ -88,3 +88,43 @@
 .nb-mgmode small{font-size:12.5px;color:#6B5C55}
 .nb-mgsum{display:flex;flex-direction:column;gap:8px}
 .nb-mgsum p{margin:0}
+
+/* 휴대폰 (Kim's 시안 A): the board over most of the screen, the row's line under it, a folding sheet at the foot */
+.mg.mg-phone{display:flex;flex-direction:column;grid-template-rows:none}
+.mgp-top{display:flex;align-items:center;gap:6px;height:52px;padding:0 8px;border-bottom:1px solid #E6DACE;background:#FFFDF8;flex:none}
+.mgp-title{flex:1;min-width:0;line-height:1.2;white-space:nowrap;overflow:hidden}
+.mgp-title b{display:block;font-size:14px;font-weight:600}
+.mgp-title small{font-size:11px;color:#6B5C55}
+.mg-phone .mg-btn{min-height:32px;padding:0 10px;font-size:12.5px}
+.mg-phone .mgp-ic{width:32px;padding:0;display:grid;place-items:center}
+.mg-phone .mg-board{flex:1;min-height:0;background:#FFFDF8}
+.mgp-pinch{position:absolute;right:10px;top:8px;padding:2px 7px;border-radius:3px;background:rgba(255,253,248,.92);box-shadow:0 0 0 1px #E6DACE;font-size:11px;color:#6B5C55;pointer-events:none}
+.mgp-zoom{position:absolute;right:10px;top:40px;display:flex;flex-direction:column;border-radius:3px;background:#FFFDF8;box-shadow:-2px 3px 5px -3px rgba(70,50,30,.45),0 0 0 1px #CDBFB4}
+.mgp-zoom button{width:30px;height:30px;border:0;background:none;font-size:15px;color:#6B5C55;cursor:pointer}
+.mgp-zoom button + button{border-top:1px solid #E6DACE}
+.mg-strip.mgp-strip{flex:none;gap:6px;min-height:36px;padding:4px 8px;font-size:12px}
+.mgp-strip .mg-chip{height:22px;padding:0 5px;font-size:11px;gap:3px}
+.mgp-strip .mg-group{gap:3px;padding:1px 2px}
+.mgp-strip .mg-seq{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.mgp-sheet{flex:none;border-top:1px solid #DCCFC2;background:#FFFDF8;box-shadow:-4px -6px 16px -10px rgba(70,50,30,.35);padding-bottom:env(safe-area-inset-bottom,0px)}
+.mgp-sheet.is-open{max-height:52vh;display:flex;flex-direction:column}
+.mgp-grab{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:26px;border:0;background:none;font-size:11px;color:#6B5C55;cursor:pointer}
+.mgp-grab i{width:34px;height:3px;border-radius:2px;background:#D8CABD}
+.mg-tools.mgp-tools{flex-direction:row;gap:2px;padding:0 6px 4px;border:0;background:none}
+.mgp-tools > button{flex:1;min-width:0;padding:5px 0;font-size:10.5px;letter-spacing:-.03em;white-space:nowrap}
+.mgp-tools .mg-sep{width:1px;height:auto;margin:6px 1px;flex:none}
+.mgp-ink{display:flex;align-items:center;gap:8px;padding:4px 12px 10px;font-size:12px;white-space:nowrap}
+.mgp-ink small{font-size:11px;color:#8B7D75}
+.mgp-tabs{display:flex;margin:0 10px;border-bottom:1px solid #E6DACE;flex:none}
+.mgp-tabs button{flex:1;padding:8px 0 7px;border:0;background:none;font-size:12.5px;color:#6B5C55;cursor:pointer}
+.mgp-tabs button[aria-selected="true"]{color:#3A322D;font-weight:600;box-shadow:inset 0 -2px 0 #8E5F64}
+.mgp-pane{overflow:auto;padding:10px 12px 12px;min-height:0}
+.mgp-pane h3{margin:0 0 6px;font-family:"Newsreader",Georgia,serif;font-size:10.5px;font-weight:600;letter-spacing:.16em;color:#B99447}
+.mgp-pane .mgp-h{margin-top:12px}
+.mgp-pane .mg-tools{padding:0 0 6px}
+.mgp-redo{margin:0;text-align:right}
+.mg-phone .mg-lib{position:static;width:auto;max-height:none;margin-top:6px;box-shadow:0 0 0 1px #E1D5C9}
+.mg-phone .mg-guide{margin-top:8px;font-size:11.5px;text-align:left}
+.mg-phone .mg-col{grid-template-columns:24px minmax(0,1fr) auto auto 22px;gap:7px}
+.mg-phone .mg-segrow{grid-template-columns:30px minmax(0,1fr)}
+.mg-phone .mg-seg button{min-width:40px;height:30px;padding:0 6px;font-size:12px}

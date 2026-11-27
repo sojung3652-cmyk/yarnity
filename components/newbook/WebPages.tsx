@@ -572,9 +572,8 @@ export function WebStitchByNeedle({ draft, patch, n, craft, flatOnly, fit, pp }:
   const fam = fams.includes(tab) ? tab : fams[0], list = STITCH_PATTERNS.filter(p => p.needle === craft && p.fam === fam);
   // 무늬 고르기 | 칸으로 그리기 (Kim): the board opens over the work screen; a pattern picked takes the drawn colours off
   const [mode, setMode] = useState<"pick" | "grid">(draft.motif ? "grid" : "pick"), [board, setBoard] = useState(false);
-  // (phones: the board waits for Kim's phone 시안 - until then a phone shows the pattern picker, and says so when
-  // colours drawn on a wide screen are on the piece)
-  const phone = usePhone() === true, grid = !!pp && !phone;
+  // (phones: Kim's 시안 A - the same board laid out for a narrow screen)
+  const phone = usePhone() === true, grid = !!pp;
   const pick = (p: StitchPattern) => {
     if (draft.motif) patch({ motif: undefined });
     const [k, v] = (p.draw ?? ":").split(":");
@@ -599,14 +598,13 @@ export function WebStitchByNeedle({ draft, patch, n, craft, flatOnly, fit, pp }:
         </div>
         {flatOnly && <p className="nb-help nb-needle-note">대바늘 도안은 목도리처럼 평평하게 뜨는 편물에서 만들어집니다. 이 모양의 도안은 코바늘로 계산하고, 무늬는 3D 실 설정에서 볼 수 있습니다.</p>}
       </div>
-      {pp && phone && draft.motif && <p className="nb-patfit">칸으로 그린 무늬가 작품에 입혀져 있습니다. 칸 판은 넓은 화면에서 고칠 수 있습니다.</p>}
       {grid && <div className="nb-mgmode">
         <div className="nb-needle" role="radiogroup" aria-label="무늬 정하는 방법">
           {([["pick", "무늬 고르기"], ["grid", "칸으로 그리기"]] as const).map(([k, t]) => <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => { setMode(k); if (k === "grid") setBoard(true); }}>{t}</button>)}
         </div>
         <small>칸 하나 = {craft === "knit" ? "겉뜨기 1코" : "짧은뜨기 1코"}</small>
       </div>}
-      {grid && board && typeof document !== "undefined" && createPortal(<MotifGrid draft={draft} patch={patch} pp={pp} craft={craft} onClose={to => { setBoard(false); if (to === "pick") setMode("pick"); }} />, document.querySelector(".yw") ?? document.body)}
+      {grid && board && typeof document !== "undefined" && createPortal(<MotifGrid draft={draft} patch={patch} pp={pp} craft={craft} phone={phone} onClose={to => { setBoard(false); if (to === "pick") setMode("pick"); }} />, document.querySelector(".yw") ?? document.body)}
       {grid && mode === "grid" ? (
         <div className="nb-wg nb-mgsum" aria-live="polite">
           {draft.motif ? <>

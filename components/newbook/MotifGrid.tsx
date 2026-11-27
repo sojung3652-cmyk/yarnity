@@ -54,7 +54,7 @@ function engineBoards(craft: "crochet" | "knit"): { id: string; ko: string; W: n
   return out;
 }
 
-export function MotifGrid({ draft, patch, pp, craft, onClose }: { draft: Draft; patch: Patch; pp: Plan; craft: "crochet" | "knit"; /** "pick": 무늬 고르기 was pressed */ onClose: (to?: "pick") => void }) {
+export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false }: { draft: Draft; patch: Patch; pp: Plan; craft: "crochet" | "knit"; /** "pick": 무늬 고르기 was pressed */ onClose: (to?: "pick") => void; /** a phone: Kim's 시안 A */ phone?: boolean }) {
   const base = draft.color || "#EFE6D4", g = pp.g;
   const [m, setM] = useState<Motif>(() => { const s = draft.motifEdit ?? draft.motif; return s ? { ...s, cw: g.w, ch: g.h } : blankMotif(base, g); });
   const [tool, setTool] = useState<Tool>("paint"), [ink, setInk] = useState(1), [row, setRow] = useState(0);
@@ -63,6 +63,7 @@ export function MotifGrid({ draft, patch, pp, craft, onClose }: { draft: Draft; 
   const cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), pv = useRef<HTMLCanvasElement>(null);
   const work = useRef<Motif | null>(null), drag = useRef<{ from: [number, number]; at: [number, number]; pan?: [number, number]; px?: [number, number] } | null>(null);
   const [size, setSize] = useState<[number, number]>([600, 480]);
+  const [sheet, setSheet] = useState(false), [tab, setTab] = useState<"tools" | "color" | "repeat" | "where">("color");
   const cellTxt = craft === "knit" ? "겉뜨기 1코" : "짧은뜨기 1코";
 
   // every change to the board goes through here: kept for 되돌리기 (60 steps)
@@ -76,10 +77,11 @@ export function MotifGrid({ draft, patch, pp, craft, onClose }: { draft: Draft; 
     const ro = new ResizeObserver(() => setSize([el.clientWidth, el.clientHeight])); ro.observe(el); setSize([el.clientWidth, el.clientHeight]);
     return () => ro.disconnect();
   }, []);
-  const LM = 40, BM = 34, TM = 26, RM = 12; // room for the row numbers (left), stitch numbers (under), the unit's label (over)
+  // room for the row numbers (left), stitch numbers (under), the unit's label (over)
+  const LM = phone ? 24 : 40, BM = phone ? 24 : 34, TM = phone ? 22 : 26, RM = phone ? 6 : 12;
   const aspect = m.ch / m.cw, fit = Math.max(4, Math.min((size[0] - LM - RM) / m.W, (size[1] - TM - BM) / (m.H * aspect)));
   const cw = fit * zoom, chh = cw * aspect, bw = cw * m.W, bh = chh * m.H;
-  const ox = LM + Math.max(0, (size[0] - LM - RM - bw) / 2) + pan[0], oy = TM + Math.max(0, (size[1] - TM - BM - bh) / 2) + pan[1];
+  const ox = LM + Math.max(0, (size[0] - LM - RM - bw) / 2) + pan[0], oy = TM + Math.max(0, (size[1] - TM - BM - bh) / (phone ? 1 : 2)) + pan[1]; // (a phone's board sits on the row line under it)
   // board cell (column from the right, row from the bottom) <-> screen
   const X = (c: number) => ox + (m.W - 1 - c) * cw, Y = (r: number) => oy + (m.H - 1 - r) * chh;
   const cellAt = (e: { clientX: number; clientY: number }): [number, number] | null => {
@@ -115,12 +117,12 @@ export function MotifGrid({ draft, patch, pp, craft, onClose }: { draft: Draft; 
     const ux = X(u[0] + u[2] - 1), uy = Y(u[1] + u[3] - 1);
     x.setLineDash([6, 4]); x.strokeStyle = GOLD; x.lineWidth = 2; x.strokeRect(ux - 1, uy - 1, u[2] * cw + 2, u[3] * chh + 2); x.setLineDash([]);
     const fam = getComputedStyle(document.body).fontFamily || "serif";
-    x.font = `12px ${fam}`; x.fillStyle = GOLD; x.textAlign = "left"; x.textBaseline = "bottom"; x.fillText(`반복 단위 ${u[2]}코 × ${u[3]}단`, ux, uy - 5);
+    x.font = `${phone ? 10.5 : 12}px ${fam}`; x.fillStyle = GOLD; x.textAlign = "left"; x.textBaseline = "bottom"; x.fillText(`반복 단위 ${u[2]}코 × ${u[3]}단`, ux, uy - 5);
     // numbers: rows up the left side from the bottom, stitches under the board from the right; every fifth stronger
     x.textBaseline = "middle"; x.textAlign = "right";
-    for (let r = 0; r < m.H; r++) { const f = (r + 1) % 5 === 0; if (!f && r !== 0 && chh < 13) continue; x.font = `${f || r === row ? "600 " : ""}${f ? 12 : 11}px ${fam}`; x.fillStyle = r === row ? "#3A322D" : f ? INK : "rgba(91,75,69,.6)"; x.fillText(String(r + 1), ox - 8, Y(r) + chh / 2); }
+    for (let r = 0; r < m.H; r++) { const f = (r + 1) % 5 === 0; if (!f && r !== 0 && chh < 13) continue; x.font = `${f || r === row ? "600 " : ""}${f ? 12 : 11}px ${fam}`; x.fillStyle = r === row ? "#3A322D" : f ? INK : "rgba(91,75,69,.6)"; x.fillText(String(r + 1), ox - (phone ? 4 : 8), Y(r) + chh / 2); }
     x.textAlign = "center";
-    for (let k = 0; k < m.W; k++) { const f = (k + 1) % 5 === 0; if (!f && k !== 0 && cw < 13) continue; x.font = `${f ? "600 12" : "11"}px ${fam}`; x.fillStyle = f ? INK : "rgba(91,75,69,.6)"; x.fillText(String(k + 1), X(k) + cw / 2, oy + bh + 14); }
+    for (let k = 0; k < m.W; k++) { const f = (k + 1) % 5 === 0; if (!f && k !== 0 && cw < 13) continue; x.font = `${f ? "600 12" : "11"}px ${fam}`; x.fillStyle = f ? INK : "rgba(91,75,69,.6)"; x.fillText(String(k + 1), X(k) + cw / 2, oy + bh + (phone ? 12 : 14)); }
   });
 
   // ---- the small preview: the part as it will be worked, a pixel a stitch, the bottom row at the bottom
@@ -137,8 +139,15 @@ export function MotifGrid({ draft, patch, pp, craft, onClose }: { draft: Draft; 
 
   // ---- pointer on the board
   const paintAt = (t: Motif, cells: [number, number][], v: number) => { const next = t.cells.slice(); cells.forEach(([c, r]) => { next[r * t.W + c] = v; }); return { ...t, cells: next }; };
+  // two fingers (Kim: 두 손가락으로 확대 · 이동): a second finger down drops the stroke the first began and pinches -
+  // the board as much bigger as the fingers spread, moved with their middle; nothing is painted until both lift
+  const fingers = useRef(new Map<number, [number, number]>()), pinch = useRef<{ d: number; mid: [number, number]; zoom: number; pan: [number, number] } | null>(null);
+  const spread = () => { const f = [...fingers.current.values()]; return { d: Math.hypot(f[0][0] - f[1][0], f[0][1] - f[1][1]) || 1, mid: [(f[0][0] + f[1][0]) / 2, (f[0][1] + f[1][1]) / 2] as [number, number] }; };
   const onDown = (e: React.PointerEvent) => {
     e.preventDefault(); cv.current!.setPointerCapture(e.pointerId);
+    fingers.current.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.current.size === 2) { work.current = null; drag.current = null; const s0 = spread(); pinch.current = { d: s0.d, mid: s0.mid, zoom, pan }; bump(k => k + 1); return; }
+    if (fingers.current.size > 2 || pinch.current) return;
     if (tool === "move" || e.button === 1) { drag.current = { from: [0, 0], at: [0, 0], pan, px: [e.clientX, e.clientY] }; return; }
     const at = cellAt(e); if (!at) return; setRow(at[1]);
     drag.current = { from: at, at };
@@ -146,13 +155,18 @@ export function MotifGrid({ draft, patch, pp, craft, onClose }: { draft: Draft; 
     bump(k => k + 1);
   };
   const onMove = (e: React.PointerEvent) => {
+    if (fingers.current.has(e.pointerId)) fingers.current.set(e.pointerId, [e.clientX, e.clientY]);
+    const pc = pinch.current;
+    if (pc && fingers.current.size >= 2) { const s1 = spread(); setZoom(Math.max(1, Math.min(4, pc.zoom * s1.d / pc.d))); setPan([pc.pan[0] + s1.mid[0] - pc.mid[0], pc.pan[1] + s1.mid[1] - pc.mid[1]]); return; }
     const d = drag.current; if (!d) return;
     if (d.px) { setPan([d.pan![0] + e.clientX - d.px[0], d.pan![1] + e.clientY - d.px[1]]); return; }
     const at = cellAt(e); if (!at || (at[0] === d.at[0] && at[1] === d.at[1])) return;
     if ((tool === "paint" || tool === "erase") && work.current) work.current = paintAt(work.current, lineCells(d.at[0], d.at[1], at[0], at[1]), tool === "erase" ? 0 : ink);
     d.at = at; bump(k => k + 1);
   };
-  const onUp = () => {
+  const onUp = (e?: React.PointerEvent) => {
+    if (e) fingers.current.delete(e.pointerId);
+    if (pinch.current) { if (!fingers.current.size) pinch.current = null; return; }
     const d = drag.current; drag.current = null; if (!d || d.px) return;
     if (work.current) { const w = work.current; work.current = null; commit(w); return; }
     if (tool === "line") commit(paintAt(m, lineCells(d.from[0], d.from[1], d.at[0], d.at[1]), ink));
@@ -212,6 +226,98 @@ export function MotifGrid({ draft, patch, pp, craft, onClose }: { draft: Draft; 
   const chip = (rs: [number, number][]) => rs.map(([c, n], i) => <span key={i} className="mg-chip"><i style={{ background: m.palette[c]?.hex }} />{m.palette[c]?.name || ROLE(c)} {n}</span>);
   const heightCm = Math.round(placed.up.reps * uh * pp.g.h * 10) / 10;
 
+  // ---- the pieces, laid out for the web (tools left, board, panel right, strip under) or a phone (Kim's 시안 A:
+  // the board over most of the screen, the row's line right under it, a sheet at the foot that folds - folded the
+  // tools and the colour being painted, unfolded the tabs 도구 · 색 · 반복 · 위치)
+  const toolButtons = <>
+    {TOOLS.map(([k, t, d, key]) => <button key={k} type="button" aria-pressed={tool === k} title={key ? `${t} (${key})` : t} onClick={() => setTool(k)}><Ic d={d} /><span>{t}</span></button>)}
+    <i className="mg-sep" aria-hidden="true" />
+    <button type="button" title="반복 단위를 좌우로 뒤집습니다" onClick={() => set({ cells: flipUnit(m) })}><Ic d="M12 3v18M9 7 4 12l5 5V7zM15 7l5 5-5 5V7z" /><span>반전</span></button>
+    <button type="button" title="판 전체를 반복 단위로 채웁니다" onClick={() => set({ cells: tileBoard(m) })}><Ic d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /><span>반복</span></button>
+    <button type="button" aria-expanded={lib} title="무늬 엔진의 배색 무늬를 불러옵니다" onClick={() => { setLib(v => !v); if (phone) { setSheet(true); setTab("tools"); } }}><Ic d="M5 4h11l3 3v13H5zM8 10h8M8 14h8M8 18h5" /><span>기본 무늬</span></button>
+  </>;
+  const libList = lib && (
+    <div className="mg-lib" role="dialog" aria-label="기본 무늬">
+      <p>무늬 엔진의 배색 무늬입니다. 불러온 뒤 고쳐 그릴 수 있습니다.</p>
+      {boards.map(b => <button key={b.id} type="button" onClick={() => loadBoard(b)}><Mini b={b} pal={[m.palette[0].hex, m.palette[1]?.hex ?? MOTIF_INKS[0].hex, m.palette[2]?.hex ?? MOTIF_INKS[1].hex]} />{b.ko}</button>)}
+      {!boards.length && <p>불러올 배색 무늬가 없습니다.</p>}
+    </div>
+  );
+  const boardEl = (
+    <div className="mg-board" ref={box} onWheel={onWheel}>
+      <canvas ref={cv} className={"mg-cv is-" + tool} style={{ width: size[0], height: size[1], touchAction: "none" }} tabIndex={0}
+        aria-label={`칸 판, 가로 ${m.W}칸 세로 ${m.H}칸`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
+      {phone && <>
+        <span className="mgp-pinch" aria-hidden="true">두 손가락으로 확대 · 이동</span>
+        <span className="mgp-zoom"><button type="button" aria-label="확대" onClick={() => setZoom(z => Math.min(4, z * 1.25))}>+</button><button type="button" aria-label="축소" onClick={() => { const z = Math.max(1, zoom / 1.25); setZoom(z); if (z === 1) setPan([0, 0]); }}>−</button></span>
+      </>}
+    </div>
+  );
+  const paletteEl = <>
+    <div className="mg-pal" role="radiogroup" aria-label="칠할 색">
+      {m.palette.map((c, i) => (
+        <div key={i} className={"mg-col" + (ink === i && tool !== "erase" ? " is-on" : "")}>
+          <button type="button" role="radio" aria-checked={ink === i && tool !== "erase"} className="mg-dot" aria-label={`${c.name || ROLE(i)}로 칠하기`} title="이 색으로 칠하기" style={{ background: c.hex }} onClick={() => { setInk(i); setTool("paint"); }} />
+          <span className="mg-colname"><small>{ROLE(i)}</small><input aria-label={`${ROLE(i)} 이름`} value={c.name} maxLength={8} onChange={e => { const pal = m.palette.slice(); pal[i] = { ...c, name: e.target.value }; setM({ ...m, palette: pal }); }} /></span>
+          <span className="mg-n">{counts[i]}칸<small>약 {yarn[i] ?? 0}m</small></span>
+          <label className="mg-change" title="색 바꾸기 - 같은 색 칸이 한 번에 바뀝니다">바꾸기<input type="color" aria-label={`${ROLE(i)} 색 바꾸기`} value={c.hex} onChange={e => { const pal = m.palette.slice(); pal[i] = { ...c, hex: e.target.value.toUpperCase() }; set({ palette: pal }); }} /></label>
+          {i > 0 ? <button type="button" className="mg-del" aria-label={`${c.name || ROLE(i)} 빼기`} title="이 색 빼기 (칸은 바탕이 됩니다)" onClick={() => { const pal = m.palette.filter((_, k) => k !== i); set({ palette: pal, cells: m.cells.map(v => (v === i ? 0 : v > i ? v - 1 : v)) }); setInk(Math.min(ink, pal.length - 1)); }}><Ic d="M7 7l10 10M17 7 7 17" /></button> : <i className="mg-del" aria-hidden="true" />}
+        </div>
+      ))}
+    </div>
+    {m.palette.length < 8 && <button type="button" className="mg-add" onClick={() => { const n = MOTIF_INKS[(m.palette.length - 1) % MOTIF_INKS.length]; set({ palette: [...m.palette, { ...n }] }); setInk(m.palette.length); setTool("paint"); }}>색 더하기</button>}
+  </>;
+  const repeatEl = <>
+    <Seg label="가로" value={m.across} options={[["once", "한 번"], ["all", "끝까지"]]} onPick={v => set({ across: v })} />
+    <Seg label="세로" value={m.up} options={[["once", "한 번"], ["all", "끝까지"]]} onPick={v => set({ up: v })} />
+    <Seg label="대칭" value={m.mirror} options={[["none", "없음"], ["lr", "좌우"], ["ud", "상하"]]} onPick={v => set({ mirror: v })} />
+  </>;
+  const whereEl = <>
+    <Seg label="부품" value={parts.some(p => p[0] === m.part) ? m.part : "all"} options={parts} onPick={v => set({ part: v })} />
+    <Seg label="위치" value={m.at} options={[["bottom", "아래"], ["middle", "가운데"], ["top", "위"]]} onPick={v => set({ at: v })} />
+  </>;
+  const previewEl = <>
+    <canvas ref={pv} className="mg-pv" style={{ width: 240, height: 130 }} aria-label="작품에 놓인 모습" />
+    <p className="mg-note">3D에는 칸 색이 그대로 입혀집니다.</p>
+  </>;
+  const noteEl = note && <p className="mg-note is-fit" role="status">{note}</p>;
+  const seqEl = <span className="mg-seq">{strip.gr.times ? <>{chip(strip.gr.head)}<span className="mg-group">[{chip(strip.gr.unit)}]</span><em>× {strip.gr.times}</em>{chip(strip.gr.tail)}</> : chip(strip.gr.head)}</span>;
+
+  if (phone) return (
+    <div className="mg mg-phone" role="dialog" aria-modal="true" aria-label="칸으로 그리기">
+      <header className="mgp-top">
+        <button type="button" className="mg-x" aria-label="닫기" onClick={() => close()}><Ic d="M6 6l12 12M18 6 6 18" /></button>
+        <span className="mgp-title"><b>칸으로 그리기</b><small>칸 하나 = {cellTxt}</small></span>
+        <button type="button" className="mg-btn mgp-ic" aria-label="되돌리기" onClick={doUndo} disabled={!undo.current.length}><Ic d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></button>
+        <button type="button" className="mg-btn mg-dark" onClick={apply}>작품에 입히기</button>
+      </header>
+      {boardEl}
+      <footer className="mg-strip mgp-strip" aria-live="polite">
+        <b className="mg-row">[{strip.label}]</b><span className="mg-dir" aria-label={strip.dir}>{strip.dir.startsWith("오른쪽") ? "←" : "→"}</span>
+        {seqEl}<span className="mg-sum">총 {strip.seq.length}코</span>
+      </footer>
+      <section className={"mgp-sheet" + (sheet ? " is-open" : "")} aria-label="도구와 색">
+        <button type="button" className="mgp-grab" aria-expanded={sheet} onClick={() => setSheet(v => !v)}><i aria-hidden="true" />{sheet ? "접기" : "펼치기"}</button>
+        {!sheet ? <>
+          <nav className="mg-tools mgp-tools" aria-label="그리기 도구">{toolButtons}</nav>
+          <div className="mgp-ink"><button type="button" className="mg-dot" aria-label="색 고르기 (시트 펼치기)" style={{ background: m.palette[ink]?.hex }} onClick={() => { setSheet(true); setTab("color"); }} /><span>{tool === "erase" ? "지우는 중 (바탕으로)" : m.palette[ink]?.name || ROLE(ink)}</span><small>칠하는 색 · 색은 펼쳐서</small></div>
+        </> : <>
+          <div className="mgp-tabs" role="tablist" aria-label="시트">
+            {([["tools", "도구"], ["color", "색"], ["repeat", "반복"], ["where", "위치"]] as const).map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t}</button>)}
+          </div>
+          <div className="mgp-pane">
+            {tab === "tools" && <><nav className="mg-tools mgp-tools" aria-label="그리기 도구">{toolButtons}</nav>
+              <p className="mgp-redo"><button type="button" className="mg-btn mg-quiet" onClick={doRedo} disabled={!redo.current.length}>다시 하기</button></p>{libList}
+              <p className="mg-guide">칸 비율은 지금 실과 바늘의 게이지(10cm에 {s10}코 × {r10}단)에 맞춰져 있습니다. 칸을 눌러 색을 칠합니다.</p></>}
+            {tab === "color" && <><h3>PALETTE</h3>{paletteEl}</>}
+            {tab === "repeat" && <><h3>REPEAT</h3>{repeatEl}{noteEl}<h3 className="mgp-h">PREVIEW</h3>{previewEl}</>}
+            {tab === "where" && <><h3>WHERE</h3>{whereEl}{noteEl}</>}
+          </div>
+        </>}
+      </section>
+    </div>
+  );
+
   return (
     <div className="mg" role="dialog" aria-modal="true" aria-label="칸으로 그리기">
       <header className="mg-top">
@@ -228,68 +334,23 @@ export function MotifGrid({ draft, patch, pp, craft, onClose }: { draft: Draft; 
       </header>
 
       <div className="mg-body">
-        <nav className="mg-tools" aria-label="그리기 도구">
-          {TOOLS.map(([k, t, d, key]) => <button key={k} type="button" aria-pressed={tool === k} title={key ? `${t} (${key})` : t} onClick={() => setTool(k)}><Ic d={d} /><span>{t}</span></button>)}
-          <i className="mg-sep" aria-hidden="true" />
-          <button type="button" title="반복 단위를 좌우로 뒤집습니다" onClick={() => set({ cells: flipUnit(m) })}><Ic d="M12 3v18M9 7 4 12l5 5V7zM15 7l5 5-5 5V7z" /><span>반전</span></button>
-          <button type="button" title="판 전체를 반복 단위로 채웁니다" onClick={() => set({ cells: tileBoard(m) })}><Ic d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /><span>반복</span></button>
-          <button type="button" aria-expanded={lib} title="무늬 엔진의 배색 무늬를 불러옵니다" onClick={() => setLib(v => !v)}><Ic d="M5 4h11l3 3v13H5zM8 10h8M8 14h8M8 18h5" /><span>기본 무늬</span></button>
-          {lib && (
-            <div className="mg-lib" role="dialog" aria-label="기본 무늬">
-              <p>무늬 엔진의 배색 무늬입니다. 불러온 뒤 고쳐 그릴 수 있습니다.</p>
-              {boards.map(b => <button key={b.id} type="button" onClick={() => loadBoard(b)}><Mini b={b} pal={[m.palette[0].hex, m.palette[1]?.hex ?? MOTIF_INKS[0].hex, m.palette[2]?.hex ?? MOTIF_INKS[1].hex]} />{b.ko}</button>)}
-              {!boards.length && <p>불러올 배색 무늬가 없습니다.</p>}
-            </div>
-          )}
-        </nav>
-
+        <nav className="mg-tools" aria-label="그리기 도구">{toolButtons}{libList}</nav>
         <main className="mg-mid">
-          <div className="mg-board" ref={box} onWheel={onWheel}>
-            <canvas ref={cv} className={"mg-cv is-" + tool} style={{ width: size[0], height: size[1], touchAction: "none" }} tabIndex={0}
-              aria-label={`칸 판, 가로 ${m.W}칸 세로 ${m.H}칸`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
-          </div>
+          {boardEl}
           <p className="mg-guide">칸 비율은 지금 실과 바늘의 게이지(10cm에 {s10}코 × {r10}단)에 맞춰져 있습니다. 칸을 눌러 색을 칠합니다.</p>
         </main>
-
         <aside className="mg-side">
-          <section aria-labelledby="mgPal"><h3 id="mgPal">PALETTE</h3>
-            <div className="mg-pal" role="radiogroup" aria-label="칠할 색">
-              {m.palette.map((c, i) => (
-                <div key={i} className={"mg-col" + (ink === i && tool !== "erase" ? " is-on" : "")}>
-                  <button type="button" role="radio" aria-checked={ink === i && tool !== "erase"} className="mg-dot" aria-label={`${c.name || ROLE(i)}로 칠하기`} title="이 색으로 칠하기" style={{ background: c.hex }} onClick={() => { setInk(i); setTool("paint"); }} />
-                  <span className="mg-colname"><small>{ROLE(i)}</small><input aria-label={`${ROLE(i)} 이름`} value={c.name} maxLength={8} onChange={e => { const pal = m.palette.slice(); pal[i] = { ...c, name: e.target.value }; setM({ ...m, palette: pal }); }} /></span>
-                  <span className="mg-n">{counts[i]}칸<small>약 {yarn[i] ?? 0}m</small></span>
-                  <label className="mg-change" title="색 바꾸기 - 같은 색 칸이 한 번에 바뀝니다">바꾸기<input type="color" aria-label={`${ROLE(i)} 색 바꾸기`} value={c.hex} onChange={e => { const pal = m.palette.slice(); pal[i] = { ...c, hex: e.target.value.toUpperCase() }; set({ palette: pal }); }} /></label>
-                  {i > 0 ? <button type="button" className="mg-del" aria-label={`${c.name || ROLE(i)} 빼기`} title="이 색 빼기 (칸은 바탕이 됩니다)" onClick={() => { const pal = m.palette.filter((_, k) => k !== i); set({ palette: pal, cells: m.cells.map(v => (v === i ? 0 : v > i ? v - 1 : v)) }); setInk(Math.min(ink, pal.length - 1)); }}><Ic d="M7 7l10 10M17 7 7 17" /></button> : <i className="mg-del" aria-hidden="true" />}
-                </div>
-              ))}
-            </div>
-            {m.palette.length < 8 && <button type="button" className="mg-add" onClick={() => { const n = MOTIF_INKS[(m.palette.length - 1) % MOTIF_INKS.length]; set({ palette: [...m.palette, { ...n }] }); setInk(m.palette.length); setTool("paint"); }}>색 더하기</button>}
-          </section>
-
-          <section aria-labelledby="mgRep"><h3 id="mgRep">REPEAT</h3>
-            <Seg label="가로" value={m.across} options={[["once", "한 번"], ["all", "끝까지"]]} onPick={v => set({ across: v })} />
-            <Seg label="세로" value={m.up} options={[["once", "한 번"], ["all", "끝까지"]]} onPick={v => set({ up: v })} />
-            <Seg label="대칭" value={m.mirror} options={[["none", "없음"], ["lr", "좌우"], ["ud", "상하"]]} onPick={v => set({ mirror: v })} />
-          </section>
-
-          <section aria-labelledby="mgWhere"><h3 id="mgWhere">WHERE</h3>
-            <Seg label="부품" value={parts.some(p => p[0] === m.part) ? m.part : "all"} options={parts} onPick={v => set({ part: v })} />
-            <Seg label="위치" value={m.at} options={[["bottom", "아래"], ["middle", "가운데"], ["top", "위"]]} onPick={v => set({ at: v })} />
-          </section>
-
-          <section aria-labelledby="mgPv"><h3 id="mgPv">PREVIEW</h3>
-            <canvas ref={pv} className="mg-pv" style={{ width: 240, height: 130 }} aria-label="작품에 놓인 모습" />
-            <p className="mg-note">3D에는 칸 색이 그대로 입혀집니다.</p>
-            {note && <p className="mg-note is-fit" role="status">{note}</p>}
-          </section>
+          <section aria-labelledby="mgPal"><h3 id="mgPal">PALETTE</h3>{paletteEl}</section>
+          <section aria-labelledby="mgRep"><h3 id="mgRep">REPEAT</h3>{repeatEl}</section>
+          <section aria-labelledby="mgWhere"><h3 id="mgWhere">WHERE</h3>{whereEl}</section>
+          <section aria-labelledby="mgPv"><h3 id="mgPv">PREVIEW</h3>{previewEl}{noteEl}</section>
         </aside>
       </div>
 
       <footer className="mg-strip" aria-live="polite">
         <b className="mg-row">[{strip.label}]</b>
         <span className="mg-dir">{strip.dir}</span>
-        <span className="mg-seq">{strip.gr.times ? <>{chip(strip.gr.head)}<span className="mg-group">[{chip(strip.gr.unit)}]</span><em>× {strip.gr.times}</em>{chip(strip.gr.tail)}</> : chip(strip.gr.head)}</span>
+        {seqEl}
         <span className="mg-sum">총 {strip.seq.length}코 · {m.palette.map((c, i) => strip.per[i] ? `${c.name || ROLE(i)} ${strip.per[i]}` : "").filter(Boolean).join(" · ")}<i aria-hidden="true">|</i>높이 {heightCm}cm</span>
       </footer>
     </div>
