@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Draft } from "@/lib/types";
 import type { Plan } from "@/lib/pattern";
-import { blankMotif, boardCounts, fitNote, flipUnit, frontCol, groupSeq, lineCells, MOTIF_H, MOTIF_INKS, MOTIF_W, motifParts, per10, periodOf, pictureDims, placeMotif, repOf, resized, ROLE, shownCells, tileBoard, unitCell, worked, roundPart, type Motif, type MotifColor } from "@/lib/motif";
+import { blankMotif, boardCounts, fitNote, flipUnit, frontCol, pictureParts, pictureRange, groupSeq, lineCells, MOTIF_H, MOTIF_INKS, MOTIF_W, motifParts, per10, periodOf, pictureDims, placeMotif, repOf, resized, ROLE, shownCells, tileBoard, unitCell, worked, roundPart, type Motif, type MotifColor } from "@/lib/motif";
 import { PATTERNS, PICTURES, sampleCells, type Sample } from "@/lib/motifSamples";
 import { STITCH_PATTERNS } from "@/lib/stitchPatterns";
 import { chartFor } from "@/lib/stitchCharts";
@@ -210,7 +210,7 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
   const set = (p: Partial<Motif>) => commit({ ...m, ...p });
   const pic = m.kind === "picture", fc = pic ? frontCol(pp, m.part, draft.item) : null;
   // 반복 무늬 | 그림 (Kim: 반복되는 무늬 말고 그냥 그림도): a picture's board is the part itself, what was drawn kept
-  const toPicture = (part = m.part, base: Motif = m): Motif => { const [W, H] = pictureDims(pp, part); return { ...base, part, kind: "picture", W, H, cells: resized({ ...base, cells: shownCells(base) }, W, H), rep: [0, 0, W, H], across: "once", up: "once", mirror: "none" }; };
+  const toPicture = (part0 = m.part, base: Motif = m): Motif => { const part = pictureParts(pp, draft.item).some(q => q[0] === part0) ? part0 : (pictureParts(pp, draft.item).find(q => q[0] === "body") ?? pictureParts(pp, draft.item)[0] ?? ["all"])[0]; const [W, H] = pictureDims(pp, part); return { ...base, part, kind: "picture", W, H, cells: resized({ ...base, cells: shownCells(base) }, W, H), rep: [0, 0, W, H], across: "once", up: "once", mirror: "none" }; };
   const toRepeat = (base: Motif = m): Motif => { const W = Math.min(base.W, 60), H = Math.min(base.H, 40), small = base.W > 60 || base.H > 40; return { ...base, kind: "repeat", ...(small ? { W: MOTIF_W, H: MOTIF_H, cells: resized(base, MOTIF_W, MOTIF_H) } : { W, H }), rep: [0, 0, Math.min(8, small ? MOTIF_W : W), Math.min(8, small ? MOTIF_H : H)], across: "all", up: "all" }; };
   const setPart = (part: string) => commit(pic ? toPicture(part) : { ...m, part });
   // a sample's colours found in the palette (or added to it): its colour numbers -> the palette's
@@ -253,9 +253,9 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
 
   // ---- the bottom strip: the picked row as it is worked on the piece (or as drawn, outside the unit)
   const strip = (() => {
-    const inUnit = pic ? row < placed.span.length : row >= r0 && row < r0 + uh;
+    const inUnit = pic ? row < m.H && row + placed.up.start < placed.span.length : row >= r0 && row < r0 + uh;
     let seq: number[], label: string, dir: string;
-    const j = pic ? (inUnit && placed.rows[placed.span[row]] ? row : -1) : inUnit ? placed.span.findIndex((_, k) => k - placed.up.start >= 0 && (k - placed.up.start) % uh === row - r0 && (k - placed.up.start) < placed.up.reps * uh) : -1;
+    const j = pic ? (inUnit && placed.rows[placed.span[row + placed.up.start]] ? row + placed.up.start : -1) : inUnit ? placed.span.findIndex((_, k) => k - placed.up.start >= 0 && (k - placed.up.start) % uh === row - r0 && (k - placed.up.start) < placed.up.reps * uh) : -1;
     if (j >= 0) {
       const ri = placed.span[j], r = pp.rows[ri], rr = placed.rows[ri]!, round = roundPart(r.part);
       seq = worked(rr, round, j); label = r.label; dir = round || j % 2 === 0 ? "오른쪽에서 왼쪽으로" : "왼쪽에서 오른쪽으로";
@@ -317,7 +317,7 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
   const step = (label: string, v: number, d: (k: number) => void) => <span className="mg-step"><button type="button" aria-label={`${label} 줄이기`} onClick={() => d(-1)}>−</button><b>{v}</b><button type="button" aria-label={`${label} 늘리기`} onClick={() => d(1)}>+</button></span>;
   const repeatEl = <>
     <Seg label="방식" value={pic ? "picture" : "repeat"} options={[["repeat", "반복 무늬"], ["picture", "그림"]]} onPick={v => { if (v === "picture" && !pic) commit(toPicture()); if (v === "repeat" && pic) commit(toRepeat()); }} />
-    {pic ? <p className="mg-note">판이 이 부품 전체({m.W}코 × {m.H}단)입니다. 칸 하나가 그 자리의 한 코가 되고, 한 번만 들어갑니다.</p> : <>
+    {pic ? <p className="mg-note">{(r => `판은 이 부품에서 코 수가 같은 ${r.from + 1}~${r.from + r.len}째 단(${r.n}코 × ${r.len}단)입니다. 칸 하나가 그 자리의 한 코가 되고, 한 번만 들어갑니다.`)(pictureRange(pp, m.part))}</p> : <>
       <div className="mg-segrow"><span>단위</span><span className="mg-unit">{step("반복 단위 너비", uw, k => unitSize(k, 0))}코 ×{step("반복 단위 높이", uh, k => unitSize(0, k))}단</span></div>
       <Seg label="가로" value={m.across} options={[["once", "한 번"], ["all", "끝까지"]]} onPick={v => set({ across: v })} />
       <Seg label="세로" value={m.up} options={[["once", "한 번"], ["all", "끝까지"]]} onPick={v => set({ up: v })} />
@@ -325,7 +325,7 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
     </>}
   </>;
   const whereEl = <>
-    <Seg label="부품" value={parts.some(p => p[0] === m.part) ? m.part : "all"} options={parts} onPick={setPart} />
+    <Seg label="부품" value={(pic ? pictureParts(pp, draft.item) : parts).some(p => p[0] === m.part) ? m.part : "all"} options={pic ? pictureParts(pp, draft.item) : parts} onPick={setPart} />
     {!pic && <Seg label="위치" value={m.at} options={[["bottom", "아래"], ["middle", "가운데"], ["top", "위"]]} onPick={v => set({ at: v })} />}
   </>;
   const guide = pic ? `그림은 이 부품의 코와 단 그대로 놓입니다${fc != null ? " (점선이 앞 가운데)" : ""}. 칸 비율은 지금 게이지(10cm에 ${s10}코 × ${r10}단)입니다.`

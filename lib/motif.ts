@@ -113,15 +113,26 @@ export interface Placed {
  *  a worn piece's - a hat, a hood, a top, a sock - at the back (half way round) */
 export const frontOf = (item?: string | null) => (item && WORN.has(item) ? .5 : .25);
 const WORN = new Set(["knitfold", "knittop", "buckethat", "motifhat", "hoodscarf", "earflap", "kerchief", "bonnet", "bustier", "halter", "balaclava", "motifscarf", "bigsocks"]);
-/** 그림: the board as big as the part - its widest row's stitches by its rows (kept to what a board can hold) */
+/** 그림 (Kim: 코 수 같은 것 고려해서 적용 가능한 범위만큼): a picture stands on rows of one stitch count - the longest
+ *  run of the part's rows that keep their count (a bag's body, not its bottom, whose rounds widen): where it starts
+ *  among the part's rows, how many, their stitches */
+export function pictureRange(pp: Plan, part: string): { from: number; len: number; n: number } {
+  const span = spanRows(pp, part), n = span.map(i => Math.round(pp.rows[i].n));
+  let best = { from: 0, len: span.length ? 1 : 0, n: n[0] ?? 0 };
+  for (let a = 0; a < n.length;) { let b = a; while (b + 1 < n.length && n[b + 1] === n[a]) b++; if (b - a + 1 > best.len) best = { from: a, len: b - a + 1, n: n[a] }; a = b + 1; }
+  return best;
+}
+/** the parts a picture can go on: those with at least a few rows of one count */
+export const pictureParts = (pp: Plan, item?: string | null) => motifParts(pp, item).filter(([k]) => pictureRange(pp, k).len >= 4);
+/** 그림: the board as big as that run - its stitches by its rows (kept to what a board can hold) */
 export function pictureDims(pp: Plan, part: string): [number, number] {
-  const span = spanRows(pp, part);
-  return [Math.max(4, Math.min(240, ...span.map(i => Math.round(pp.rows[i].n)))), Math.max(2, Math.min(200, span.length))];
+  const r = pictureRange(pp, part);
+  return [Math.max(4, Math.min(240, r.n)), Math.max(2, Math.min(200, r.len))];
 }
 /** 그림 on a part worked round: the column of the front's middle (to draw it where it will be seen), else null */
 export function frontCol(pp: Plan, part: string, item?: string | null): number | null {
-  const span = spanRows(pp, part), round = span.filter(i => roundPart(pp.rows[i].part)).length > span.length / 2;
-  return round ? Math.round(pictureDims(pp, part)[0] * frontOf(item)) : null;
+  const span = spanRows(pp, part), r = pictureRange(pp, part), ri = span[r.from];
+  return ri != null && roundPart(pp.rows[ri].part) ? Math.round(pictureDims(pp, part)[0] * frontOf(item)) : null;
 }
 /** a board made the size of another (a picture moved to another part): what fits is kept, from the first stitch and row */
 export function resized(m: Motif, W: number, H: number): number[] {
@@ -148,17 +159,17 @@ export function placeMotif(m: Motif, pp: Plan, item?: string | null): Placed {
   return { rows, span, up, ref, counts, total };
 }
 
-/** 그림: the board's row j on the part's row j, its column i on the row's stitch i (chart order) */
+/** 그림: the board's row j on the run's row j (pictureRange), its column i on the row's stitch i (chart order) */
 function placePicture(m: Motif, pp: Plan): Placed {
-  const span = spanRows(pp, m.part), rows: (number[] | null)[] = pp.rows.map(() => null), counts = new Array<number>(m.palette.length).fill(0);
+  const span = spanRows(pp, m.part), from = pictureRange(pp, m.part).from, rows: (number[] | null)[] = pp.rows.map(() => null), counts = new Array<number>(m.palette.length).fill(0);
   let total = 0;
-  span.forEach((ri, j) => {
-    const n = Math.max(0, Math.round(pp.rows[ri].n)); total += n;
-    if (j >= m.H) { counts[0] += n; return; }
+  span.forEach((ri, k) => {
+    const n = Math.max(0, Math.round(pp.rows[ri].n)), j = k - from; total += n;
+    if (j < 0 || j >= m.H) { counts[0] += n; return; }
     const row = Array.from({ length: n }, (_, i) => (i < m.W ? m.cells[j * m.W + i] ?? 0 : 0));
     if (row.some(v => v > 0)) { rows[ri] = row; row.forEach(c => { counts[c] = (counts[c] ?? 0) + 1; }); } else counts[0] += n;
   });
-  return { rows, span, up: { R: span.length, reps: 1, start: 0 }, ref: null, counts, total };
+  return { rows, span, up: { R: span.length, reps: 1, start: from }, ref: null, counts, total };
 }
 
 /** the line under the board when the repeat does not divide the round (Kim's words) */

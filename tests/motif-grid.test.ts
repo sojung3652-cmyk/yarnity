@@ -187,3 +187,20 @@ describe("그림 · 반복 칸 · 샘플 (Kim: 앞판에 토끼, 찍으면 다�
     for (const s of [...PICTURES, ...PATTERNS]) { const c = sampleCells(s); expect(Math.max(...c.cells)).toBeLessThanOrEqual(s.colors.length); expect(c.cells.some(v => v > 0)).toBe(true); }
   });
 });
+
+describe("그림: only rows of one stitch count (Kim: 코 수 같은 것 고려해서 적용 가능한 범위만큼)", () => {
+  it("on the whole bag the picture stands on the body's even rows, not the widening bottom", async () => {
+    const { pictureRange, pictureDims, pictureParts } = await import("@/lib/motif");
+    const pp = plan(bag), r = pictureRange(pp, "all");
+    expect(r.len).toBeGreaterThanOrEqual(4);
+    const [W, H] = pictureDims(pp, "all"); expect([W, H]).toEqual([r.n, r.len]);
+    expect(pictureParts(pp).map(p => p[0])).not.toContain("bottom");
+    const m: Motif = { ...blankMotif("#EFE6D4", G, W, H), part: "all", kind: "picture", rep: [0, 0, W, H] };
+    m.cells[0] = 1;
+    const placed = placeMotif(m, pp);
+    // every row the picture stands on has the run's count; the widening rounds (another count) are left out
+    placed.span.slice(r.from, r.from + r.len).forEach(i => expect(Math.round(pp.rows[i].n)).toBe(r.n));
+    pp.rows.forEach((x, i) => { if (Math.round(x.n) !== r.n) expect(placed.rows[i]).toBeNull(); });
+    expect(placed.rows[placed.span[r.from]]![0]).toBe(1);
+  });
+});
