@@ -350,6 +350,20 @@ export function coasterForm(cp: CoasterPlan): { shape: Extract<YarnShape, { kind
     const cols = r.pts.some(v => v.col != null) ? r.pts.map(v => v.col ?? r.color) : undefined;
     courses.push({ p: flat(r.pts), closed: true, on: last, cen, ci: r.color, ty: r.pts.map(v => TY[v.t]), ...(cols ? { cols } : {}) }); bands.push(r.step); last = courses.length - 1;
   }
+  // (Kim: 코는 그 전 코와 다음 코와 이어져 있어야 해) a star point's rows are one strand: each row's last stitch goes up
+  // its turning chain to the next row's first, and from the tip the yarn comes down the side in slip stitches to
+  // the next point's first stitch - drawn as the yarn between them
+  const pts = cp.rounds.filter(r => r.rows).map(r => r.rows!.pieces), nP = pts[0]?.length ?? 0;
+  for (let q = 0; q < nP; q++) for (let k = 0; k < pts.length; k++) {
+    const row = pts[k][q], a = row[row.length - 1], next = k + 1 < pts.length ? pts[k + 1][q][0] : pts[0][(q + 1) % nP]?.[0];
+    if (!a || !next) continue;
+    const r = Math.hypot(a.x, a.y) || 1;
+    if (k + 1 < pts.length) { courses.push({ p: flat([a, { x: (a.x + next.x) / 2 + (a.x / r) * .15, y: (a.y + next.y) / 2 + (a.y / r) * .15 }, next]), on: -1, cen, ci: 0 }); bands.push(2); continue; }
+    // down the side towards the next point: the end of every row on that side, a little outside it
+    const c0 = Math.atan2(row[0].y, row[0].x), sx = -Math.sin(c0), sy = Math.cos(c0), side: { x: number; y: number }[] = [a];
+    for (let j = pts.length - 2; j >= 0; j--) { const rw = pts[j][q]; let e = rw[0]; for (const v of rw) if (v.x * sx + v.y * sy > e.x * sx + e.y * sy) e = v; side.push({ x: e.x + sx * .2, y: e.y + sy * .2 }); }
+    side.push(next); courses.push({ p: flat(side), on: -1, cen, ci: 0 }); bands.push(3);
+  }
   let h = 5381; for (const c of courses) for (const v of c.p) h = ((h * 33) ^ Math.round(v * 100)) >>> 0;
   for (const c of courses) if (c.cols) for (const v of c.cols) h = ((h * 33) ^ v) >>> 0;
   return { shape: { kind: "form", key: "coaster|" + cp.kind + "|" + h.toString(36), courses, size: [cp.widthCm, cp.heightCm, null] },

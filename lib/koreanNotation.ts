@@ -185,13 +185,15 @@ export function rowToks(raw: Plan, p: PlanInput, i: number): { toks: Tok[]; end:
   // ---- a painted picture: its rows as they are, the holes as chains
   if (p.paint) {
     if (r.part === "start") return { toks: [{ t: "ch", n: Math.max(1, r.n - 1), kind: "base" }], end: "base" };
-    const first = r.how.startsWith("두 번째 사슬부터"), body = r.how.replace(/^두 번째 사슬부터 /, "").replace(/^사슬 1, 뒤집어서 /, "");
-    const lead = body.match(/^(\d+번째 코부터): /), toks: Tok[] = [turnT, ...(first ? [] : [note("뒤집어서")]), ...(lead ? [note(lead[1])] : [])];
+    // (every row joined to the one before: slip stitches across to where it starts, or more chains to work back along)
+    const pr = r.pr ?? { parts: r.how.replace(/^두 번째 사슬부터 /, "").replace(/^사슬 1, 뒤집어서 /, "").split(", "), slip: 0, chain: 0, left: 0, more: 0 }, first = r.no === 1;
+    const toks: Tok[] = first ? [turnT] : pr.slip ? [note("뒤집어서"), { t: "sl", n: pr.slip }, turnT] : pr.chain ? [{ t: "ch", n: pr.chain, kind: "turn" }, note("뒤집어서 둘째 사슬부터")] : [turnT, note("뒤집어서")];
     let holes = 0;
-    for (const part of body.replace(/^\d+번째 코부터: /, "").split(", ")) {
+    for (const part of pr.parts) {
       const h = part.match(/^사슬 (\d+)코 \(구멍\)$/), s = part.match(/^(색 \d+로 )?(.+?) (\d+)$/);
       if (h) { toks.push(sp(Number(h[1]))); holes += Number(h[1]); } else if (s) toks.push(...st(Number(s[3]), s[2], s[1]?.trim()));
     }
+    if (pr.left) toks.push(note(`남은 ${pr.left}코는 뜨지 않고 둡니다`)); else if (pr.more) toks.push(note(`끝의 ${pr.more}코는 바로 앞 코의 다리에 이어 뜹니다`));
     return { toks, end: holes ? "split" : "count" };
   }
   // ---- a drawn shape: rounds that follow the drawing

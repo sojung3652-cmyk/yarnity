@@ -408,7 +408,7 @@ function star(s: CoasterSpec, a: number, g: Gauge): CRound[] {
     rounds.push({ no: B, step: 1, n: last, prev: prevN, groups, pts, color: 0, ...flatQ(last, prevN, pts, g), why: `${prevN} + 늘림 ${last - prevN} = ${last} · 뾰족 ${n}개가 ${u}코씩 차지하도록 맞춥니다` });
   }
   // the points' rows: the same on every point
-  let c = u;
+  let c = u; const rowsTot = rowsFor(u);
   for (let k = 1; c >= 1; k++) {
     const dec = k > 1 && (k - 1) % every === 0 && c > 1, nc = dec ? c - 2 : c, groups: CG[] = [], pieces: CPt[][] = [];
     if (dec && nc === 1) groups.push({ into: 3, w: [["sc", 1]] });
@@ -416,7 +416,11 @@ function star(s: CoasterSpec, a: number, g: Gauge): CRound[] {
     else for (let j = 0; j < nc; j++) groups.push({ into: 1, w: [["sc", 1]] });
     for (let q = 0; q < n; q++) {
       const c0 = -Math.PI / 2 + (q + .5) * TAU / n, ux = Math.cos(c0), uy = Math.sin(c0), vx = -uy, vy = ux, d = rad + k * g.h * .96, row: CPt[] = [];
-      for (let j = 0; j < nc; j++) { const o = (j - (nc - 1) / 2) * g.w * (k % 2 ? 1 : -1); row.push({ x: ux * d + vx * o, y: uy * d + vy * o, t: "sc" }); }
+      // (Kim: 계단식은 말이 안 된다 - the stitches are joined to the ones before and after, so the point's two sides
+      // are straight lines from its base to its tip: each row as wide as the triangle is at its height, its
+      // stitches drawn together where a row keeps its count and the sides come in)
+      const wide = u * g.w * Math.max(.1, 1 - (k - 1) / Math.max(1, rowsTot)), gap = Math.max(g.w * .45, Math.min(g.w, wide / nc));
+      for (let j = 0; j < nc; j++) { const o = (j - (nc - 1) / 2) * gap * (k % 2 ? 1 : -1); row.push({ x: ux * d + vx * o, y: uy * d + vy * o, t: "sc" }); }
       pieces.push(row);
     }
     rounds.push({ no: B + k, label: `뾰족 ${k}줄`, step: 2, n: nc, prev: k === 1 ? u : c, groups, rows: { pieces, turn: k > 1 }, pts: pieces.flat(), color: 0, got: 0, ref: 0, q: null,

@@ -757,6 +757,31 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
           }
           flush();
         }
+        // (Kim: 코는 그 전 코와 다음 코와 이어져 있어야 해) the rows are one strand: the first worked from the right
+        // along the chain, then turning - each row's last stitch goes up its turning chain to the next row's first,
+        // across the row below in slip stitches where the next row starts further in (lib/pattern planPaint says so)
+        if (!g.turn) {
+          const span = (j: number) => { let a = -1, b = -1; for (let i = 0; i < W; i++) if (id[j * W + i] >= 0) { if (a < 0) a = i; b = i; } return a < 0 ? null : [a, b] as const; };
+          const painted: number[] = []; for (let j = 0; j < H; j++) if (span(j)) painted.push(j);
+          // a row one stitch shorter or longer at an end than the row below: its end stitch leans onto the one
+          // below (a decrease or an increase pulls it so), so the edge is a straight slant, not a stair
+          const ends = painted.map(j => span(j)!);
+          painted.forEach((j, k) => {
+            if (!k || painted[k - 1] !== j - 1) return;
+            const [a, b] = ends[k], [pa, pb] = ends[k - 1];
+            if (Math.abs(a - pa) === 1) P[id[j * W + a]].x += (pa - a) * ex / 2;
+            if (Math.abs(b - pb) === 1 && b !== a) P[id[j * W + b]].x += (pb - b) * ex / 2;
+          });
+          painted.forEach((j, k) => {
+            const j2 = painted[k + 1]; if (j2 == null) return;
+            const s1 = span(j)!, s2 = span(j2)!, left = k % 2 === 0, i1 = left ? s1[0] : s1[1], i2 = left ? s2[0] : s2[1];
+            const A = P[id[j * W + i1]], B = P[id[j2 * W + i2]], out = (left ? -1 : 1) * ex * .45;
+            const x0 = left ? Math.min(A.x, B.x) + out : Math.max(A.x, B.x) + out, mid = A.clone().lerp(B, .5);
+            const pts = [A.clone(), new THREE.Vector3(A.x + out, mid.y, mid.z), new THREE.Vector3(x0, mid.y, mid.z), new THREE.Vector3(B.x + out * .5, mid.y, mid.z), B.clone()];
+            const idx = pts.map(q => { P.push(q); return P.length - 1; });
+            C.push({ idx, closed: false, bot: null, ci: g.cells[Math.min(g.H - 1, Math.floor((j2 + .5) / H * g.H)) * g.W + Math.min(g.W - 1, Math.floor((i2 + .5) / W * g.W))] });
+          });
+        }
       });
       return { ex, ey };
     };

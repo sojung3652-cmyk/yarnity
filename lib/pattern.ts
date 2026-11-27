@@ -350,6 +350,9 @@ export interface Row {
   /** the round the side's crease is worked on (꺾임선), and the rounds of a rolled edge (볼록 테두리) */
   crease?: "back" | "front";
   bulge?: true;
+  /** a painted picture's row (planPaint): its stitches in the order worked, and how it joins the row before -
+   *  slip stitches across to its first stitch, or chains (with the turning one) to work back along - and its far end */
+  pr?: { parts: string[]; slip: number; chain: number; left: number; more: number };
   /** written for three sizes at once (lib/sizes multiSized): the three counts, S M L */
   nSizes?: [number, number, number];
   /** a shaped coaster's round (lib/coasterShapes): what is worked into each stitch of the round before - the
@@ -504,25 +507,32 @@ export function planFree(p: PlanInput): Plan {
 export const COLOR_SWAP = "색이 바뀌는 코 앞: 앞 코의 마지막 고리를 빼기 직전에 다음 색으로 바꿉니다. 쓰지 않는 색은 안에 감싸서 함께 가져갑니다.";
 export function planPaint(p: PlanInput): Plan {
   const g = gauge(p), f = p.paint as PaintShape, { W, H } = paintSize(f, g), m = paintMask(f, W, H), multi = f.palette.length > 1;
-  const rows: Row[] = []; let span = 0, first = true, last = 0;
+  const rows: Row[] = []; let span = 0, first = true, last = 0, k = 0, pa = 0, pb = 0;
   for (let rr = 0; rr < H; rr++) {
     const row = m.slice(rr * W, rr * W + W), a = row.findIndex(c => c >= 0); if (a < 0) continue;
     let b = W - 1; while (row[b] < 0) b--;
-    const parts: string[] = []; let n = 0, cnt: Record<number, number> = {};
-    for (let i = a; i <= b;) {
-      let j = i; while (j + 1 <= b && row[j + 1] === row[i]) j++;
-      const len = j - i + 1;
-      if (row[i] < 0) parts.push(`사슬 ${len}코 (구멍)`);
-      else { parts.push(`${multi ? `색 ${row[i] + 1}로 ` : ""}짧은뜨기 ${len}`); n += len; cnt[row[i]] = (cnt[row[i]] ?? 0) + len; }
-      i = j + 1;
+    // (Kim: 모든 코는 도안상의 그 전 코와 다음 코와 이어져 있어야 해) a row is written as it is worked - the first
+    // along the chain from the right, then turning each time - and says how the yarn gets to its first stitch
+    // (slip stitches across, or more chains to work back along) and what is left at its far end
+    const fromRight = k % 2 === 0, runs: [number, number][] = [];
+    for (let i = a; i <= b;) { let j = i; while (j + 1 <= b && row[j + 1] === row[i]) j++; runs.push([row[i], j - i + 1]); i = j + 1; }
+    if (fromRight) runs.reverse();
+    const parts: string[] = []; let n = 0; const cnt: Record<number, number> = {};
+    for (const [c, len] of runs) {
+      if (c < 0) parts.push(`사슬 ${len}코 (구멍)`);
+      else { parts.push(`${multi ? `색 ${c + 1}로 ` : ""}짧은뜨기 ${len}`); n += len; cnt[c] = (cnt[c] ?? 0) + len; }
     }
     const top = Number(Object.entries(cnt).sort((x, y) => y[1] - x[1])[0][0]);
     if (first) { span = b - a + 1; rows.push({ part: "start", n: span + 1, how: `사슬 ${span + 1}코`, why: `첫 단의 폭 ${span}코, 기둥 사슬 1코 더` + (f.pieces === 2 ? " · 같은 모양으로 2장을 떠서 옆과 아래를 잇습니다" : ""), inc: 0 } as Row); }
-    const lead = first ? "" : `${a + 1}번째 코부터: `;
+    // where it starts against where the row before ended (the same side), and its far end against that row's
+    const d = first ? 0 : fromRight ? pb - b : a - pa, e = first ? 0 : fromRight ? pa - a : b - pb;
+    const pr = { parts, slip: d > 0 ? d : 0, chain: d < 0 ? -d + 1 : 0, left: e < 0 ? -e : 0, more: e > 0 ? e : 0 };
+    const head = first ? "두 번째 사슬부터 " : pr.slip ? `뒤집어서 빼뜨기 ${pr.slip}코로 건너가고, 사슬 1, ` : pr.chain ? `사슬 ${pr.chain}코를 떠서 뒤집고, 둘째 사슬부터 ` : "사슬 1, 뒤집어서 ";
+    const tail = pr.left ? ` · 남은 ${pr.left}코는 뜨지 않고 둡니다` : pr.more ? ` · 끝의 ${pr.more}코는 바로 앞 코의 다리에 이어 뜹니다` : "";
     // 두 색 그림 넣기 (Kim): a row that changes colour says how, before the stitch where it does
-    const swaps = multi ? row.slice(a, b + 1).filter(c => c >= 0).reduce((k, c, i, arr) => k + (i && arr[i - 1] !== c ? 1 : 0), 0) : 0;
-    rows.push({ part: "rows", n, how: (first ? "두 번째 사슬부터 " : `사슬 1, 뒤집어서 ${lead}`) + parts.join(", "), why: `이 단 ${n}코` + (swaps ? ` · 색 바꿈 ${swaps}번 · ${COLOR_SWAP}` : ""), inc: 0, ...(f.palette[top] ? { color: f.palette[top] } : {}) } as Row);
-    first = false; last = n;
+    const swaps = multi ? runs.filter(([c]) => c >= 0).length - 1 : 0;
+    rows.push({ part: "rows", n, how: head + parts.join(", ") + tail, pr, why: `이 단 ${n}코` + (pr.slip ? ` · 앞 단보다 ${pr.slip}코 안쪽에서 시작하므로 빼뜨기로 건너갑니다 (빼뜨기는 코 수에 넣지 않습니다)` : pr.chain ? ` · 앞 단보다 ${pr.chain - 1}코 바깥에서 시작하므로 사슬을 더 떠서 그 위에 뜹니다` : "") + (swaps > 0 ? ` · 색 바꿈 ${swaps}번 · ${COLOR_SWAP}` : ""), inc: 0, ...(f.palette[top] ? { color: f.palette[top] } : {}) } as Row);
+    first = false; last = n; k++; pa = a; pb = b;
   }
   if (!rows.length) rows.push({ part: "start", n: 2, how: "사슬 2코", why: "그린 곳이 없습니다", inc: 0 } as Row);
   labelFlat(rows);

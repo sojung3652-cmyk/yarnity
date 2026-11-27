@@ -149,3 +149,24 @@ describe("기존 코스터는 그대로", () => {
     expect(sq.rows[0].how).toMatch(/^사슬 /);
   });
 });
+
+describe("모든 코는 그 전 코와 다음 코와 이어집니다 (Kim): rows worked back and forth", () => {
+  // a 6 x 4 picture (top row first): from the bottom, row 1 cells 0-5, row 2 cells 2-5, row 3 cells 0-3, row 4 cells 2-3
+  const paint = { gw: 6, gh: 4, cells: ["..00..", "0000..", "..0000", "000000"].join(""), palette: ["#F3DE98"], wCm: 6 * .57, hCm: 4 * .6 };
+  const p = { ...base, object: "rows" as const, item: "dishcloth", a: 6, b: 4, paint } as PlanInput;
+  it("each row says how the yarn gets to its first stitch and what is left at its far end", () => {
+    const rows = plan(p).rows.filter(r => r.part === "rows"), ko = withKorean(plan(p), p).rows.filter(r => r.part === "rows");
+    // row 1 along the chain from the right; row 2 from the left starts 2 in: slip stitches across
+    expect(rows[1].pr).toMatchObject({ slip: 2, chain: 0 });
+    expect(rows[1].how).toMatch(/^뒤집어서 빼뜨기 2코로 건너가고, 사슬 1, /);
+    // row 3 from the right: the row below ended at its right end (cell 5), this one starts at cell 3 - 2 in again
+    expect(rows[2].pr).toMatchObject({ slip: 2 });
+    // its far (left) end reaches 2 further out than row 2's: made on the last stitch's legs
+    expect(rows[2].pr!.more).toBe(2);
+    // row 4 from the left: cells 2-3 against row 3's 0-3 - 2 in; its right end is row 3's
+    expect(rows[3].pr).toMatchObject({ slip: 2, left: 0 });
+    // the counts are the painted cells, the slip stitches are not counted; the Korean words end on the same count
+    expect(rows.map(r => r.n)).toEqual([6, 4, 4, 2]);
+    ko.forEach((r, i) => { const read = readKorean(`${r.label} ${r.how}`)!; expect(read.total?.n).toBe(rows[i].n); });
+  });
+});
