@@ -10,6 +10,7 @@
 // Editing a saved work: /new?edit=<id> opens step 3 (every input) prefilled; "도안 보기" overwrites that work (its
 // knitting progress restarts if the pattern changed - the old row position would no longer match).
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useApp } from "@/components/AppProvider";
@@ -287,7 +288,22 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
     else if (s === "circle" && item.ovalDefault) { d.a = item.defaults.a; }
     else if (s !== "circle" && item.kind === "base-body" && draft.b >= draft.a) d.b = Math.max(4, draft.a - 5);
     const nd = { ...draft, ...d }; setDraft(nd); setNums(numsOf(nd));
+    // (Kim: 박스 파우치 바닥을 타원으로 바꾸면 덮개는 없애는지 물어봐 줘) the bottom changes at once, then a small
+    // window asks whether the flap goes too - never taken away without asking
+    if (s === "oval" && draft.shape !== "oval" && item.id === "pouch" && (draft.flapCm != null || draft.closure === "flap")) setOvalAsk(true);
   };
+  const [ovalAsk, setOvalAsk] = useState(false);
+  const ovalWin = ovalAsk && typeof document !== "undefined" && createPortal(
+    <div className="st-ask-dim is-over3d" onMouseDown={e => { if (e.target === e.currentTarget) setOvalAsk(false); }}>
+      <div className="st-ask-sheet" role="alertdialog" aria-modal="true" aria-label="덮개">
+        <h2>덮개도 없앨까요?</h2>
+        <p className="st-ask-text">바닥을 타원으로 바꾸었습니다. 덮개는 나중에 입구에서 다시 달 수 있습니다.</p>
+        <div className="st-ask-foot">
+          <button type="button" className="st-ask-btn is-sub" autoFocus onClick={() => setOvalAsk(false)}>덮개 그대로</button>
+          <button type="button" className="st-ask-btn" onClick={() => { patch({ flapCm: null, closure: "open", flapOver: undefined }); setOvalAsk(false); }}>덮개 없애기</button>
+        </div>
+      </div>
+    </div>, document.body);
 
   const fields = fieldsFor(item, draft.shape, draft.gusset === "flat");
   const errors = useMemo(() => {
@@ -1454,6 +1470,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
           </> : right}
         </div>
         {workNode}
+        {ovalWin}
         <div className="nb-foot">
           <span className="nb-folio">{folio + 1}</span>
           {step === 4
