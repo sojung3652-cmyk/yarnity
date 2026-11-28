@@ -3,7 +3,7 @@ import { guessItem } from "@/lib/assemble";
 import { ITEM } from "@/lib/items";
 import { countToks, rowToks, withKorean } from "@/lib/koreanNotation";
 import { gauge, plan, type PlanInput, type Row } from "@/lib/pattern";
-import { PROTO_GROUPS, PROTOS, protoDraft } from "@/lib/prototypes";
+import { PROTO_GROUPS, PROTOS, protoDraft, type Proto } from "@/lib/prototypes";
 import { readKorean } from "@/lib/stitchGrammar";
 import { DEFAULT_DRAFT, type Draft } from "@/lib/types";
 import { toYarnPattern } from "@/src/features/yarn3d/fromPattern";
@@ -13,7 +13,10 @@ import { yarnUse } from "@/lib/yarnUse";
 // The edging: a round of 짧은뜨기 round every free edge of a bag, each count from the gauge.
 
 const yarn = { hook: "5호", weight: "medium", yarnMode: "mm", yarnMm: 3 } as const;
-const starter = (id: string): Draft => protoDraft({ ...DEFAULT_DRAFT, ...yarn }, PROTOS.find(p => p.id === id)!);
+// (the panel hobo is no longer a starter - Kim: 호보백은 이어 뜨는 것만 - but a work saved as one still opens: its draft
+// as the starter made it)
+const HOBO1 = { id: "hobo1", group: "가방", name: "호보백", note: "판 하나 · 둥근 모서리 · 끈 기둥", item: "minibag", over: { shape: "rect", build: "hobo1", hoboFold: true, a: 28, h: 18, corner: .6, postSt: 5, strapCm: 60, handle: "short" } } as Proto;
+const starter = (id: string): Draft => protoDraft({ ...DEFAULT_DRAFT, ...yarn }, id === "hobo1" ? HOBO1 : PROTOS.find(p => p.id === id)!);
 const planOf = (d: Draft) => plan({ ...d, object: "bag" } as PlanInput);
 const borders = (rows: Row[]) => rows.filter(r => r.border);
 const along = (rows: number, g: { h: number; w: number }) => Math.max(2, Math.round(+((rows * g.h) / g.w).toFixed(6)));
@@ -32,10 +35,9 @@ describe("기본형 목록", () => {
     // a typed word still finds its own item
     expect(guessItem("냄비 받침")).toBe("trivet");
   });
-  it("the groups, in order; 호보백's card shows the grown-handle one", () => {
+  it("the groups, in order; 호보백 is the grown-handle one", () => {
     expect(PROTO_GROUPS).toEqual(["가방", "파우치", "모자", "옷", "소품", "생활 소품"]);
-    const hobo = PROTOS.filter(p => p.family === "호보백");
-    expect(hobo.filter(p => p.cover).map(p => p.id)).toEqual(["hobo"]);
+    expect(PROTOS.filter(p => p.name === "호보백").map(p => p.id)).toEqual(["hobo"]);
   });
 });
 

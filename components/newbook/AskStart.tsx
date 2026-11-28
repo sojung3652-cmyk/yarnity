@@ -3,7 +3,8 @@
 // the finished pattern) and what the reader wants to make; Yarni (app/api/shape with the words) lays out the
 // parts, the reader ticks what stays, and the piece comes up put together. Without the AI (no key, no network)
 // the words are read here (lib/assemble guessSpec), so the window always leads somewhere (Rule 6).
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Draft } from "@/lib/types";
 import { readSpec, specToDraft } from "@/lib/sketchShape";
 import { guessSpec } from "@/lib/assemble";
@@ -18,6 +19,16 @@ import { useApp } from "@/components/AppProvider";
 const COUNT = ["한", "두", "세", "네"];
 function Protos({ onPick }: { onPick: (p: Proto) => void }) {
   const [open, setOpen] = useState<string | null>(null), [grp, setGrp] = useState(PROTO_GROUPS[0]);
+  // (Kim: 선택지에 두 가지 옵션이 있으면 클릭된 지점 옆에 팝업) a family's ways open in a small window right beside the card
+  // pressed - its right side, or its left where there is no room - closed by pressing outside it or Esc
+  const [at, setAt] = useState<{ x: number; y: number; left: boolean } | null>(null), pop = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: PointerEvent) => { if (pop.current && !pop.current.contains(e.target as Node) && !(e.target as HTMLElement).closest?.(".ask-fam")) setOpen(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(null); } };
+    window.addEventListener("pointerdown", out); window.addEventListener("keydown", esc, true);
+    return () => { window.removeEventListener("pointerdown", out); window.removeEventListener("keydown", esc, true); };
+  }, [open]);
   // (a family is one card: the chip counts the cards there are, not the starters)
   const cardsIn = (g: string) => new Set(PROTOS.filter(p => p.group === g).map(p => p.family ?? p.id)).size;
   // (a picture that is not there leaves its place empty; the card still works by its name)
@@ -43,8 +54,15 @@ function Protos({ onPick }: { onPick: (p: Proto) => void }) {
               const members = list.filter(x => x.family === p.family), on = open === p.family, fam = p.family, cover = members.find(m => m.cover) ?? p;
               return (
                 <div key={fam} className={"ask-fam" + (on ? " is-open" : "")}>
-                  {card(cover, fam, on ? "닫기" : `${COUNT[members.length - 1] ?? members.length} 가지 방식`, () => setOpen(on ? null : fam), on)}
-                  {on && members.map(m => card(m, m.choice?.[0] ?? m.name, m.choice?.[1] ?? m.note, () => onPick(m)))}
+                  <span onClickCapture={e => { const r = (e.currentTarget.firstElementChild as HTMLElement).getBoundingClientRect(), left = r.right + 300 > window.innerWidth; setAt({ x: left ? r.left - 8 : r.right + 8, y: r.top, left }); }}>
+                    {card(cover, fam, on ? "닫기" : `${COUNT[members.length - 1] ?? members.length} 가지 방식`, () => setOpen(on ? null : fam), on)}
+                  </span>
+                  {on && at && createPortal(
+                    <div ref={pop} className={"ask-pop" + (at.left ? " is-left" : "")} role="dialog" aria-label={`${fam} 방식 고르기`} style={{ top: at.y, left: at.left ? undefined : at.x, right: at.left ? window.innerWidth - at.x : undefined }}>
+                      <p className="ask-pop-h">{fam}<small>방식을 고르십시오</small></p>
+                      {members.map(m => <button key={m.id} type="button" className="ask-pop-opt" onClick={() => { setOpen(null); onPick(m); }}><b>{m.choice?.[0] ?? m.name}</b><small>{m.choice?.[1] ?? m.note}</small></button>)}
+                    </div>, document.body
+                  )}
                 </div>
               );
             })}</span>

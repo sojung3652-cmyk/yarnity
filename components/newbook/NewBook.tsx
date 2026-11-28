@@ -1059,7 +1059,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
       <div className="nb-web asm">
         {base && <div className="asm-build">
           <Tiles label="만드는 방법" value={built ?? "round"} cols={2} onPick={pickBuild}
-            options={[["round", "바닥부터 둘레로", "바닥 위에 몸통"], ["panels", "판 2장 + 띠", "옆·바닥을 띠 하나로"], ["hobo1", "판 하나 호보", "양 끝 기둥이 끈"], ["ribbed", "옆으로 뜬 골지 판", "세로 골 · 손잡이 구멍"]]} />
+            options={[["round", "바닥부터 둘레로", "바닥 위에 몸통"], ["panels", "판 2장 + 띠", "옆·바닥을 띠 하나로"], ["ribbed", "옆으로 뜬 골지 판", "세로 골 · 손잡이 구멍"]]} />
         </div>}
         {draft.a > 0 && !kit && item.id !== "coaster" && <div className="asm-all">
           <Slide label="전체 크기" min={ra[0]} max={ra[1]} step={.5} value={Math.min(ra[1], Math.max(ra[0], draft.a))} onChange={v => apply(snapAll(scaleDraft(draft, v / draft.a)))} text={`폭 ${draft.a}cm`} nudge={d => nextStop("a", d)} />
@@ -1215,7 +1215,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
               const now = exNow.zipper ? "zipper" : closureNow, c = (v === now ? "open" : v) as "open" | "flap" | "drawstring" | "zipper";
               patch({ closure: c === "zipper" ? "zipper" : c, flapCm: c === "flap" ? (draft.flapCm ?? Math.max(4, Math.round(draft.h * .5))) : null,
                 extras: { ...exNow, zipper: c === "zipper", ...(c === "zipper" ? { zipOpen: exNow.zipOpen ?? 0 } : {}) } });
-            }} options={draft.handleKind === "grown" ? [["open", "열린 채로"], ["drawstring", "끈 조이기"], ["zipper", "지퍼"], ["magnet", "자석 단추"]] : [["open", "열린 채로"], ["flap", "덮개"], ["drawstring", "끈 조이기"], ["zipper", "지퍼"], ["magnet", "자석 단추"]]} />
+            }} options={draft.handleKind === "grown" ? [["open", "열린 채로"], ["drawstring", "끈 조이기"], ["zipper", "지퍼"]] : [["open", "열린 채로"], ["flap", "덮개"], ["drawstring", "끈 조이기"], ["zipper", "지퍼"]]} />
             {closureNow === "magnet" && <p className="nb-help">다 뜬 뒤 입구 안쪽 가운데에 자석 단추 한 쌍을 답니다. 코 수는 바뀌지 않습니다.</p>}
             {draft.handleKind === "grown" && <p className="nb-help">호보백은 손잡이가 입구에서 그대로 이어지므로 덮개를 달 수 없습니다.</p>}
             {(hasFlap || exNow.zipper) && <>

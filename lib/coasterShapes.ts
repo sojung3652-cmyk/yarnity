@@ -530,7 +530,9 @@ export function sayGroups(gs: CG[]): { head: Run[]; unit: Run[]; times: number; 
   const ck = keys.join("|"), hit = SAY.get(ck); if (hit) return hit;
   const runs = (a: number, b: number): Run[] => { const o: Run[] = []; for (let i = a; i < b; i++) { const l = o[o.length - 1]; if (l && ids[i - 1] === ids[i] && i > a) l.k++; else o.push({ g: byId[ids[i]], k: 1 }); } return o; };
   // (counted, not built, for every candidate: only the best is built - a long round was slow to write)
-  const nRuns = (a: number, b: number) => { let c = 0; for (let i = a; i < b; i++) if (i === a || ids[i] !== ids[i - 1]) c++; return c; };
+  // (runs counted from a running total of where a new run begins: each candidate checked at once)
+  const starts = new Int32Array(ids.length + 1); for (let i = 1; i < ids.length; i++) starts[i + 1] = starts[i] + (ids[i] !== ids[i - 1] ? 1 : 0);
+  const nRuns = (a: number, b: number) => (b > a ? 1 + starts[b] - starts[a + 1] : 0);
   const n = ids.length; let best: [number, number, number, number] = [n, 0, 0, n], cost = nRuns(0, n);
   for (let p = 1; p <= Math.min(80, Math.floor(n / 2)); p++) {
     let st = 0, L = 0, cs = 0, cl = 0;

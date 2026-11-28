@@ -727,3 +727,7 @@ body:has(.yw) .aic-root{z-index:460}
   .yw .nb-web.is-coaster>.asm-yarn{margin-top:14px}
   .yw .nb-web.is-coaster .asm-card>h3{display:none}
 }
+
+/* (Kim: 실 설정으로 돌아가기처럼 기다란 버튼 만들지 마 - 아래 버튼들처럼) the way back to the yarn as small as 다른 것 고르기
+   and 처음 값으로: as wide as its words, on the same line height */
+.yw .asm-btn.asm-yarn{display:inline-flex!important;width:auto!important;max-width:max-content;align-self:flex-start;margin:0 8px 12px 0}

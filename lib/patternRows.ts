@@ -17,10 +17,14 @@ import { chartFor } from "./stitchCharts";
 import { chartNameOf } from "./stitchPatterns";
 import { isWear } from "./wear";
 
+/** a named chart's repeat - its chart built from its recipe once (it was built again for every plan: a page of
+ *  sizes tried a pattern thousands of times) */
+const NAMED = new Map<string, Repeat | null>();
+const namedRepeat = (name: string): Repeat | null => { if (!NAMED.has(name)) { const ch = chartFor(name); NAMED.set(name, ch ? wallOfChart(ch) : null); } return NAMED.get(name)!; };
 /** which rows a picked pattern goes on, and its repeat - the 3D's own choice (src/features/yarn3d/fromPattern) */
 export function patternOn(p: PlanInput & { chartName?: string | null }, pp: Plan, knit: boolean, shaped: boolean): { rep: Repeat; rows: number[] } | null {
   if (knit || p.free || p.paint || p.motif || shaped) return null;
-  const name = p.chartName ?? chartNameOf(p.pattern ?? undefined, "crochet"), named = name ? chartFor(name) : null;
+  const name = p.chartName ?? chartNameOf(p.pattern ?? undefined, "crochet"), named = name ? namedRepeat(name) : null;
   // (a row that gains or loses at its ends - a head scarf's - is patterned too: its ends as it works them)
   const rowOk = (r: Row) => r.n > 0 && (!r.own || !!r.edge) && !r.wall && !r.border && !r.cst && !r.work && !r.gap && !r.motif && !r.disc && !r.grown && !r.lace && !r.rib && !/^빼뜨기/.test(r.how);
   const pick = (f: (r: Row) => boolean) => pp.rows.map((r, i) => (f(r) && rowOk(r) ? i : -1)).filter(i => i >= 0);
@@ -28,12 +32,12 @@ export function patternOn(p: PlanInput & { chartName?: string | null }, pp: Plan
   if (p.object === "bag" && !worn) {
     // (a crochet chart's rounds are written already; a named chart goes on the body and the rim, as drawn)
     if (p.crochetChart || !named) return null;
-    const rep = wallOfChart(named); return rep ? { rep, rows: pick(r => r.part === "body" || r.part === "rim") } : null;
+    const rep = named; return rep ? { rep, rows: pick(r => r.part === "body" || r.part === "rim") } : null;
   }
   if (p.object === "rows" && !worn) {
-    const rep = named ? wallOfChart(named) : null; return rep ? { rep, rows: pick(r => r.part === "rows") } : null;
+    const rep = named; return rep ? { rep, rows: pick(r => r.part === "rows") } : null;
   }
-  const rep = named ? wallOfChart(named) : p.crochetChart ? repeatOfChart(p.crochetChart) : null;
+  const rep = named ?? (p.crochetChart ? repeatOfChart(p.crochetChart) : null);
   if (!rep) return null;
   if (p.object === "coaster") return { rep, rows: pick(r => r.part === "bottom") };
   if (p.object === "tube") return { rep, rows: pick(r => r.part === "rounds") };
@@ -78,6 +82,7 @@ export function patternGroups(prev: number, n: number, row: RepStitch[], ring: b
   return { groups, made };
 }
 
+const DONE = new Map<string, { groups: CG[]; made: RepStitch[]; body: string }>();
 /** the plan with a picked pattern written into the rows its 3D draws it on (none picked, or none that applies:
  *  the plan as it is) */
 export function withPatternRows(pp: Plan, p: PlanInput, knit: boolean, shaped: boolean): Plan {
@@ -88,8 +93,11 @@ export function withPatternRows(pp: Plan, p: PlanInput, knit: boolean, shaped: b
     const r = rows[ri], before = ri > 0 ? pp.rows[ri - 1] : null;
     const ring = /매직링/.test(r.how), first = flat && (r.no === 1 || before?.part === "start");
     const prev = ring || first ? 0 : before && before.n > 0 ? before.n : r.n - (r.inc || 0);
-    const { groups, made } = patternGroups(prev, r.n, rep.t[k % rep.H], ring || first, r.edge);
-    const tc = TURN[made[0] ?? "sc"], body = roundWords(groups), round = !flat;
+    // (a body's rounds are mostly the same round again - its count, the pattern's few rows: worked out once each)
+    const key = `${rep.t[k % rep.H].join("")}|${prev}|${r.n}|${ring || first ? 1 : 0}|${r.edge ?? ""}`;
+    let hit = DONE.get(key);
+    if (!hit) { const pg = patternGroups(prev, r.n, rep.t[k % rep.H], ring || first, r.edge); hit = { ...pg, body: roundWords(pg.groups) }; if (DONE.size > 4000) DONE.clear(); DONE.set(key, hit); }
+    const { groups, made, body } = hit, tc = TURN[made[0] ?? "sc"], round = !flat;
     const how = round
       ? `${ring ? "매직링에 " : ""}기둥사슬 ${tc}, ${body}, 첫 코에 빼뜨기 (총 ${r.n}코)`
       : `기둥사슬 ${tc}, ${first ? "첫 사슬부터 " : "뒤집어서 "}${body} (총 ${r.n}코)`;

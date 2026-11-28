@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Draft } from "@/lib/types";
 import type { Plan } from "@/lib/pattern";
-import { blankMotif, boardCounts, fitNote, flipUnit, frontCol, pictureParts, pictureRange, groupSeq, lineCells, MOTIF_H, MOTIF_INKS, MOTIF_W, motifParts, per10, periodOf, pictureDims, placeMotif, repOf, resized, ROLE, shownCells, tileBoard, unitCell, worked, roundPart, type Motif, type MotifColor } from "@/lib/motif";
+import { across, frontOf, blankMotif, boardCounts, fitNote, flipUnit, frontCol, pictureParts, pictureRange, groupSeq, lineCells, MOTIF_H, MOTIF_INKS, MOTIF_W, motifParts, per10, periodOf, pictureDims, placeMotif, repOf, resized, ROLE, shownCells, tileBoard, unitCell, worked, roundPart, type Motif, type MotifColor } from "@/lib/motif";
 import { PATTERNS, PICTURES, sampleCells, type Sample } from "@/lib/motifSamples";
 import { STITCH_PATTERNS } from "@/lib/stitchPatterns";
 import { chartFor } from "@/lib/stitchCharts";
@@ -87,12 +87,32 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
   const X = (c: number) => ox + (m.W - 1 - c) * cw, Y = (r: number) => oy + (m.H - 1 - r) * chh;
   const cellAt = (e: { clientX: number; clientY: number }): [number, number] | null => {
     const rc = cv.current!.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+    if (ringView) {
+      const G = ringGeo(), dx = x - G.cx, dy = y - G.cy, k = Math.floor(Math.hypot(dx, dy) / G.dr - .5); if (k < 0 || k >= G.K) return null;
+      const n = Math.round(pp.rows[placed.span[k]].n), a = ((Math.atan2(dy, dx) + Math.PI / 2) / (2 * Math.PI) + 1) % 1;
+      return ringCell(m, k, Math.min(n - 1, Math.floor(a * n)));
+    }
     const c = m.W - 1 - Math.floor((x - ox) / cw), r = m.H - 1 - Math.floor((y - oy) / chh);
     return c >= 0 && c < m.W && r >= 0 && r < m.H ? [c, r] : null;
   };
 
   const placed = useMemo(() => placeMotif(m, pp, draft.item), [m, pp, draft.item]);
   const [c0, r0, uw, uh] = repOf(m);
+  // (Kim: 원형을 뜨는데 이렇게 나오면 어떡해 - 설정된 편물의 모양을 따라가야지) a part worked in rounds from a magic ring
+  // (a round coaster, a shaped one, a round bottom) is drawn as it is: its rounds as rings, each split into its own
+  // stitches, coloured as the pattern lands on them; a stitch painted there paints the unit's cell it comes from
+  const ringView = m.kind !== "picture" && placed.span.length >= 2 && placed.span.every(i => pp.rows[i].part === "bottom") && /매직링/.test(pp.rows[placed.span[0]].how);
+  const ringGeo = () => { const K = placed.span.length, R = Math.max(40, Math.min(size[0] - LM - RM, size[1] - TM - BM) / 2) * zoom, dr = R / (K + .6); return { K, dr, cx: LM + (size[0] - LM - RM) / 2 + pan[0], cy: TM + (size[1] - TM - BM) / 2 + pan[1] }; };
+  /** a round's stitch -> the unit's cell it is (null: the pattern does not reach it) */
+  const ringCell = (t: Motif, k: number, i: number): [number, number] | null => {
+    const [a0, b0, w, h] = repOf(t), ri = placed.span[k], n = Math.round(pp.rows[ri].n), u = placed.up.start, tt = k - u;
+    if (tt < 0 || tt >= placed.up.reps * h) return null;
+    let ry = tt % h; if (t.mirror === "ud" && Math.floor(tt / h) % 2) ry = h - 1 - ry;
+    const ac = across(n, w, t.across, true, frontOf(draft.item)), sx = i - ac.x0;
+    if (sx < 0 || sx >= Math.max(1, ac.reps) * w) return null;
+    let rx = sx % w; if (t.mirror === "lr" && Math.floor(sx / w) % 2) rx = w - 1 - rx;
+    return [a0 + rx, b0 + ry];
+  };
 
   // ---- drawing the board
   useEffect(() => {
@@ -100,6 +120,24 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
     if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     const x = c.getContext("2d")!; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
     const show = work.current ?? m, d = drag.current, preview = new Set<number>(), pic = show.kind === "picture";
+    if (ringView) {
+      // the rounds as rings from the magic ring out, each stitch a cell, in the colours the pattern lays on it
+      const G = ringGeo(), lay = work.current ? placeMotif(work.current, pp, draft.item) : placed, fam = getComputedStyle(document.body).fontFamily || "serif";
+      placed.span.forEach((ri, k) => {
+        const n = Math.round(pp.rows[ri].n), rowc = lay.rows[ri], r0k = (k + .5) * G.dr, r1k = (k + 1.5) * G.dr;
+        for (let i = 0; i < n; i++) {
+          const a0 = -Math.PI / 2 + i / n * 2 * Math.PI, a1 = -Math.PI / 2 + (i + 1) / n * 2 * Math.PI;
+          x.beginPath(); x.arc(G.cx, G.cy, r1k, a0, a1); x.arc(G.cx, G.cy, r0k, a1, a0, true); x.closePath();
+          x.fillStyle = show.palette[rowc ? rowc[i] : 0]?.hex ?? show.palette[0].hex; x.fill();
+          x.strokeStyle = LINE1; x.lineWidth = 1; x.stroke();
+        }
+        x.strokeStyle = (k + 1) % 5 === 0 ? LINE5 : LINE1; x.beginPath(); x.arc(G.cx, G.cy, r1k, 0, 2 * Math.PI); x.stroke();
+        if ((k + 1) % 5 === 0 || k === 0 || k === placed.span.length - 1) { x.font = `11px ${fam}`; x.fillStyle = INK; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(k + 1), G.cx, G.cy - (k + 1) * G.dr); }
+      });
+      x.font = `${phone ? 10.5 : 12}px ${fam}`; x.fillStyle = GOLD; x.textAlign = "left"; x.textBaseline = "top";
+      x.fillText(`반복 단위 ${uw}코 × ${uh}단 · 한 칸이 한 코입니다`, 8, 6);
+      return;
+    }
     if (d && tool === "line") lineCells(d.from[0], d.from[1], d.at[0], d.at[1]).forEach(([cc, rr]) => { const [uc, ur] = unitCell(show, cc, rr); preview.add(ur * m.W + uc); });
     // squares - in 반복 무늬 every cell is the unit's, repeated, so a square painted shows on every copy at once
     // (Kim: 찍을 때 즉시 다른 도트에 반영); the copies under a light veil, the unit itself clear
@@ -236,7 +274,15 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
     setLib(false); setInk(1); setTool("paint");
   };
   const clearAll = () => commit({ ...m, cells: new Array<number>(m.W * m.H).fill(0) });
-  const unitSize = (dw: number, dh: number) => { const [a, b, w, h] = repOf(m); commit({ ...m, cells: shownCells(m), rep: [a, b, Math.max(1, Math.min(m.W - a, w + dw)), Math.max(1, Math.min(m.H - b, h + dh))] }); };
+  // (Kim: 반복될 패턴의 크기를 사용자가 설정) the unit's size typed or stepped; a unit bigger than the board grows the
+  // board (up to 60 × 40), what was drawn kept where it was
+  const setUnit = (w0: number, h0: number) => {
+    const [a, b] = repOf(m), w = Math.max(1, Math.min(60 - a, Math.round(w0))), h = Math.max(1, Math.min(40 - b, Math.round(h0)));
+    const W = Math.max(m.W, a + w), H = Math.max(m.H, b + h), shown = shownCells(m), cells = new Array<number>(W * H).fill(0);
+    for (let r = 0; r < m.H; r++) for (let c = 0; c < m.W; c++) cells[r * W + c] = shown[r * m.W + c];
+    commit({ ...m, W, H, cells, rep: [a, b, w, h] });
+  };
+  const unitSize = (dw: number, dh: number) => { const [, , w, h] = repOf(m); setUnit(w + dw, h + dh); };
   const loadBoard = (b: ReturnType<typeof engineBoards>[number]) => {
     // the engine's chart, its repeat found, laid over the whole board from the bottom right corner
     const base = pic ? toRepeat() : m, [pw, ph] = periodOf(b.cells, b.W, b.H), cells = new Array<number>(base.W * base.H).fill(0);
@@ -314,7 +360,7 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
     </div>
     {m.palette.length < 8 && <button type="button" className="mg-add" onClick={() => { const n = MOTIF_INKS[(m.palette.length - 1) % MOTIF_INKS.length]; set({ palette: [...m.palette, { ...n }] }); setInk(m.palette.length); setTool("paint"); }}>색 더하기</button>}
   </>;
-  const step = (label: string, v: number, d: (k: number) => void) => <span className="mg-step"><button type="button" aria-label={`${label} 줄이기`} onClick={() => d(-1)}>−</button><b>{v}</b><button type="button" aria-label={`${label} 늘리기`} onClick={() => d(1)}>+</button></span>;
+  const step = (label: string, v: number, d: (k: number) => void) => <span className="mg-step"><button type="button" aria-label={`${label} 줄이기`} onClick={() => d(-1)}>−</button><input className="mg-stepin" aria-label={label} inputMode="numeric" value={v} onChange={e => { const n = parseInt(e.target.value, 10); if (Number.isFinite(n) && n > 0) d(n - v); }} /><button type="button" aria-label={`${label} 늘리기`} onClick={() => d(1)}>+</button></span>;
   const repeatEl = <>
     <Seg label="방식" value={pic ? "picture" : "repeat"} options={[["repeat", "반복 무늬"], ["picture", "그림"]]} onPick={v => { if (v === "picture" && !pic) commit(toPicture()); if (v === "repeat" && pic) commit(toRepeat()); }} />
     {pic ? <p className="mg-note">{(r => `판은 이 부품에서 코 수가 같은 ${r.from + 1}~${r.from + r.len}째 단(${r.n}코 × ${r.len}단)입니다. 칸 하나가 그 자리의 한 코가 되고, 한 번만 들어갑니다.`)(pictureRange(pp, m.part))}</p> : <>

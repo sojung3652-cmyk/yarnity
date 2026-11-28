@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { guessItem } from "@/lib/assemble";
 import { rowToks, countToks, withKorean } from "@/lib/koreanNotation";
 import { gauge, grownHandle, openingN, plan, withChains, type PlanInput } from "@/lib/pattern";
-import { PROTOS as PROTOTYPES, protoDraft } from "@/lib/prototypes";
+import { PROTOS as PROTOTYPES, protoDraft, type Proto } from "@/lib/prototypes";
 import { readKorean } from "@/lib/stitchGrammar";
 import { isChainRow, pieceLayout, pieceOf, ribbedPanel } from "@/lib/structure";
 import { stepCards } from "@/lib/stepCards";
@@ -13,7 +13,10 @@ import { toYarnPattern } from "@/src/features/yarn3d/fromPattern";
 // whose words, symbol chart grid and 3D agree; every count is the gauge's.
 
 const yarn = { hook: "5호", weight: "medium", yarnMode: "mm", yarnMm: 3 } as const;
-const starter = (id: string): Draft => protoDraft({ ...DEFAULT_DRAFT, ...yarn }, PROTOTYPES.find(p => p.id === id)!);
+// (the panel hobo is no longer a starter - Kim: 호보백은 이어 뜨는 것만 - but a work saved as one still opens: its draft
+// as the starter made it)
+const HOBO1 = { id: "hobo1", group: "가방", name: "호보백", note: "판 하나 · 둥근 모서리 · 끈 기둥", item: "minibag", over: { shape: "rect", build: "hobo1", hoboFold: true, a: 28, h: 18, corner: .6, postSt: 5, strapCm: 60, handle: "short" } } as Proto;
+const starter = (id: string): Draft => protoDraft({ ...DEFAULT_DRAFT, ...yarn }, id === "hobo1" ? HOBO1 : PROTOTYPES.find(p => p.id === id)!);
 const near = (a: number, b: number, tol = 1) => expect(Math.abs(a - b)).toBeLessThanOrEqual(tol);
 /** every row with stitches, written in the Korean notation and read back: its pieces add up to its count */
 function readsBack(p: PlanInput) {
@@ -31,7 +34,7 @@ function readsBack(p: PlanInput) {
 describe("기본형 목록", () => {
   it("the five bags are there, with their names and notes", () => {
     const bags = PROTOTYPES.filter(p => p.group === "가방").map(p => [p.name, p.note]);
-    for (const b of [["슬라우치 토트", "납작 통 · 옆에서 이어지는 끈"], ["호보백", "판 하나 · 둥근 모서리 · 끈 기둥"], ["판 + 띠 숄더백", "판 두 장 · 옆판 겸 끈"], ["네트백", "그물 몸통 · 짧은뜨기 테두리"], ["골지 토트", "옆으로 떠서 세로 골"]]) expect(bags).toContainEqual(b);
+    for (const b of [["슬라우치 토트", "납작 통 · 옆에서 이어지는 끈"], ["호보백", "타원 · 이어 뜨는 손잡이"], ["판 + 띠 숄더백", "판 두 장 · 옆판 겸 끈"], ["네트백", "그물 몸통 · 짧은뜨기 테두리"], ["골지 토트", "옆으로 떠서 세로 골"]]) expect(bags).toContainEqual(b);
     expect(new Set(PROTOTYPES.map(p => p.id)).size).toBe(PROTOTYPES.length);
     expect(new Set(PROTOTYPES.filter(p => p.group === "가방").map(p => p.name)).size).toBe(PROTOTYPES.filter(p => p.group === "가방").length);
   });
@@ -48,12 +51,14 @@ describe("기본형 목록", () => {
     expect([after.crochetChart, after.handleKind, after.drape, after.build, after.handleFar]).toEqual([undefined, undefined, undefined, undefined, undefined]);
   });
 
-  it("호보백 is one card that opens into its two ways", () => {
-    const fam = PROTOTYPES.filter(p => p.family === "호보백");
-    expect(fam.map(p => p.id)).toEqual(["hobo1", "hobo"]);
-    expect(fam.map(p => p.choice)).toEqual([["판 하나로", "둥근 모서리 판 · 양 끝 기둥이 끈"], ["몸통에서 이어 뜨기", "타원 바닥 · 입구에서 손잡이가 이어짐"]]);
-    // (the only other card that opens: 옷 - tests/small-starters)
-    expect([...new Set(PROTOTYPES.filter(p => p.family).map(p => p.family))]).toEqual(["호보백", "뷔스티에 · 홀터 탑"]);
+  it("호보백 is the one worked on from the body (Kim: 호보백은 이어 뜨는 것만 남겨둬)", () => {
+    const h = PROTOTYPES.filter(p => p.name === "호보백");
+    expect(h.map(p => p.id)).toEqual(["hobo"]);
+    expect(h[0].family).toBeUndefined();
+    expect(h[0].over).toMatchObject({ handleKind: "grown" });
+    expect(PROTOTYPES.some(p => p.id === "hobo1")).toBe(false);
+    // (the only card that opens into ways now: 옷 - tests/small-starters)
+    expect([...new Set(PROTOTYPES.filter(p => p.family).map(p => p.family))]).toEqual(["뷔스티에 · 홀터 탑"]);
   });
 
   it("the words a reader types find a bag", () => { for (const w of ["슬라우치 가방", "호보", "그물 가방", "네트백", "마켓백", "골지 토트", "플리츠"]) expect(guessItem(w), w).toBe("minibag"); });
