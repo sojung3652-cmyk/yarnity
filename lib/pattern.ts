@@ -7,6 +7,7 @@ import { planKnitFold, planKnitTop } from "./knitwear";
 import { edgeRows, planHobo, planPanels, planRibbed, planTaper, taperFlap, taperNote } from "./structure";
 import { planBalaclava, planBonnet, planBucketHat, planBustier, planEarflap, planHalter, planHoodScarf, planKerchief, planKnotBag, planMotifHat, planMotifScarf, planMoonBag, planBigSocks, planTrapBag, planTwoWay } from "./wear";
 import { CHART_MULT, type ChartKey } from "./crochetChart";
+import { withPatternRows } from "./patternRows";
 import { PATTERN_BY_ID, STITCH_PATTERNS, type Rep } from "./stitchPatterns";
 
 import { baseOf, coasterPaint, coasterPlan, coasterRows, dotEdgeCount, isDotCoaster, isShapedCoaster, turnOf, type CG, type CoasterSpec } from "./coasterShapes";
@@ -357,7 +358,9 @@ export interface Row {
   nSizes?: [number, number, number];
   /** a shaped coaster's round (lib/coasterShapes): what is worked into each stitch of the round before - the
    *  Korean notation writes it from these; `ring` into the magic ring, `rows` a star point's row (`turn` turned) */
-  cst?: { groups: CG[]; ring: boolean; rows: boolean; turn: boolean; lead?: string; /** worked in the back loop (이랑뜨기) */ blo?: boolean };
+  cst?: { groups: CG[]; ring: boolean; rows: boolean; turn: boolean; lead?: string; /** worked in the back loop (이랑뜨기) */ blo?: boolean; /** its own 기둥사슬 (a patterned row's, by its first stitch) */ tc?: number };
+  /** a patterned row (lib/patternRows): every stitch it makes, in order - the symbol chart draws them */
+  pt?: string[];
 }
 
 /** the stitches round a bag's opening: its last round, before any flap or handle */
@@ -616,7 +619,8 @@ export function plan(p: PlanInput): Plan {
   // (a ribbed panel is always worked in the back loop: that is what makes its ribs)
   // (the edging is 짧은뜨기 whatever the piece is worked in: it goes on after the stitch is named; the last steps after it)
   const done = (q: Plan) => brushed(wired(snapped(handlesFirst(edged(q, p), p), p), p), p);
-  const pp = formed(planSc(p), p), st = p.build === "ribbed" && p.object === "bag" ? "blo" : p.crochetStitch;
+  // (무늬: a picked stitch pattern written into the rows its 3D draws it on - lib/patternRows)
+  const pp = withPatternRows(formed(planSc(p), p), p, isKnit(p), isShapedCoaster(p)), st = p.build === "ribbed" && p.object === "bag" ? "blo" : p.crochetStitch;
   // (a shaped coaster's stitches are its own - their heights are its shape)
   if (!st || st === "sc" || (isShapedCoaster(p) && st !== "blo")) return done(pp);
   const c = CROCHET[st], name = st === "blo" ? "짧은뜨기 이랑뜨기(뒷고리)" : c.ko;

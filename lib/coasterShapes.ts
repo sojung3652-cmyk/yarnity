@@ -65,9 +65,9 @@ export const isRoundCoaster = (p: { object?: string; coaster?: CoasterSpec | nul
 
 // ---------------------------------------------------------------- stitches and their heights
 export type CT = "sl" | "sc" | "hdc" | "dc" | "tr";
-export type CW = CT | "ch";
+export type CW = CT | "ch" | "pop";
 export const HEIGHTS: CT[] = ["sl", "sc", "hdc", "dc", "tr"];
-export const CT_KO: Record<CW, string> = { sl: "빼뜨기", sc: "짧은뜨기", hdc: "긴뜨기", dc: "한길긴뜨기", tr: "두길긴뜨기", ch: "사슬" };
+export const CT_KO: Record<CW, string> = { sl: "빼뜨기", sc: "짧은뜨기", hdc: "긴뜨기", dc: "한길긴뜨기", tr: "두길긴뜨기", ch: "사슬", pop: "구슬뜨기" };
 /** a stitch's height against a 짧은뜨기's (the chart's CHART_HT: 빼뜨기 .45 · 짧은 .95 · 긴 1.45 · 한길 2.05 · 두길 2.7) */
 export const htOf = (t: CW) => (t === "ch" ? 0 : CHART_HT[t] / CHART_HT.sc);
 const nearest = (d: number, allowed: CT[] = HEIGHTS): CT => { let b = allowed[0]; for (const t of allowed) if (Math.abs(htOf(t) - d) < Math.abs(htOf(b) - d)) b = t; return b; };
@@ -75,7 +75,7 @@ const lower = (t: CT): CT => HEIGHTS[Math.max(1, HEIGHTS.indexOf(t) - 1)];
 
 /** what is worked into one stitch of the round (or row) before: `into` 1 (2: two stitches worked together as one;
  *  0: nothing - a chain on its own), the stitches made there in order ([] with into 1: that stitch is skipped) */
-export interface CG { into: number; w: [CW, number][] }
+export interface CG { into: number; w: [CW, number][]; /** a chain over the stitch below, that stitch skipped (a hole) */ over?: boolean }
 /** a stitch's head in the plane (cm, the middle of the ring at 0, y up the page) and what it is */
 export interface CPt { x: number; y: number; t: CW; col?: number }
 export interface CRound {
@@ -505,34 +505,41 @@ export function coasterPlan(p: Pick<PlanInput, "a" | "coaster"> & { color?: stri
 
 // ---------------------------------------------------------------- a round in words
 type Run = { g: CG; k: number };
-const keyOf = (g: CG) => `${g.into}:${g.w.map(([t, n]) => t + n).join(",")}`;
+const keyOf = (g: CG) => `${g.into}${g.over ? "o" : ""}:${g.w.map(([t, n]) => t + n).join(",")}`;
 /** the groups as the shortest repeat (a stretch before, a unit repeated at least twice, a stretch after), runs of
  *  one group merged - the same way lib/motif writes a row of colours */
 export function sayGroups(gs: CG[]): { head: Run[]; unit: Run[]; times: number; tail: Run[] } {
-  const ids: number[] = [], seen = new Map<string, number>(), byId: CG[] = [];
-  for (const g of gs) { const k = keyOf(g); if (!seen.has(k)) { seen.set(k, byId.length); byId.push(g); } ids.push(seen.get(k)!); }
-  const runs = (s: number[]): Run[] => { const o: Run[] = []; for (const id of s) { const l = o[o.length - 1]; if (l && keyOf(l.g) === keyOf(byId[id])) l.k++; else o.push({ g: byId[id], k: 1 }); } return o; };
-  const n = ids.length, all = runs(ids); let best = { head: all, unit: [] as Run[], times: 0, tail: [] as Run[] }, cost = all.length;
+  const ids: number[] = [], seen = new Map<string, number>(), byId: CG[] = [], keys: string[] = [];
+  for (const g of gs) { const k = keyOf(g); if (!seen.has(k)) { seen.set(k, byId.length); byId.push(g); } ids.push(seen.get(k)!); keys.push(k); }
+  const ck = keys.join("|"), hit = SAY.get(ck); if (hit) return hit;
+  const runs = (a: number, b: number): Run[] => { const o: Run[] = []; for (let i = a; i < b; i++) { const l = o[o.length - 1]; if (l && ids[i - 1] === ids[i] && i > a) l.k++; else o.push({ g: byId[ids[i]], k: 1 }); } return o; };
+  // (counted, not built, for every candidate: only the best is built - a long round was slow to write)
+  const nRuns = (a: number, b: number) => { let c = 0; for (let i = a; i < b; i++) if (i === a || ids[i] !== ids[i - 1]) c++; return c; };
+  const n = ids.length; let best: [number, number, number, number] = [n, 0, 0, n], cost = nRuns(0, n);
   for (let p = 1; p <= Math.min(80, Math.floor(n / 2)); p++) {
     let st = 0, L = 0, cs = 0, cl = 0;
     for (let i = 0; i + p < n; i++) { if (ids[i] === ids[i + p]) { if (!cl) cs = i; cl++; if (cl > L) { L = cl; st = cs; } } else cl = 0; }
     for (let j = 0; j < Math.min(p, 7); j++) {
       const h = st + j, k = Math.floor((L + p - j) / p); if (k < 2) break;
-      const head = runs(ids.slice(0, h)), unit = runs(ids.slice(h, h + p)), tail = runs(ids.slice(h + k * p)), c = head.length + unit.length + 1 + tail.length;
-      if (c < cost) { cost = c; best = { head, unit, times: k, tail }; }
+      const c = nRuns(0, h) + nRuns(h, h + p) + 1 + nRuns(h + k * p, n);
+      if (c < cost) { cost = c; best = [h, p, k, h + k * p]; }
     }
   }
-  return best;
+  const [h, p, k, t] = best, out = k ? { head: runs(0, h), unit: runs(h, h + p), times: k, tail: runs(t, n) } : { head: runs(0, n), unit: [] as Run[], times: 0, tail: [] as Run[] };
+  if (SAY.size > 2000) SAY.clear();
+  SAY.set(ck, out); return out;
 }
+const SAY = new Map<string, { head: Run[]; unit: Run[]; times: number; tail: Run[] }>();
 /** one group in words: "짧은뜨기 1코", "다음 코에 한길긴뜨기 3코", "다음 코에 두길긴뜨기 1코, 사슬 2코, 같은 코에 두길긴뜨기 1코" */
 export function groupWords(g: CG): string {
+  if (g.over) return `사슬 ${g.w[0][1]}코 (1코 건너뛰고)`;
   if (g.into >= 2) return `${CT_KO[g.w[0][0]]} ${g.into}코 모아뜨기`;
   if (g.into === 1 && !g.w.length) return "1코 건너뛰기";
   if (g.into === 0) return g.w.map(([t, n]) => `${CT_KO[t]} ${n}코`).join(", ");
   if (g.w.length === 1 && g.w[0][1] === 1) return `${CT_KO[g.w[0][0]]} 1코`;
   return g.w.map(([t, n], i) => `${i === 0 ? "다음 코에 " : t === "ch" ? "" : "같은 코에 "}${CT_KO[t]} ${n}코`).join(", ");
 }
-const runWords = (r: Run) => (r.g.into === 1 && r.g.w.length === 1 && r.g.w[0][1] === 1 ? `${CT_KO[r.g.w[0][0]]} ${r.k}코` : r.k === 1 ? groupWords(r.g) : `[${groupWords(r.g)}] × ${r.k}`);
+const runWords = (r: Run) => (r.g.into <= 1 && !r.g.over && r.g.w.length === 1 && r.g.w[0][1] === 1 ? `${CT_KO[r.g.w[0][0]]} ${r.k}코` : r.k === 1 ? groupWords(r.g) : `[${groupWords(r.g)}] × ${r.k}`);
 export function roundWords(gs: CG[]): string {
   const s = sayGroups(gs), part = (rs: Run[]) => rs.map(runWords).join(", ");
   return [s.head.length ? part(s.head) : "", s.times ? `[${part(s.unit)}] × ${s.times}` : "", s.tail.length ? part(s.tail) : ""].filter(Boolean).join(", ");

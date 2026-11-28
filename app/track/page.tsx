@@ -231,6 +231,9 @@ export function TrackScreen() {
     ? ["ch", "sc", ...(pp.rows.some(x => x.edge && (x.edge[0] < 0 || x.edge[1] < 0)) ? ["dec" as const] : [])]
     // (a stitch pattern's rounds are drawn in their own symbols: 한길긴뜨기 for a shell's fans, chains for 모스 and 그물)
     : [p.shape === "circle" ? "ring" : "ch", ...(p.shape === "circle" && pp.rows.some(x => x.wall && (x.wall.k === "moss" || x.wall.k === "net")) ? ["ch" as const] : []), "sc", "inc", ...(pp.rows.some(x => x.wall?.k === "shell") ? ["dc" as const] : []), ...(p.object === "bag" && pp.rows.some(x => x.part === "rim") ? ["sl" as const] : []), ...(pp.rows.some(x => x.part === "flap" && x.edge) ? ["dec" as const] : [])];
+  // (the stitches a patterned row or a shaped coaster's round makes - lib/patternRows, lib/coasterShapes - in the key too)
+  const SYM_OF: Record<string, StitchSym> = { sc: "sc", hdc: "hdc", dc: "dc", tr: "tr", pop: "dc", ch: "ch", sl: "sl" };
+  for (const t of new Set(pp.rows.flatMap(x => x.pt ?? x.cst?.groups.flatMap(g => g.w.map(w => w[0] as string)) ?? []))) { const sy = SYM_OF[t]; if (sy && !syms.includes(sy)) syms.push(sy); }
   // sections in pattern order (01 바닥, 02 몸통...), as on the pattern sheet
   const parts = pp.rows.map(x => x.part).filter((x, i, a) => a.indexOf(x) === i);
   const secNo = (part: Row["part"]) => String(parts.indexOf(part) + 1).padStart(2, "0");

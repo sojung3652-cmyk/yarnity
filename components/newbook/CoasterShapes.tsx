@@ -21,7 +21,7 @@ type Apply = (p: Partial<Draft>) => void;
 const LEN_WORD = (k: CoasterKind, v: number) => k === "daisy" ? (v < .6 ? "한길긴뜨기" : "두길긴뜨기") : v < .34 ? "긴뜨기" : v < .67 ? "한길긴뜨기" : "두길긴뜨기";
 const SHARP_WORD = (v: number) => { const e = 1 + Math.round(v * 2); return e === 1 ? "줄마다 줄임" : `${e}줄마다 줄임`; };
 /** the bars' colour for each stitch (taller, deeper rose) - the board's colours */
-const BAR: Record<CW, string> = { sl: "#E7CFCB", sc: "#D9AFAA", hdc: "#C98B8B", dc: "#A9696E", tr: "#8B6064", ch: "#B6944D" };
+const BAR: Record<CW, string> = { sl: "#E7CFCB", sc: "#D9AFAA", hdc: "#C98B8B", dc: "#A9696E", tr: "#8B6064", ch: "#B6944D", pop: "#A9696E" };
 
 export function kindOf(d: Pick<Draft, "coaster" | "shape">): CoasterKind { return d.coaster?.kind ?? (d.shape === "rect" ? "square" : "circle"); }
 

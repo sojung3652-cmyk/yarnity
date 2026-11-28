@@ -18,6 +18,7 @@ import { chartFromSteps } from "@/lib/stitchGrammar";
 import { placeMotif } from "@/lib/motif";
 import { coasterPaint, coasterPlan, isDotCoaster, isRoundCoaster, isShapedCoaster, type CoasterPlan } from "@/lib/coasterShapes";
 import { gauge } from "@/lib/pattern";
+import { WALL, wallOfChart } from "@/lib/patternRepeat";
 import type { FormCourse, WallStitch, YarnMaterial, YarnPattern, YarnShape, YarnStand } from "./engine";
 
 /** the pattern's own fields the engine reads (Draft and Project both have them) */
@@ -253,14 +254,6 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
 // a stitch pattern on a bag's body (Kim: 모양 만들었을 때 무늬를 표시): each pattern's repeat as the stitch in each
 // cell, bottom row first - read from how each is written (lib/crochetChart CHART_ROWS). A shell's five 한길긴뜨기
 // rise from one stitch, so they are drawn falling off to 긴뜨기 at its edges, the fan's outline
-const WALL: Record<ChartKey, WallStitch[][]> = {
-  shell: [["sc", "hdc", "dc", "dc", "dc", "hdc"], ["dc", "dc", "hdc", "sc", "hdc", "dc"]],
-  mesh: [["dc", "ch"]],
-  vst: [["dc", "ch", "dc"]],
-  moss: [["sc", "ch"], ["ch", "sc"]],
-  net: [["sc", "ch", "ch", "ch"], ["ch", "ch", "sc", "ch"]],
-};
-const WALL_OF: Partial<Record<string, WallStitch>> = { sc: "sc", sl: "sc", crab: "sc", loop: "sc", picot: "sc", bar: "sc", hdc: "hdc", dc: "dc", tr: "tr", dtr: "tr", bob: "pop", puff: "pop", pop: "pop", cl: "pop", bull: "pop", yo: "ch" };
 /** the body's rounds as drawn: a round hk times as tall as a single-crochet round is drawn as that many (the
  *  heights added up, so 2.05-high rounds give 2, 2, 2, ... and now and then a 3rd) */
 function drawnRounds(rows: Plan["rows"]): { n: number; at: number }[] {
@@ -279,26 +272,6 @@ function wallOfRounds(k: ChartKey, pp: Plan, arch = 5): { W: number; H: number; 
   return { W, H: t.length, t };
 }
 
-/** a chart built on a grid (lib/stitchCharts: each stitch with its cell) as a repeat for the body; null for a
- *  knitted one (its knit and purl are drawn by the knitting engine, not round a crocheted bag) */
-function wallOfChart(ch0: Chart): { W: number; H: number; t: WallStitch[][]; c: number[][] } | null {
-  // (crochet that looks knitted - 와이스트코트 스티치, 튀니지안: its chart draws knit V's, but every one of them is a
-  // 짧은뜨기 worked another way - round a crocheted piece it is drawn as 짧은뜨기 in the pattern's own colours)
-  const ch: Chart = { ...ch0, st: ch0.st.map(st => (st.type === "k" || st.type === "p" ? { ...st, type: "sc" } : st)) };
-  let gs = ch.st.filter(s => s.g);
-  // (a chart not built on a grid - arches, rounds, clusters: its rows read off where its stitches stand, each
-  // stitch in the cell under its top, a chain where nothing stands - so it repeats round a piece all the same)
-  if (!gs.length && ch.st.length && !ch.st.some(s => s.type === "k" || s.type === "p")) {
-    const rows: number[] = []; for (const st of [...ch.st].sort((a, b) => a.b[1] - b.b[1])) if (!rows.length || st.b[1] - rows[rows.length - 1] > .4) rows.push(st.b[1]);
-    const x0 = Math.min(...ch.st.map(st => st.t[0])), rowOf = (y: number) => { let k = 0; rows.forEach((r, i) => { if (y >= r - .2) k = i; }); return k; };
-    gs = ch.st.map(st => ({ ...st, g: [Math.max(0, Math.round(st.t[0] - x0)), rowOf(st.b[1])] as [number, number] }));
-  }
-  if (!gs.length || gs.some(s => s.type === "k" || s.type === "p")) return null;
-  const W = Math.max(...gs.map(s => s.g![0])) + 1, H = Math.max(...gs.map(s => s.g![1])) + 1; if (W < 1 || H < 1 || W > 80 || H > 40) return null;
-  const t: WallStitch[][] = Array.from({ length: H }, () => Array<WallStitch>(W).fill("ch")), c = Array.from({ length: H }, () => Array<number>(W).fill(0));
-  gs.forEach(s => { const [i, j] = s.g!; t[j][i] = WALL_OF[s.type] ?? "sc"; c[j][i] = s.c ?? 0; });
-  return { W, H, t, c };
-}
 
 /** 칸으로 그리기: the colours of each course the engine draws (its `ci`), in the order the engine sets its
  *  stitches. A round's course goes round the way it is worked (right to left seen from the front), so its stitches

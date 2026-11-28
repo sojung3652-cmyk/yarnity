@@ -144,7 +144,8 @@ function layRow(items: Item[]): { st: ChartStitch[]; ch: Chart["ch"]; slots: Slo
  *  whole, 2 a half) - a net of 3 chains has halves of 1, one of 7 halves of 3 (lib/pattern NET). */
 export const archOf = (n: number, big: number): number => (big === 3 ? (n === 3 ? 1 : n === 1 ? .5 : 0) : big >= 7 ? (n === big ? 1 : n === (big - 1) / 2 ? .5 : 0) : n >= 4 ? 1 : n === 2 ? .5 : 0);
 type KNode = { text: string } | { body: KNode[]; times: number };
-const K_STITCH = /(세길\s?긴뜨기|두길\s?긴뜨기|한길\s?긴뜨기|긴뜨기|짧은뜨기|빼뜨기)\s*(\d+)?/g;
+// (구슬뜨기 · 팝콘뜨기 · 퍼프뜨기 too: a bobble is one stitch - lib/patternRows writes them)
+const K_STITCH = /(세길\s?긴뜨기|두길\s?긴뜨기|한길\s?긴뜨기|긴뜨기|짧은뜨기|빼뜨기|구슬뜨기|방울뜨기|팝콘뜨기|퍼프뜨기)\s*(\d+)?/g;
 /** a row is in the Korean notation when it has its marks: (*), a [ ] or { } group, or a count closing it */
 export const isKorean = (line: string) => /\(\*\)|\[[^\]]*\]|\{[^}]*\}|\(\s*(?:총\s*)?\d+\s*코\s*\)\s*$|\(\s*아치\s*\d+\s*개\s*\)\s*$/.test(line);
 

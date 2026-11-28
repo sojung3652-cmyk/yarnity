@@ -11,6 +11,10 @@ import { isChainRow, pieceLayout, pieceOf, pieceRows } from "./structure";
 import type { Project } from "./types";
 
 type St = "done" | "now" | "future";
+/** a patterned row's stitch (lib/patternRows) as its symbol: 구슬뜨기 drawn as the 한길긴뜨기 it is made of, a chain
+ *  over a skipped stitch as a chain */
+const PT_SYM: Record<string, StitchSym> = { sc: "sc", hdc: "hdc", dc: "dc", tr: "tr", pop: "dc", ch: "ch" };
+const ptSym = (r: Row | undefined, i: number, n: number, dflt: StitchSym): StitchSym => (r?.pt?.length ? PT_SYM[r.pt[Math.min(r.pt.length - 1, Math.floor(i * r.pt.length / Math.max(1, n)))]] ?? dflt : dflt);
 const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /** "#rgb" / "#rrggbb" / "rgb(r, g, b)" -> [r, g, b] */
@@ -63,7 +67,7 @@ export function drawMap(cv: HTMLCanvasElement, pp: Plan, shape: Shape, upto: num
     // the stitches, evenly round (the increases stay on their stitches)
     d.pts.forEach((p, i) => {
       const t = (i + 0.5) / n, [x, y] = at(d.r, t);
-      drawSym(ctx, p.inc ? "inc" : "sc" as StitchSym, cx + x * sc, cy + y * sc, size, outward(d.r, t), col[st], weight);
+      drawSym(ctx, ptSym(pp.rows[d.r - 1], i, n, p.inc ? "inc" : "sc"), cx + x * sc, cy + y * sc, size, outward(d.r, t), col[st], weight);
     });
   }
   // 표기 (Kim): the rounds' numbers out along where every round starts, the start marked with the way the work goes
@@ -398,7 +402,7 @@ export function drawTrack(cv: HTMLCanvasElement, p: Project, pp: Plan) {
     wall: (ctx, r, y, size, color, wt, x0, bw) => !!r.wall && drawWall(ctx, r.wall, Math.min(cols, r.n), x0, bw, y, size, color, wt),
     cells: r => {
       const n = Math.min(cols, r.n), slip = r.part === "rim" && r.how.startsWith("빼뜨기"), ch = Math.min(n, Math.round(Math.abs(r.inc || 0) * n / r.n));
-      return Array.from({ length: n }, (_, k): [number, StitchSym, number?] => { const hit = ch > 0 && Math.floor((k + 1) * ch / n) !== Math.floor(k * ch / n); return [(k + .5) * cols / n - .5, slip ? "sl" : r.rib ? "dc" : hit ? ((r.inc || 0) > 0 ? "inc" : "dec") : "sc", slip ? .8 : 1]; });
+      return Array.from({ length: n }, (_, k): [number, StitchSym, number?] => { const hit = ch > 0 && Math.floor((k + 1) * ch / n) !== Math.floor(k * ch / n); return [(k + .5) * cols / n - .5, slip ? "sl" : r.rib ? "dc" : ptSym(r, k, n, hit ? ((r.inc || 0) > 0 ? "inc" : "dec") : "sc"), slip ? .8 : 1]; });
     },
     label: "몸통을 옆에서 본 코 도안",
   });
@@ -449,7 +453,7 @@ function drawGrid(cv: HTMLCanvasElement, p: Project, pp: Plan) {
   const rows = pp.rows.filter(r => r.part === "rows" || r.part === "rounds"), tube = p.object === "tube", real = Math.max(1, pp.last), cols = Math.min(40, real), start = pp.rows.find(r => r.part === "start");
   drawLines(cv, p, {
     lines: rows.map(r => [r]), cols, real, chain: start ? { row: start, from: 0, n: cols } : null,
-    cells: () => Array.from({ length: cols }, (_, k): [number, StitchSym] => [k, "sc"]),
+    cells: r => Array.from({ length: cols }, (_, k): [number, StitchSym] => [k, ptSym(r, k, cols, "sc")]),
     label: `${tube ? "둘레뜨기" : "왕복뜨기"} 코 도안, ${rows.length}단 중 ${Math.min(Math.max(1, p.current), rows.length)}단째`,
   });
 }
