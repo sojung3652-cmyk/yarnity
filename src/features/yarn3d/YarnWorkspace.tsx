@@ -499,7 +499,7 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
             {more && <button type="button" className="yw-more" aria-label="아래에 더 있습니다" title="아래에 더 있습니다" onClick={() => body.current?.scrollBy({ top: body.current.clientHeight * .7, behavior: "smooth" })}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>}
           </div>
-          <div className="yw-mkfoot">
+          <div className={"yw-mkfoot" + (extra?.sum ? " has-sum" : "")}>
             {/* Kim (11/25: 쓸데없는 말 없애, 다 알아): no "다 정하셨으면 ..." under the button; only what is missing */}
             <span className="yw-mknote">{mk.blocked ? "정하지 않은 항목이 있습니다." : ""}</span>
             {extra?.sum && <span className="yw-mksum">{extra.sum}</span>}

@@ -1261,7 +1261,8 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
       </div>
     );
     oneAsm = (
-      <div className="nb-web">
+      // (phones, Kim's 시안 B: a coaster's shapes first under the tabs - the way back and 다른 것 · 처음 값으로 after them)
+      <div className={"nb-web" + (coasterWeb && partNow === "size" ? " is-coaster" : "")}>
         <button type="button" className="asm-btn asm-yarn" onClick={() => window.dispatchEvent(new Event("yw:yarncheck"))}><span aria-hidden="true">←</span>실 설정으로 돌아가기</button>
         {picked && !repick && !draft.free && !draft.paint && <span className="asm-again">
           <button type="button" className="asm-btn" onClick={() => setRepick(true)}>다른 것 고르기</button>

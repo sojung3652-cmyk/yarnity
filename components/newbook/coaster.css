@@ -35,6 +35,6 @@
   .co .nb-tiles-5{display:flex;grid-template-columns:none;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scroll-snap-type:x proximity;scrollbar-width:none}
   .co .nb-tiles-5::-webkit-scrollbar{display:none}
   .co .nb-tiles-5 .nb-tile{flex:none;width:70px;padding:9px 0 7px;scroll-snap-align:start}
-  .co-tile svg{width:30px;height:30px}
+  .co .co-tile svg{width:30px!important;height:30px!important;min-height:0!important;max-height:none!important;flex:none;aspect-ratio:1}
   .co-chart{height:220px}
 }
