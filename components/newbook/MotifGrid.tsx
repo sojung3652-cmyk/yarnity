@@ -12,6 +12,7 @@ import type { Draft } from "@/lib/types";
 import type { Plan } from "@/lib/pattern";
 import { across, frontOf, blankMotif, boardCounts, fitNote, flipUnit, frontCol, pictureParts, pictureRange, groupSeq, lineCells, MOTIF_H, MOTIF_INKS, MOTIF_W, motifParts, per10, periodOf, pictureDims, placeMotif, repOf, resized, ROLE, shownCells, tileBoard, unitCell, worked, roundPart, type Motif, type MotifColor } from "@/lib/motif";
 import { PATTERNS, PICTURES, sampleCells, type Sample } from "@/lib/motifSamples";
+import { coasterPlan, isRoundCoaster, type CPt } from "@/lib/coasterShapes";
 import { STITCH_PATTERNS } from "@/lib/stitchPatterns";
 import { chartFor } from "@/lib/stitchCharts";
 import { yarnUse } from "@/lib/yarnUse";
@@ -87,6 +88,11 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
   const X = (c: number) => ox + (m.W - 1 - c) * cw, Y = (r: number) => oy + (m.H - 1 - r) * chh;
   const cellAt = (e: { clientX: number; clientY: number }): [number, number] | null => {
     const rc = cv.current!.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+    if (shapeCells) {
+      const G = shapeGeo(), inside = (poly: [number, number][]) => { let c = false; for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) { const [xa, ya] = [G.X(poly[a][0]), G.Y(poly[a][1])], [xb, yb] = [G.X(poly[b][0]), G.Y(poly[b][1])]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) c = !c; } return c; };
+      for (let q = shapeCells.cells.length - 1; q >= 0; q--) { const c = shapeCells.cells[q]; if (inside(c.poly)) return ringCell(m, c.k, c.i); }
+      return null;
+    }
     if (ringView) {
       const G = ringGeo(), dx = x - G.cx, dy = y - G.cy, k = Math.floor(Math.hypot(dx, dy) / G.dr - .5); if (k < 0 || k >= G.K) return null;
       const n = Math.round(pp.rows[placed.span[k]].n), a = ((Math.atan2(dy, dx) + Math.PI / 2) / (2 * Math.PI) + 1) % 1;
@@ -103,6 +109,61 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
   // stitches, coloured as the pattern lands on them; a stitch painted there paints the unit's cell it comes from
   const ringView = m.kind !== "picture" && placed.span.length >= 2 && placed.span.every(i => pp.rows[i].part === "bottom") && /매직링/.test(pp.rows[placed.span[0]].how);
   const ringGeo = () => { const K = placed.span.length, R = Math.max(40, Math.min(size[0] - LM - RM, size[1] - TM - BM) / 2) * zoom, dr = R / (K + .6); return { K, dr, cx: LM + (size[0] - LM - RM) / 2 + pan[0], cy: TM + (size[1] - TM - BM) / 2 + pan[1] }; };
+  // (Kim: 하트를 골랐는데 원이 나와 - 이 화면은 무조건 지금 모양과 같아야) a shaped coaster's board is the shape
+  // itself: every stitch a cell, from its head back to the round under it, where the 3D draws it
+  const shapeCells = useMemo(() => {
+    if (!ringView || !isRoundCoaster({ ...draft, object: "coaster" } as never)) return null;
+    const cp = coasterPlan({ a: draft.a, coaster: draft.coaster, color: draft.color, crochetStitch: draft.crochetStitch }, pp.g);
+    const out: { k: number; i: number; poly: [number, number][] }[] = [];
+    const mid = (a: CPt, b: CPt): [number, number] => [(a.x + b.x) / 2, (a.y + b.y) / 2];
+    // (each cell stands on the course under it: its two sides come down to where they meet that course's line, and
+    // its foot runs along that line between them - so the cells close up with no gaps, even in the heart's notch)
+    type Under = { pts: CPt[]; closed: boolean; ends?: [number, number][] } | null;
+    const c0 = cp.rounds[0]?.pts.length ? cp.rounds[0].pts.reduce((s, q) => [s[0] + q.x / cp.rounds[0].pts.length, s[1] + q.y / cp.rounds[0].pts.length], [0, 0]) : [0, 0];
+    /** the point of the course under nearest to q, and where it is along that course (vertex j at j) */
+    const onto = (q: [number, number], u: NonNullable<Under>): { s: number; p: [number, number] } => {
+      const N = u.pts.length, segs = u.closed ? N : N - 1; let best = { s: 0, p: [u.pts[0].x, u.pts[0].y] as [number, number] }, bd = 1e18;
+      for (let j = 0; j < Math.max(1, segs); j++) {
+        const a = u.pts[j], b = u.pts[(j + 1) % N], dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
+        const t = L2 ? Math.max(0, Math.min(1, ((q[0] - a.x) * dx + (q[1] - a.y) * dy) / L2)) : 0, px = a.x + t * dx, py = a.y + t * dy, d = (px - q[0]) ** 2 + (py - q[1]) ** 2;
+        if (d < bd) { bd = d; best = { s: j + t, p: [px, py] }; }
+      }
+      return best;
+    };
+    const course = (k: number, pts: CPt[], closed: boolean, under: Under) => { const ends: [number, number][] = []; pts.forEach((h, i) => {
+      const n = pts.length, pv = pts[(i - 1 + n) % n], nx = pts[(i + 1) % n];
+      let L: [number, number] = closed || i > 0 ? mid(pv, h) : [h.x - (nx.x - h.x) / 2, h.y - (nx.y - h.y) / 2];
+      let R: [number, number] = closed || i < n - 1 ? mid(h, nx) : [h.x + (h.x - pv.x) / 2, h.y + (h.y - pv.y) / 2];
+      // (a row of one stitch - a star point's tip - is as wide as a stitch of the row under it, along that row)
+      if (n === 1 && under && under.pts.length > 1) {
+        const u = under.pts, f = u[0], l = u[u.length - 1], d = Math.hypot(l.x - f.x, l.y - f.y) || 1, w = Math.hypot(u[1].x - f.x, u[1].y - f.y) / 2;
+        L = [h.x - (l.x - f.x) / d * w, h.y - (l.y - f.y) / d * w]; R = [h.x + (l.x - f.x) / d * w, h.y + (l.y - f.y) / d * w];
+      }
+      if (!under) { out.push({ k, i, poly: [[c0[0], c0[1]], L, [h.x, h.y], R] }); return; }
+      if (!closed && i === 0) ends.push(L); if (!closed && i === n - 1) ends.push(R);
+      const a = onto(L, under), b = onto(R, under), N = under.pts.length, between: [number, number][] = [];
+      // (a row's two end stitches come down to the ends of the row under it - a point narrows in a straight slant,
+      // not in steps)
+      const near = (q: [number, number]) => under.ends!.reduce((m, e) => ((e[0] - q[0]) ** 2 + (e[1] - q[1]) ** 2 < (m[0] - q[0]) ** 2 + (m[1] - q[1]) ** 2 ? e : m));
+      if (!closed && under.ends?.length && i === 0) a.p = near(L);
+      if (!closed && under.ends?.length && i === n - 1) b.p = near(R);
+      // (the under course's stitches between the two feet, walked back from the right one; round the join when the
+      // feet straddle it)
+      let sa = a.s, sb = b.s; if (under.closed && sa - sb > N / 2) sb += N; if (under.closed && sb - sa > N / 2) sa += N;
+      if (sb > sa) for (let j = Math.floor(sb - 1e-9); j > sa + 1e-9; j--) { const u = under.pts[((j % N) + N) % N]; between.push([u.x, u.y]); }
+      out.push({ k, i, poly: [a.p, L, [h.x, h.y], R, b.p, ...between] });
+    }); return ends; };
+    let prev: Under = null, rowsPrev: CPt[][] | null = null, endsPrev: [number, number][][] = [];
+    cp.rounds.forEach((r, k) => {
+      if (k >= placed.span.length) return;
+      if (r.rows) { const e = r.rows.pieces.map((pc, q) => course(k, pc, false, rowsPrev ? { pts: rowsPrev[q], closed: false, ends: endsPrev[q] } : prev)); rowsPrev = r.rows.pieces; endsPrev = e; return; }
+      course(k, r.pts, true, prev); prev = { pts: r.pts, closed: true };
+    });
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const c of out) for (const [x, y] of c.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { cells: out, box: [x0, y0, x1, y1] as [number, number, number, number] };
+  }, [ringView, draft, pp, placed.span.length]);
+  const shapeGeo = () => { const [x0, y0, x1, y1] = shapeCells!.box, k = Math.min((size[0] - LM - RM) / (x1 - x0 || 1), (size[1] - TM - BM) / (y1 - y0 || 1)) * zoom, cx = LM + (size[0] - LM - RM) / 2 + pan[0], cy = TM + (size[1] - TM - BM) / 2 + pan[1];
+    return { k, X: (x: number) => cx + (x - (x0 + x1) / 2) * k, Y: (y: number) => cy - (y - (y0 + y1) / 2) * k }; };
   /** a round's stitch -> the unit's cell it is (null: the pattern does not reach it) */
   const ringCell = (t: Motif, k: number, i: number): [number, number] | null => {
     const [a0, b0, w, h] = repOf(t), ri = placed.span[k], n = Math.round(pp.rows[ri].n), u = placed.up.start, tt = k - u;
@@ -120,6 +181,19 @@ export function MotifGrid({ draft, patch, pp, craft, onClose, phone = false, fir
     if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     const x = c.getContext("2d")!; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
     const show = work.current ?? m, d = drag.current, preview = new Set<number>(), pic = show.kind === "picture";
+    if (shapeCells) {
+      // the shape itself: each stitch's cell where the 3D has it, in the colours the pattern lays on it
+      const G = shapeGeo(), lay = work.current ? placeMotif(work.current, pp, draft.item) : placed, fam = getComputedStyle(document.body).fontFamily || "serif";
+      for (const c of shapeCells.cells) {
+        const rowc = lay.rows[placed.span[c.k]];
+        x.beginPath(); c.poly.forEach(([px, py], j) => (j ? x.lineTo(G.X(px), G.Y(py)) : x.moveTo(G.X(px), G.Y(py)))); x.closePath();
+        x.fillStyle = show.palette[rowc ? rowc[c.i] ?? 0 : 0]?.hex ?? show.palette[0].hex; x.fill();
+        x.strokeStyle = LINE1; x.lineWidth = 1; x.stroke();
+      }
+      x.font = `${phone ? 10.5 : 12}px ${fam}`; x.fillStyle = GOLD; x.textAlign = "left"; x.textBaseline = "top";
+      x.fillText(`반복 단위 ${uw}코 × ${uh}단 · 한 칸이 한 코입니다`, 8, 6);
+      return;
+    }
     if (ringView) {
       // the rounds as rings from the magic ring out, each stitch a cell, in the colours the pattern lays on it
       const G = ringGeo(), lay = work.current ? placeMotif(work.current, pp, draft.item) : placed, fam = getComputedStyle(document.body).fontFamily || "serif";
