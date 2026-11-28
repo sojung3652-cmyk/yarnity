@@ -1980,7 +1980,9 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
   function layOnOutline(D: ItemData, o: Outline, longX: boolean, cx: number, cz: number) {
     const cs = D.C.filter(c => c.closed && c.idx.length >= 3); if (cs.length < 3 || o.prof.length < 2 || !(o.prof[0] > 0)) return false;
     const U = 10 / MM, ciMax = Math.max(...cs.map(c => c.ci)), ciMin = Math.min(...cs.map(c => c.ci));
-    let turn = 0;
+    // (Kim: 앞면 가운데 세로 이음선) every round starts in the same column - its first stitch is worked into the first
+    // of the round under it - so all start at the same share of the way round, the first round's
+    let turn = 0, fRef: number | null = null;
     for (const c of cs) {
       const r = ciMax === ciMin ? 0 : (c.ci - ciMin) / (ciMax - ciMin) * (o.rounds - 1), s = roundSection(o, Math.round(r));
       const n = c.idx.length, p0 = D.P[c.idx[0]], p1 = D.P[c.idx[1]];
@@ -1990,6 +1992,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       const M = Math.max(n * 4, 96), ring = ellipseRing(s.hw * U, s.hd * U, M, o.sq), k0 = ((Math.round(a0 / (Math.PI * 2) * M) % M) + M) % M;
       // the settled round's first stitch at its own angle: the ring's point nearest that angle
       let best = k0, bd = 1e9; for (let k = 0; k < M; k++) { const [x, z] = ring[k]; let d = Math.abs(Math.atan2(z, x) - a0); if (d > Math.PI) d = Math.PI * 2 - d; if (d < bd) { bd = d; best = k; } }
+      if (fRef == null) fRef = best / M; else best = Math.round(fRef * M) % M;
       for (let i = 0; i < n; i++) {
         const [u, v] = ring[(((best + turn * Math.round(i * M / n)) % M) + M) % M], q = D.P[c.idx[i]];
         if (longX) { q.x = cx + u; q.z = cz + v; } else { q.z = cz + u; q.x = cx + v; }

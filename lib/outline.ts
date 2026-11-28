@@ -27,7 +27,7 @@ export function wallCurve(o: Pick<Outline, "prof" | "a" | "h">) {
 /** A round's section: half its width and half its depth (cm) and its height, for the round `r` (0 = the first)
  *  of `o.rounds`; the first `o.bottom` rounds lie flat, growing out to the bottom's edge. */
 export function roundSection(o: Outline, r: number): { hw: number; hd: number; y: number } {
-  const dAt = (t: number) => Math.max(.12, Math.min(1.2, profAt(o.depth.length >= 2 ? o.depth : [.35, .35], t)));
+  const dAt = (t: number) => Math.max(.03, Math.min(1.2, profAt(o.depth.length >= 2 ? o.depth : [.35, .35], t)));
   const wall = wallCurve(o), body = Math.max(1, o.rounds - o.bottom);
   if (r < o.bottom) { const k = (r + 1) / Math.max(1, o.bottom), [hw] = wall(0); return { hw: hw * k, hd: hw * k * dAt(0), y: 0 }; }
   const s = body <= 1 ? 1 : (r - o.bottom) / (body - 1), [hw, y] = wall(s);
@@ -37,7 +37,13 @@ export function roundSection(o: Outline, r: number): { hw: number; hd: number; y
 /** `n` points evenly spaced round an ellipse (half-axes a along x, b along z), from angle 0, by arc length; `sq`
  *  above 2 squares it into a rounded box (a superellipse) */
 export function ellipseRing(a: number, b: number, n: number, sq = 2): [number, number][] {
-  const e = 2 / Math.max(2, sq), pw = (c: number) => Math.sign(c) * Math.abs(c) ** e, at = (t: number): [number, number] => [a * pw(Math.cos(t)), b * pw(Math.sin(t))];
+  // (a squared one walked by its angle from the middle, not by the curve's own parameter: that one leaps across the
+  // middle of each long side, and the stitches there came out three times as far apart - a seam down the front)
+  const q = Math.max(2, sq), at = (t: number): [number, number] => {
+    const c = Math.cos(t), s = Math.sin(t);
+    if (q === 2) return [a * c, b * s];
+    const r = (Math.abs(c / a) ** q + Math.abs(s / b) ** q) ** (-1 / q); return [r * c, r * s];
+  };
   const M = 720, acc = [0]; let [px, pz] = at(0);
   for (let i = 1; i <= M; i++) { const [x, z] = at(i / M * Math.PI * 2); acc.push(acc[i - 1] + Math.hypot(x - px, z - pz)); px = x; pz = z; }
   const out: [number, number][] = []; let j = 0;

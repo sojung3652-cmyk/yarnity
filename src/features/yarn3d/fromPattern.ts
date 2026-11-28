@@ -250,10 +250,10 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
     ...(GH ? { strapStyle: "flat-rows" as const, strapWcm: GH.strap * pp.g.w, strapGrown: { foot: GH.base / rimN, dec: GH.dec / GH.rows } } : {}),
     // (Kim: 파우치가 우글우글 난리) a plain pouch - no drawn silhouette, no build of its own - is laid on its own
     // shape round by round, as a drawn body is: its straight walls as wide as the bottom and as deep as its width
-    // (a flat one barely: front and back together), a box pouch's sections square - so no stitch is left to settle
+    // (a flat one barely, its front and back meeting along the top as a zipped pouch's do), a box pouch's sections square - so no stitch is left to settle
     // into ripples and a flared foot
     ...(p.object === "bag" && p.item === "pouch" && !p.free && !p.build && !(p.profile && p.profile.length >= 2) && p.h && p.a && p.shape !== "circle"
-      ? { outline: { prof: [1, 1], a: p.a, h: p.h, depth: (d => [d, d])(p.gusset === "flat" ? .12 : Math.max(.12, Math.min(1, (p.b || 2) / p.a))), bottom: pp.bottomRounds, rounds: pp.bottomRounds + pp.bodyRows, sq: p.shape === "rect" && p.gusset !== "flat" ? 5 : 2 } } : {}),
+      ? { outline: { prof: [1, 1], a: p.a, h: p.h, depth: p.gusset === "flat" ? [.13, .13, .11, .03] : (d => [d, d])(Math.max(.12, Math.min(1, (p.b || 2) / p.a))), bottom: pp.bottomRounds, rounds: pp.bottomRounds + pp.bodyRows, sq: p.shape === "rect" && p.gusset !== "flat" ? 5 : 2 } } : {}),
     // a drawn silhouette: pressed to its depth, its opening edged
     ...(p.object === "bag" && p.profile && p.profile.length >= 2 && !p.free ? { depth: p.depthProfile ?? DEPTH_DEFAULT, rim: true,
       ...(p.profile[0] > 0 && p.h ? { outline: { prof: p.profile, a: p.a, h: p.h, depth: p.depthProfile ?? DEPTH_DEFAULT, bottom: pp.bottomRounds, rounds: pp.bottomRounds + pp.bodyRows } } : {}) } : {}) };
