@@ -5,7 +5,7 @@ import { ITEM, itemIdOf, type ItemId } from "./items";
 import type { Draft } from "./types";
 import type { ShapeSpec } from "./sketchShape";
 import { KITS } from "./wear";
-import { COASTER_KO, VERDICT_SHORT, coasterPaint, coasterPlan } from "./coasterShapes";
+import { COASTER_KO, coasterPaint, coasterPlan } from "./coasterShapes";
 import { gauge, type PlanInput } from "./pattern";
 
 /** the body between the bottom and the opening: the opening's width (cm), how far its sides swell (0 straight
@@ -45,12 +45,12 @@ export function scaleDraft(d: Draft, k: number): Partial<Draft> {
 
 const SHAPE_KO = { circle: "원", oval: "타원", rect: "네모" } as const;
 /** the parts a draft is made of, in the order they are worked: [part, what it is] */
-/** 코스터 모양 in one line (Kim's 시안: "하트 · 폭 10cm · 5단 · 평평합니다") */
+/** 코스터 모양 in one line ("하트 · 폭 10cm · 6단"; Kim: 평평합니다 같은 문구는 없애) */
 export function coasterLine(d: Draft): string {
   const s = d.coaster!, g = gauge({ ...(d as unknown as PlanInput), crochetStitch: null }), k = COASTER_KO[s.kind];
-  if (s.make === "dot") { const f = coasterPaint({ a: d.a, coaster: s, color: d.color }, g); return `${k} · 도트 · 폭 ${d.a}cm · ${f.gw} × ${f.gh}칸 · ${VERDICT_SHORT.rows}`; }
+  if (s.make === "dot") { const f = coasterPaint({ a: d.a, coaster: s, color: d.color }, g); return `${k} · 도트 · 폭 ${d.a}cm · ${f.gw} × ${f.gh}칸`; }
   const cp = coasterPlan({ a: d.a, coaster: s, color: d.color, crochetStitch: d.crochetStitch }, g), rounds = cp.rounds.filter(r => !r.rows).length, rows = cp.rounds.filter(r => r.rows).length;
-  return `${k} · 폭 ${d.a}cm · ${rounds}단${rows ? ` · 뾰족 ${rows}줄` : ""} · ${VERDICT_SHORT[cp.verdict]}`;
+  return `${k} · 폭 ${d.a}cm · ${rounds}단${rows ? ` · 뾰족 ${rows}줄` : ""}`;
 }
 export function partLines(d: Draft): [string, string][] {
   const it = ITEM[itemIdOf(d)], out: [string, string][] = [], kit = !d.free && !d.paint ? KITS[it.id] : undefined;

@@ -39,7 +39,7 @@ import { CHART_MULT, type ChartKey } from "@/lib/crochetChart";
 import { DrawPad } from "./DrawPad";
 import { PaintPad } from "./PaintPad";
 import { CoasterPanel, kindOf } from "./CoasterShapes";
-import { COASTER_KO, VERDICT_KO, coasterPlan, isDotCoaster, isShapedCoaster } from "@/lib/coasterShapes";
+import { COASTER_KO, coasterPlan, isDotCoaster, isShapedCoaster } from "@/lib/coasterShapes";
 import { GoldX } from "@/components/GoldX";
 import { SuppliesPage, YarnPage, yarnStepOk, yarnThickOk } from "./YarnStep";
 import { Head, MotifSwitch, PanelYarn, Slide, Tiles, WebCheck, WebHook, WebItems, WebStitch, WebStitchByNeedle, WebYarn } from "./WebPages";
@@ -1368,8 +1368,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
   } : undefined;
   // 코스터 모양: its size as made, and whether it lies flat (Kim's 시안: the status line under the 3D)
   const shapedNow = item.id === "coaster" && isShapedCoaster(input), coasterNow = shapedNow && !isDotCoaster(input) ? coasterPlan(input, gauge({ ...input, crochetStitch: null })) : null;
-  const coasterState = item.id === "coaster" && !draft.free && !draft.paint && (draft.coaster || draft.shape === "circle") ? (isDotCoaster(input) ? VERDICT_KO.rows : VERDICT_KO[coasterNow?.verdict ?? "flat"]) : undefined;
-  const workNode = web ? big3d.render({ title: draft.name.trim() || NO_NAME, name: { value: draft.name, onChange: v => patch({ name: v }) }, sub: picked ? itemLabel : undefined, sum: item.id === "coaster" && !draft.free && !draft.paint && (draft.coaster || draft.shape === "circle") ? coasterLine({ ...draft, coaster: draft.coaster ?? { kind: "circle" } }).replace(/ · [^·]*$/, "") : undefined, caption: shapedNow ? `${COASTER_KO[kindOf(draft)]} · 폭 ${coasterNow ? coasterNow.widthCm : draft.a}cm${coasterNow ? ` × ${coasterNow.heightCm}cm` : ""}` : sizeCaption, state: coasterState, backLabel: "← 책으로", making, leave: leave3d, binder: binderX, panel: making ? undefined : workPanel,
+  const workNode = web ? big3d.render({ title: draft.name.trim() || NO_NAME, name: { value: draft.name, onChange: v => patch({ name: v }) }, sub: picked ? itemLabel : undefined, sum: item.id === "coaster" && !draft.free && !draft.paint && (draft.coaster || draft.shape === "circle") ? coasterLine({ ...draft, coaster: draft.coaster ?? { kind: "circle" } }) : undefined, caption: shapedNow ? `${COASTER_KO[kindOf(draft)]} · 폭 ${coasterNow ? coasterNow.widthCm : draft.a}cm${coasterNow ? ` × ${coasterNow.heightCm}cm` : ""}` : sizeCaption, backLabel: "← 책으로", making, leave: leave3d, binder: binderX, panel: making ? undefined : workPanel,
     empty: !picked,
     // the first window asks only the name (Kim: 처음에는 이름만, 나머지는 제작에서) - the yarn next; what to make is
     // said in 모양 (words, drawing, or a 기본형 there)

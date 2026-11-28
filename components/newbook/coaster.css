@@ -16,8 +16,6 @@
 .co-note{margin:6px 0 0;font-size:12px;color:#5D534E}
 .co-bands{display:flex;height:22px;border-radius:2px;overflow:hidden;box-shadow:inset 0 0 0 1px #CCBFB5}
 .co-bands i{flex:1;border-right:1px solid rgba(255,255,255,.6)}
-.co-flat{margin:10px 0 4px;padding:7px 10px;border-radius:4px;font-size:13px;color:#39322E;background:#F5EEE6;box-shadow:inset 0 0 0 1px #E0D5CA}
-.co-flat.is-wave,.co-flat.is-cup{background:#F5E3E2;box-shadow:inset 0 0 0 1.5px #A29A93;color:#5E3A3D}
 .co-inks{align-items:center;margin-bottom:8px}
 .co-clear{height:28px;margin-left:auto}
 .co-board{display:block;margin:0 auto;max-width:100%;cursor:crosshair;touch-action:none;background:#FBF8F2;box-shadow:inset 0 0 0 1px #E0D5CA}

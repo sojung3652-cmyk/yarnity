@@ -7,7 +7,7 @@
 // 도안 미리 보기: the pattern's words and its symbol chart a round at a time, beside the 3D - all three from the
 // same formulas.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import { COASTER_KINDS, COASTER_KO, COUNT_RANGE, CT_KO, DOT_RANGE, HEIGHTS, VERDICT_KO, coasterPaint, coasterPlan, countOf, htOf, iconPath, type CoasterKind, type CoasterPlan, type CoasterSpec, type CW } from "@/lib/coasterShapes";
+import { COASTER_KINDS, COASTER_KO, COUNT_RANGE, CT_KO, DOT_RANGE, HEIGHTS, coasterPaint, coasterPlan, countOf, htOf, iconPath, type CoasterKind, type CoasterPlan, type CoasterSpec, type CW } from "@/lib/coasterShapes";
 import { drawTrack } from "@/lib/drawMap";
 import { shownPlan } from "@/lib/knit";
 import { MOTIF_INKS } from "@/lib/motif";
@@ -67,7 +67,6 @@ export function CoasterPanel({ draft, apply, input, pp }: { draft: Draft; apply:
       </>}
       {make === "dot" && <DotBoard draft={draft} g={g} set={set} />}
       {make === "round" && cp && <ShapeRound cp={cp} />}
-      <p className={"co-flat is-" + (make === "dot" ? "rows" : cp?.verdict ?? "flat")} role="status">{make === "dot" ? VERDICT_KO.rows : VERDICT_KO[cp?.verdict ?? "flat"]}</p>
       <Preview input={input} pp={pp} cp={cp} />
     </div>
   );

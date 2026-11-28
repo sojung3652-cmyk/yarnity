@@ -251,7 +251,10 @@ function share(total: number, w: number[], lo: number, hi: number): number[] {
  *  (2π × their mean height ÷ a stitch's width), shared out where the round grows most - never more than three in
  *  one stitch. `tip`: a direction where the round ends in a point - a 두길긴뜨기, `tip.ch` chains, a 두길긴뜨기, all
  *  in one stitch. */
-function workedRound(prev: CPt[], g: Gauge, want: (t: number) => number, opts: { only?: CT[]; tip?: { t: number; ch: number } | null; step: 0 | 1 | 2 | 3; no: number; color?: number; why: (dN: number, hm: number) => string }): CRound {
+function workedRound(prev: CPt[], g: Gauge, want: (t: number) => number, opts: { only?: CT[]; tip?: { t: number; ch: number } | null; step: 0 | 1 | 2 | 3; no: number; color?: number; why: (dN: number, hm: number) => string;
+  /** (Kim: 코의 길이를 임의로 조작해서 하트 모양으로) where each head is drawn: on the outline itself, its stitch a little
+   *  longer or shorter than its own height - the words still name the nearest stitch */
+  at?: (t: number) => number }): CRound {
   const P = prev.length, cur = radiusOf(prev), cs = cells(prev), mid = cs.map(([a, b]) => (a + b) / 2);
   const ty = mid.map(t => nearest(want(t), opts.only));
   // the tip's stitch: the head nearest its direction
@@ -270,7 +273,7 @@ function workedRound(prev: CPt[], g: Gauge, want: (t: number) => number, opts: {
     if (i === tipI) {
       const c = opts.tip!.ch, t = mid[i], r0 = cur(t);
       groups.push({ into: 1, w: [["tr", 1], ["ch", c], ["tr", 1]] });
-      const th = r0 + htOf("tr") * g.h, dA = g.w * .6 / Math.max(r0, g.h);
+      const th = opts.at ? opts.at(t) : r0 + htOf("tr") * g.h, dA = g.w * .6 / Math.max(r0, g.h);
       pts.push({ x: th * Math.cos(t - dA), y: th * Math.sin(t - dA), t: "tr" });
       for (let k = 0; k < c; k++) { const rr = th + (k + .5) * g.w * .45; pts.push({ x: rr * Math.cos(t), y: rr * Math.sin(t), t: "ch" }); }
       pts.push({ x: th * Math.cos(t + dA), y: th * Math.sin(t + dA), t: "tr" });
@@ -278,7 +281,7 @@ function workedRound(prev: CPt[], g: Gauge, want: (t: number) => number, opts: {
     }
     const k = per[i], t = ty[i];
     groups.push({ into: 1, w: [[t, k]] });
-    for (let j = 0; j < k; j++) { const u = a + (j + .5) / k * (b - a), rr = cur(u) + htOf(t) * g.h; pts.push({ x: rr * Math.cos(u), y: rr * Math.sin(u), t }); }
+    for (let j = 0; j < k; j++) { const u = a + (j + .5) / k * (b - a), rr = opts.at ? opts.at(u) : cur(u) + htOf(t) * g.h; pts.push({ x: rr * Math.cos(u), y: rr * Math.sin(u), t }); }
   }
   const n = countGroups(groups), f = flatQ(n, P, pts, g);
   return { no: opts.no, step: opts.step, n, prev: P, groups, pts, color: opts.color ?? 0, ...f, why: opts.why(n - P, hm) };
@@ -343,11 +346,11 @@ function outlined(s: CoasterSpec, a: number, g: Gauge): CRound[] {
     const prev = rounds[rounds.length - 1], cur = radiusOf(prev.pts), left = J - j + 1;
     const want = (t: number) => (S(t) - cur(t)) / left / g.h;
     const tip = pointy && j === J ? { t: -Math.PI / 2, ch: num(s.point, .6) >= .85 ? 2 : 1 } : null;
-    rounds.push(workedRound(prev.pts, g, want, { step: 2, no: B + j, tip, why: (dN, hm) => `모양 잡는 단 · 자리마다 (목표 거리 − 지금 반지름)${left > 1 ? ` ÷ 남은 ${left}단` : ""}에 가장 가까운 코 높이 · 늘림 ${dN}코 = 2π × 평균 코 높이 ${mm(hm * g.h)} ÷ 코 너비 ${mm(g.w)}${tip ? ` · 아래 끝은 두길긴뜨기 – 사슬 ${tip.ch} – 두길긴뜨기` : ""}` }));
+    rounds.push(workedRound(prev.pts, g, want, { step: 2, no: B + j, tip, at: t => cur(t) + (S(t) - cur(t)) / left, why: (dN, hm) => `모양 잡는 단 · 자리마다 (목표 거리 − 지금 반지름)${left > 1 ? ` ÷ 남은 ${left}단` : ""}에 가장 가까운 코 높이 · 늘림 ${dN}코 = 2π × 평균 코 높이 ${mm(hm * g.h)} ÷ 코 너비 ${mm(g.w)}${tip ? ` · 아래 끝은 두길긴뜨기 – 사슬 ${tip.ch} – 두길긴뜨기` : ""}` }));
   }
   for (let e = 1; e <= E; e++) {
     const prev = rounds[rounds.length - 1];
-    rounds.push(workedRound(prev.pts, g, () => htOf(BS), { only: [BS], step: 3, no: B + J + e, why: dN => `테두리 · ${CT_KO[BS]}로 한 바퀴 · 늘림 ${dN}코 = 2π × 코 높이 ${mm(HB)} ÷ 코 너비 ${mm(g.w)} · 윤곽을 매끈하게 정리합니다` }));
+    rounds.push(workedRound(prev.pts, g, () => htOf(BS), { only: [BS], step: 3, no: B + J + e, at: t => rayR(pts0, t) * a - (E - e) * HB, why: dN => `테두리 · ${CT_KO[BS]}로 한 바퀴 · 늘림 ${dN}코 = 2π × 코 높이 ${mm(HB)} ÷ 코 너비 ${mm(g.w)} · 윤곽을 매끈하게 정리합니다` }));
   }
   return rounds;
 }
@@ -551,7 +554,8 @@ export function coasterRows(cp: CoasterPlan, g: Gauge, circleHow: (r: number) =>
   const rows: Row[] = [], TC = turnOf(opt.base ?? "sc"), bl = opt.blo ? "뒷고리에만 " : "";
   cp.rounds.forEach((r, i) => {
     const base = { part: "bottom" as const, n: r.n, inc: r.prev ? r.n - r.prev : 0, idx: i, label: r.label ?? `${r.no}단`, ...(r.rows ? {} : { no: r.no }), ...(cp.palette.length > 1 ? { color: cp.palette[r.color] } : {}) };
-    const why = r.why + (r.q != null ? ` · 늘어난 둘레 ${mm(r.got)} / 평평한 기준 ${mm(r.ref)} = ${Math.round(r.q * 100)}% (${VERDICT_SHORT[verdictOf(r.q)]})` : "");
+    // (Kim: 평평합니다 같은 문구는 없애 - the flatness is worked out, not said)
+    const why = r.why;
     if (!r.groups) { rows.push({ ...base, how: circleHow(r.no), why } as Row); return; }
     const body = roundWords(r.groups);
     const how = r.rows ? `${r.rows.turn ? `기둥사슬 ${TC}, 뒤집어서 ` : `뾰족마다 다음 ${r.n}코에: 기둥사슬 ${TC}, `}${bl}${body} (총 ${r.n}코)${i === cp.rounds.length - 1 ? ` · 뾰족 끝에서 옆선을 따라 빼뜨기로 내려와 다음 뾰족의 첫 코에서 다시 1줄부터 뜹니다` : ""}`

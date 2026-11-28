@@ -69,8 +69,6 @@ export interface WorkExtra {
   intro?: ReactNode;
   /** open on the shape, the yarn check put aside */
   startShape?: boolean;
-  /** said after the size in the status line (코스터 모양: 다 뜨면 평평합니다 / 가장자리가 물결칩니다 / 가운데가 오목해집니다) */
-  state?: string;
   /** phones (Kim's 시안 B): what is put together, in one line beside the way on (코스터: "하트 · 폭 10cm · 6단") */
   sum?: string;
 }
@@ -409,8 +407,6 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
             {pattern.guide.marks.length > 0 && <li><i className="yw-guide-mk" style={{ background: "#8B6064" }} />코 높이가 바뀌는 자리</li>}
           </ol>
         )}
-        {/* phones (Kim's 시안 B): the status line is hidden there, so whether it lies flat sits on the stage's lower left */}
-        {extra?.state && !empty && !intro && <p className="yw-flatchip" aria-hidden="true">{extra.state}</p>}
         {/* 생성 중 (Kim): while a shape is being made, said on the stage */}
         {busy && !noGL && !empty && !intro && <p className="yw-busy" role="status"><i aria-hidden="true" />생성 중…</p>}
         {/* the lower right (Kim): 제작 시뮬레이션 (the piece made round by round) just left of Yarni */}
@@ -532,7 +528,7 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
 
       {extra?.ask}
       <div className="yw-stat" aria-live="polite">
-        <span>{empty ? "" : <>{size ? <b>{size}</b> : "모양을 계산하고 있습니다."}{info && <>{info.fit}</>}{extra?.state && <span className="yw-state">{extra.state}</span>}</>}</span>
+        <span>{empty ? "" : <>{size ? <b>{size}</b> : "모양을 계산하고 있습니다."}{info && <>{info.fit}</>}</>}</span>
         {/* Kim: the made piece is knitted fabric - it stretches, so it will not keep exactly this shape and size */}
         <span className="yw-stretch">실제 결과물은 뜨개 편물의 특성상 신축성 있게 만들어져, 크기와 모양이 화면과 조금 다를 수 있습니다.</span>
       </div>
