@@ -146,7 +146,7 @@ export interface YarnPattern {
   /** a stitch pattern on a made shape's body (Kim: 모양 만들었을 때 무늬): its repeat, W stitches by H rows, bottom
    *  row first - each cell the stitch worked there (sc, hdc, dc, tr, pop a bobble, ch a chain over a gap: a hole)
    *  and its colour (an index into `colors` here); the body's rounds take it round after round */
-  wall?: { W: number; H: number; t: WallStitch[][]; c?: number[][]; colors?: string[] };
+  wall?: { W: number; H: number; t: WallStitch[][]; c?: number[][]; colors?: string[]; /** on every round of the piece (a coaster, a tube, a hat), not a bag's body only */ all?: boolean };
   /** 칸으로 그리기 (lib/motif): for each course (its `ci`) the colour of every stitch, in the order the course sets
    *  them (null: the course in its own colour); a course drawn with fewer stitches takes them proportionally */
   motif?: { rows: (number[] | null)[]; colors: string[] };
@@ -1109,7 +1109,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       // in columns as stockinette does; in rib (겉 1 안 1) the purl stitches are a bump across, set back
       const knitSt = !!(c.kn && c.bot && loops);
       if (c.bot && loops) {
-        const color = colorOf(c.ci), wr = wl && c.body ? (bodyN++ * (D.skip?.row ?? 1)) % wl.H : -1, mrow = motifRow(c.ci);
+        const color = colorOf(c.ci), wr = wl && (c.body || wl.all) ? (bodyN++ * (D.skip?.row ?? 1)) % wl.H : -1, mrow = motifRow(c.ci);
         for (let i = 0; i < c.idx.length; i++) {
           if ((i & 7) === 7) { if (postV > 30_000) flushPosts(); if (over()) yield; }
           const n = c.idx[i];

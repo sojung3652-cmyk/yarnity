@@ -16,7 +16,7 @@ import { compileChart, type Chart, type ChartKey } from "@/lib/crochetChart";
 import { chartFor } from "@/lib/stitchCharts";
 import { chartFromSteps } from "@/lib/stitchGrammar";
 import { placeMotif } from "@/lib/motif";
-import { coasterPaint, coasterPlan, isDotCoaster, isRoundCoaster, type CoasterPlan } from "@/lib/coasterShapes";
+import { coasterPaint, coasterPlan, isDotCoaster, isRoundCoaster, isShapedCoaster, type CoasterPlan } from "@/lib/coasterShapes";
 import { gauge } from "@/lib/pattern";
 import type { FormCourse, WallStitch, YarnMaterial, YarnPattern, YarnShape, YarnStand } from "./engine";
 
@@ -202,7 +202,12 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
   // (an edging round in a stitch pattern - 폰 크로스백: that round alone in its own stitches)
   const wc = p.object === "bag" && !p.free && !isKnit(p) && !worn ? (p.crochetChart ? wallOfRounds(p.crochetChart, pp, netArch(p)) : p.rimChart && pp.rows.some(r => r.part === "rim" && r.wall) ? wallOfRounds(p.rimChart, pp)
     : p.chartName && chartFor(p.chartName) ? wallOfChart(chartFor(p.chartName)!) : null) : null;
-  const wall = wc ? { ...wc, colors: [color, more[0] ?? shade(color, .55), more[1] ?? shade(color, -.45)] } : null;
+  // (Kim: 다른 오브젝트도 무늬 선택하면 그냥 짧은뜨기로 나오던데) a piece that is all rounds - a coaster's bottom, a
+  // tube, a hat or a hood set on the head - takes the picked pattern on every round, not only a bag's body (a shaped
+  // coaster keeps its own stitches: their heights are its shape)
+  const allRounds = !wc && !p.free && !p.paint && !isKnit(p) && !p.motif && ((p.object === "coaster" && !isShapedCoaster(p)) || p.object === "tube" || !!worn);
+  const wcAll = allRounds ? (p.chartName && chartFor(p.chartName) ? wallOfChart(chartFor(p.chartName)!) : p.crochetChart && WALL[p.crochetChart] ? { W: WALL[p.crochetChart][0].length, H: WALL[p.crochetChart].length, t: WALL[p.crochetChart] } : null) : null;
+  const wall = wc || wcAll ? { ...(wc ?? wcAll)!, colors: [color, more[0] ?? shade(color, .55), more[1] ?? shade(color, -.45)], ...(wcAll ? { all: true } : {}) } : null;
   // 메탈사 held two or three strands together (Kim): the yarn drawn as thick as the strands make it
   const br = Math.max(0, Math.min(1, p.brush ?? 0)), wire = (p.materials ?? []).includes("와이어 코어");
   // 사선 / 삼각형 덮개 (lib/structure): how wide it still is at its end, from the pattern's own rows
@@ -276,8 +281,19 @@ function wallOfRounds(k: ChartKey, pp: Plan, arch = 5): { W: number; H: number; 
 
 /** a chart built on a grid (lib/stitchCharts: each stitch with its cell) as a repeat for the body; null for a
  *  knitted one (its knit and purl are drawn by the knitting engine, not round a crocheted bag) */
-function wallOfChart(ch: Chart): { W: number; H: number; t: WallStitch[][]; c: number[][] } | null {
-  const gs = ch.st.filter(s => s.g); if (!gs.length || gs.some(s => s.type === "k" || s.type === "p")) return null;
+function wallOfChart(ch0: Chart): { W: number; H: number; t: WallStitch[][]; c: number[][] } | null {
+  // (crochet that looks knitted - 와이스트코트 스티치, 튀니지안: its chart draws knit V's, but every one of them is a
+  // 짧은뜨기 worked another way - round a crocheted piece it is drawn as 짧은뜨기 in the pattern's own colours)
+  const ch: Chart = { ...ch0, st: ch0.st.map(st => (st.type === "k" || st.type === "p" ? { ...st, type: "sc" } : st)) };
+  let gs = ch.st.filter(s => s.g);
+  // (a chart not built on a grid - arches, rounds, clusters: its rows read off where its stitches stand, each
+  // stitch in the cell under its top, a chain where nothing stands - so it repeats round a piece all the same)
+  if (!gs.length && ch.st.length && !ch.st.some(s => s.type === "k" || s.type === "p")) {
+    const rows: number[] = []; for (const st of [...ch.st].sort((a, b) => a.b[1] - b.b[1])) if (!rows.length || st.b[1] - rows[rows.length - 1] > .4) rows.push(st.b[1]);
+    const x0 = Math.min(...ch.st.map(st => st.t[0])), rowOf = (y: number) => { let k = 0; rows.forEach((r, i) => { if (y >= r - .2) k = i; }); return k; };
+    gs = ch.st.map(st => ({ ...st, g: [Math.max(0, Math.round(st.t[0] - x0)), rowOf(st.b[1])] as [number, number] }));
+  }
+  if (!gs.length || gs.some(s => s.type === "k" || s.type === "p")) return null;
   const W = Math.max(...gs.map(s => s.g![0])) + 1, H = Math.max(...gs.map(s => s.g![1])) + 1; if (W < 1 || H < 1 || W > 80 || H > 40) return null;
   const t: WallStitch[][] = Array.from({ length: H }, () => Array<WallStitch>(W).fill("ch")), c = Array.from({ length: H }, () => Array<number>(W).fill(0));
   gs.forEach(s => { const [i, j] = s.g!; t[j][i] = WALL_OF[s.type] ?? "sc"; c[j][i] = s.c ?? 0; });
