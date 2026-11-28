@@ -148,8 +148,18 @@ export function outlinePts(s: CoasterSpec, M = 240): [number, number][] {
     for (let i = 0; i < n; i++) { const a = a0 + i * TAU / n; out.push([R * Math.cos(a), R * Math.sin(a)]); }
     return out;
   }
+  if (k === "heart") {
+    // (Kim: 더 뾰족) the heart drawn as a heart is drawn - the classic curve, its two lobes, the notch between them and
+    // the point at its foot a true corner: 아래 뾰족함 sharpens the point (the sides' power), 위 오목함 deepens the notch
+    const pt = num(s.point, 1), dip = num(s.dip, .55), e = 1 + 2 * pt;
+    for (let i = 0; i < M; i++) { const t = i / M * TAU, sn = Math.sin(t); out.push([16 * Math.sign(sn) * Math.abs(sn) ** e, 13 * Math.cos(t) - (2 + 6 * dip) * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)]); }
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of out) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    // (the ring a little above the middle, where the heart is widest - every direction from it meets the outline once)
+    const w = x1 - x0 || 1, cx = (x0 + x1) / 2, cy = y0 + (y1 - y0) * .58;
+    return out.map(([x, y]) => [(x - cx) / w, (y - cy) / w]);
+  }
   for (let i = 0; i < M; i++) { const t = i / M * TAU; const r = rawR(s, t); out.push([r * Math.cos(t), r * Math.sin(t)]); }
-  // width 1, centred across (a heart's lobes and point stay where they are up and down)
+  // width 1, centred across
   let x0 = 1e9, x1 = -1e9; for (const [x] of out) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
   const w = x1 - x0 || 1, cx = (x0 + x1) / 2;
   return out.map(([x, y]) => [(x - cx) / w, y / w]);
@@ -160,8 +170,8 @@ function rawR(s: CoasterSpec, t: number): number {
     case "heart": {
       // u: the angle from the top. Two lobes either side of the top, the top dipping in, the bottom coming to a
       // point (|u| makes it a V there); a little wider than tall
-      const u = Math.abs(((wrap(t - Math.PI / 2) + Math.PI) % TAU) - Math.PI), dip = num(s.dip, .55), pt = num(s.point, .6);
-      const r = .8 + .24 * Math.exp(-(((u - .95) / .72) ** 2)) - dip * .34 * Math.exp(-((u / .34) ** 2)) + pt * .3 * Math.max(0, (u - 1.55) / (Math.PI - 1.55)) ** 1.15;
+      const u = Math.abs(((wrap(t - Math.PI / 2) + Math.PI) % TAU) - Math.PI), dip = num(s.dip, .55), pt = num(s.point, 1);
+      const r = .8 + .24 * Math.exp(-(((u - .95) / .72) ** 2)) - dip * .34 * Math.exp(-((u / .34) ** 2)) + pt * .46 * Math.max(0, (u - 1.45) / (Math.PI - 1.45)) ** 1.05;
       return r * (1 + .12 * Math.cos(t) ** 2);
     }
     case "cloud": {
@@ -274,9 +284,12 @@ function workedRound(prev: CPt[], g: Gauge, want: (t: number) => number, opts: {
       const c = opts.tip!.ch, t = mid[i], r0 = cur(t);
       groups.push({ into: 1, w: [["tr", 1], ["ch", c], ["tr", 1]] });
       const th = opts.at ? opts.at(t) : r0 + htOf("tr") * g.h, dA = g.w * .6 / Math.max(r0, g.h);
-      pts.push({ x: th * Math.cos(t - dA), y: th * Math.sin(t - dA), t: "tr" });
-      for (let k = 0; k < c; k++) { const rr = th + (k + .5) * g.w * .45; pts.push({ x: rr * Math.cos(t), y: rr * Math.sin(t), t: "ch" }); }
-      pts.push({ x: th * Math.cos(t + dA), y: th * Math.sin(t + dA), t: "tr" });
+      // (drawn on the outline: the point's two 두길긴뜨기 on its two sides, not bulging past them)
+      const on = (u: number) => (opts.at ? opts.at(u) : th);
+      pts.push({ x: on(t - dA) * Math.cos(t - dA), y: on(t - dA) * Math.sin(t - dA), t: "tr" });
+      // (the point's chains on the point itself, not past it)
+      for (let k = 0; k < c; k++) { const rr = th - (c - k - .5) * g.w * .18; pts.push({ x: rr * Math.cos(t), y: rr * Math.sin(t), t: "ch" }); }
+      pts.push({ x: on(t + dA) * Math.cos(t + dA), y: on(t + dA) * Math.sin(t + dA), t: "tr" });
       continue;
     }
     const k = per[i], t = ty[i];
@@ -341,11 +354,11 @@ function outlined(s: CoasterSpec, a: number, g: Gauge): CRound[] {
   for (let b = Math.floor(lo / HB); b >= 1; b--) { const j = Math.max(1, Math.ceil((hi - b * HB) / (tr * .95))); if (lo - b * HB >= j * sl * .9) { B = b; J = j; break; } }
   const rounds: CRound[] = []; for (let r = 1; r <= B; r++) rounds.push(circleRound(r, g));
   // the heart's point (its bottom) when it is pointed enough: 두길긴뜨기 – 사슬 – 두길긴뜨기 in one stitch
-  const pointy = s.kind === "heart" && num(s.point, .6) >= .45;
+  const pointy = s.kind === "heart" && num(s.point, 1) >= .45;
   for (let j = 1; j <= J; j++) {
     const prev = rounds[rounds.length - 1], cur = radiusOf(prev.pts), left = J - j + 1;
     const want = (t: number) => (S(t) - cur(t)) / left / g.h;
-    const tip = pointy && j === J ? { t: -Math.PI / 2, ch: num(s.point, .6) >= .85 ? 2 : 1 } : null;
+    const tip = pointy && j === J ? { t: -Math.PI / 2, ch: num(s.point, 1) >= .85 ? 2 : 1 } : null;
     rounds.push(workedRound(prev.pts, g, want, { step: 2, no: B + j, tip, at: t => cur(t) + (S(t) - cur(t)) / left, why: (dN, hm) => `모양 잡는 단 · 자리마다 (목표 거리 − 지금 반지름)${left > 1 ? ` ÷ 남은 ${left}단` : ""}에 가장 가까운 코 높이 · 늘림 ${dN}코 = 2π × 평균 코 높이 ${mm(hm * g.h)} ÷ 코 너비 ${mm(g.w)}${tip ? ` · 아래 끝은 두길긴뜨기 – 사슬 ${tip.ch} – 두길긴뜨기` : ""}` }));
   }
   for (let e = 1; e <= E; e++) {

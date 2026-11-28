@@ -45,7 +45,7 @@ export function CoasterPanel({ draft, apply, input, pp }: { draft: Draft; apply:
         <Slide label="크기 (폭)" min={6} max={25} step={.5} value={Math.min(25, Math.max(6, draft.a))} onChange={v => apply({ a: v, b: v })} text={`${draft.a}cm`} />
         {make === "round" && kind === "heart" && <>
           <Slide label="위 오목함" min={0} max={1} step={.05} value={s?.dip ?? .55} onChange={v => set({ dip: Math.round(v * 100) / 100 })} text={`${Math.round((s?.dip ?? .55) * 100)}%`} />
-          <Slide label="아래 뾰족함" min={0} max={1} step={.05} value={s?.point ?? .6} onChange={v => set({ point: Math.round(v * 100) / 100 })} text={`${Math.round((s?.point ?? .6) * 100)}%`} />
+          <Slide label="아래 뾰족함" min={0} max={1} step={.05} value={s?.point ?? 1} onChange={v => set({ point: Math.round(v * 100) / 100 })} text={`${Math.round((s?.point ?? 1) * 100)}%`} />
           <Slide label="테두리 바퀴" min={0} max={3} step={1} value={s?.edge ?? 1} onChange={v => set({ edge: Math.round(v) })} text={`${s?.edge ?? 1}바퀴`} />
         </>}
         {(kind === "heart" && make === "dot") && <Slide label="위 오목함" min={0} max={1} step={.05} value={s?.dip ?? .55} onChange={v => set({ dip: Math.round(v * 100) / 100 })} text={`${Math.round((s?.dip ?? .55) * 100)}%`} />}
