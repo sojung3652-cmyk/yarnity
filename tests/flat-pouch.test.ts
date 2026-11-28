@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { guessSpec } from "@/lib/assemble";
 import { plan, type PlanInput } from "@/lib/pattern";
 import { PROTOS, protoDraft } from "@/lib/prototypes";
 import { readSpec, specToDraft } from "@/lib/sketchShape";
@@ -31,6 +32,18 @@ describe("the flat pouch", () => {
 
   it("a pouch about as thin as a chain is flat even when the reader left flat out", () => {
     expect(specToDraft(DEFAULT_DRAFT, spec({ depthCm: 1.5 })).gusset).toBe("flat");
+  });
+
+  it("said in words, 납작한 파우치 is the flat one", () => {
+    const d = specToDraft(DEFAULT_DRAFT, guessSpec("납작한 파우치")!);
+    expect(d.item).toBe("pouch");
+    expect(d.gusset).toBe("flat");
+  });
+
+  it("a pouch never comes with a handle it was not given (Kim: 가방이 아니면 손잡이 넣지 마)", () => {
+    expect(specToDraft(DEFAULT_DRAFT, spec({ handles: 2, handleCm: 40 })).handle).toBe("none");
+    for (const w of ["파우치", "지퍼 파우치", "납작한 파우치", "필통", "카드지갑"]) expect(specToDraft(DEFAULT_DRAFT, guessSpec(w)!).handle).toBe("none");
+    for (const id of ["flatpouch", "boxpouch", "card"]) expect(protoDraft(DEFAULT_DRAFT, PROTOS.find(p => p.id === id)!).handle).toBe("none");
   });
 
   it("a box pouch stays a box, and a flat draft read again as a box loses its flatness", () => {

@@ -289,7 +289,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
     const nd = { ...draft, ...d }; setDraft(nd); setNums(numsOf(nd));
   };
 
-  const fields = fieldsFor(item, draft.shape);
+  const fields = fieldsFor(item, draft.shape, draft.gusset === "flat");
   const errors = useMemo(() => {
     const e: Partial<Record<FieldKey, string>> = {};
     if (draft.paint) return e; // a painted piece: its size is set on the pad (the item's boxes are hidden)

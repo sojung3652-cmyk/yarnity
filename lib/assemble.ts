@@ -113,6 +113,8 @@ export function guessSpec(text: string): ShapeSpec | null {
     kind: id === "pouch" ? "pouch" : id === "basket" ? "basket" : bag ? "bag" : "other", item: id,
     bottom: round && (it.shapes ?? []).includes("oval") ? "oval" : dv.shape ?? "rect",
     widthCm: dv.a, depthCm: dv.b ?? dv.a, heightCm: dv.h ?? 0, body: "straight",
+    // (a 납작한 파우치 said in words: the flat one, worked round its starting chain)
+    ...(id === "pouch" && /납작|필통/.test(text) ? { flat: true } : {}),
     ...(round && bag ? { profile: [.62, .86, 1, 1, .92, .76, .56], rounded: true, widthCm: Math.round(dv.a * 1.5) } : {}),
     flap: flap && bag ? "half" : "none", handles: handles as 0 | 1 | 2, handleCm: handles === 1 ? (/크로스/.test(text) ? 120 : 70) : handles ? 45 : undefined,
     handleStyle: /넓적|납작|평면|띠/.test(text) ? "flat" : /원통|둥근\s*손잡이/.test(text) ? "tube" : undefined,

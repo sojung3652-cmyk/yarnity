@@ -163,8 +163,9 @@ export const freshDraft = (): Draft => ({ ...DEFAULT_DRAFT, item: "minibag", han
 export const itemIdOf = (p: { item?: string; object: ObjectKind }): ItemId =>
   p.item && p.item in ITEM ? (p.item as ItemId) : p.object === "bag" ? "minibag" : "coaster";
 
-/** The input fields of an item for a bottom shape, with their labels and ranges. */
-export function fieldsFor(item: Item, shape: Shape): Field[] {
+/** The input fields of an item for a bottom shape, with their labels and ranges. `flat`: a piece with no bottom
+ *  depth (Draft.gusset "flat") - it has no 바닥 세로 to set (Kim: 납작이면 숨겨) */
+export function fieldsFor(item: Item, shape: Shape, flat = false): Field[] {
   const f = (key: FieldKey, label: string): Field => ({ key, label, min: LEN_RANGE[0], max: LEN_RANGE[1] });
   if (item.id === "kerchief") return [f("circ", "머리 둘레 (cm)")];
   switch (item.kind) {
@@ -178,7 +179,7 @@ export function fieldsFor(item: Item, shape: Shape): Field[] {
       if (item.id === "beanie") return [f("circ", "머리 둘레 (cm)"), f("depth", "깊이 (cm)")];
       // 모자 기본형 (lib/wear): counted from the head's round
       if (item.group === "모자") return [f("circ", "머리 둘레 (cm)"), ...(item.id === "buckethat" ? [f("h", "옆 높이 (cm)")] : [])];
-      return [...(shape === "circle" ? [f("a", "바닥 지름 (cm)")] : [f("a", "바닥 가로 (cm)"), f("b", "바닥 세로 (cm)")]), f("h", "높이 (cm)")];
+      return [...(shape === "circle" ? [f("a", "바닥 지름 (cm)")] : [f("a", "바닥 가로 (cm)"), ...(flat ? [] : [f("b", "바닥 세로 (cm)")])]), f("h", "높이 (cm)")];
   }
 }
 

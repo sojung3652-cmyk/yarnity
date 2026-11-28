@@ -94,6 +94,8 @@ export function specToDraft(d: Draft, s: ShapeSpec): Draft {
   const tab = bag && (s.tab === true || (s.flap !== "none" && (s.flapCm ?? 99) < s.heightCm * .3));
   if (tab) s = { ...s, flap: "none", button: true, buttonX: undefined, buttonY: undefined };
   const flapOn = bag && s.flap !== "none";
+  // (Kim: 가방이 아니면 고르기 전에 손잡이를 넣지 마) only a bag comes with the handles it was read with; a pouch, a
+  // basket or anything else starts without one, added in 모양 when wanted
   const handles = it.handles ? s.handles : 0;
   const ex: NonNullable<Draft["extras"]> = {};
   if (s.button) {
