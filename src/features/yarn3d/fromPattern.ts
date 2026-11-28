@@ -9,6 +9,7 @@
 import { isChainRow, pieceLayout, pieceOf } from "@/lib/structure";
 import { CROCHET, NET, RING_CM, grownHandle, netArch, openingN, PACK_STRAP, plan, paintMask, paintSize, pliedMm, pliesOf, type Plan, type PlanInput } from "@/lib/pattern";
 import { isWear } from "@/lib/wear";
+import { softOf } from "@/lib/items";
 import { bottleProfile, wornForm } from "./worn";
 import { hookMmOf } from "@/lib/yarn";
 import { isKnit } from "@/lib/knit";
@@ -228,7 +229,8 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
     ...((p.free && pp.rows.length && pp.rows[pp.rows.length - 1].n <= 10) || (stand?.kind === "bottle") || (p.item === "tray" && !p.free) ? { firm: true } : {}),
     ...(p.free ? {} : p.item === "pouch" && p.gusset !== "box" && p.flapOver !== "top" ? { top: "pinch" as const } : p.item === "bucket" || pack ? { top: "cinch" as const } : {}),
     // with a flap the top closes to the gap asked (2cm when not said)
-    ...(p.softK && p.softK !== 1 ? { softK: p.softK } : {}),
+    // (a pouch starts a little firm - lib/items softOf - on every page that draws it, not only the work screen)
+    ...((k => k !== 1 ? { softK: k } : {})(softOf({ item: p.item, softK: p.softK || null }))),
     // 합사 (Kim): the first added yarn held together with the main one - its colour twists in, its fibres show
     ...((h => h ? { marl: h.hex, marlShare: (h.yarnMm && h.yarnMm > 0 ? h.yarnMm : (p.yarnMm || 3)) / ((p.yarnMm || 3) + (h.yarnMm && h.yarnMm > 0 ? h.yarnMm : (p.yarnMm || 3))), ...((m => m && MAT[m] ? { marlMat: MAT[m] } : {})(h.materials?.length ? h.materials[h.materials.length - 1] : h.material)) } : {})((p.moreColors ?? []).find(c => c?.held && !!c.hex && /^#[0-9a-f]{6}$/i.test(c.hex)))),
     ...(p.object === "bag" && p.flapCm && p.flapCm > 0 && !GH && p.flapOver !== "top" ? { topGap: p.topGapCm ?? 2 } : {}), ...(p.topFold === "tuck" ? { topFold: "tuck" as const } : {}),

@@ -724,10 +724,14 @@ body:has(.yw) .aic-root{z-index:460}
   /* the coaster's panel first, then the way back and 다른 것 고르기 · 처음 값으로; no second "모양" heading */
   .yw .nb-web.is-coaster{display:flex;flex-direction:column}
   .yw .nb-web.is-coaster>.asm{order:-1}
-  .yw .nb-web.is-coaster>.asm-yarn{margin-top:14px}
+  .yw .nb-web.is-coaster>.asm-top{margin-top:14px}
   .yw .nb-web.is-coaster .asm-card>h3{display:none}
 }
 
 /* (Kim: 실 설정으로 돌아가기처럼 기다란 버튼 만들지 마 - 아래 버튼들처럼) the way back to the yarn as small as 다른 것 고르기
    and 처음 값으로: as wide as its words, on the same line height */
 .yw .asm-btn.asm-yarn{display:inline-flex!important;width:auto!important;max-width:max-content;align-self:flex-start;margin:0 8px 12px 0}
+/* (Kim: 이 버튼 세 개 한 줄로) one row, each as wide as its words, a little closer so the three fit a phone */
+.yw .asm-top{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:0 0 12px}
+.yw .asm-top .asm-btn{height:30px;padding:0 9px;font-size:12.5px;flex:none}
+.yw .asm-top .asm-btn.asm-yarn{margin:0}

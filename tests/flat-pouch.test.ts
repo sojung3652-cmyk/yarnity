@@ -52,3 +52,13 @@ describe("the flat pouch", () => {
     expect(d.b).toBe(7);
   });
 });
+
+describe("a pouch's 탄성 (Kim: 파우치류는 기본적으로 탄성 많이 주지 마)", () => {
+  it("starts a little firm, and the reader's own setting wins", async () => {
+    const { softOf, POUCH_SOFT } = await import("@/lib/items");
+    expect(softOf({ item: "pouch" })).toBe(POUCH_SOFT);
+    expect(POUCH_SOFT).toBeLessThan(1);
+    expect(softOf({ item: "pouch", softK: 1.4 })).toBe(1.4);
+    expect(softOf({ item: "minibag" })).toBe(1);
+  });
+});

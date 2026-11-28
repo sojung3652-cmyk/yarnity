@@ -28,6 +28,10 @@ export interface Field { key: FieldKey; label: string; min: number; max: number 
 /** Any length may be typed (Kim: no limits on sizes): from 1cm, and up to 30m only so that a slip of the
  *  finger (15000 for 150) is caught. An item's `range` is its usual size, told to the AI as a hint only. */
 export const LEN_RANGE: [number, number] = [1, 3000];
+/** 탄성 a piece starts with (1 = the yarn's own). (Kim: 파우치류는 기본적으로 탄성 많이 주지 마) a pouch is worked
+ *  tight and holds its shape, so it starts a little firm; the reader's own setting always wins */
+export const POUCH_SOFT = .6;
+export const softOf = (d: { item?: string; softK?: number | null }) => d.softK ?? (d.item === "pouch" ? POUCH_SOFT : 1);
 
 export interface Item {
   id: ItemId; name: string; group: string; kind: ItemKind;

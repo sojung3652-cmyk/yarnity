@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useApp } from "@/components/AppProvider";
 import { drawing } from "@/lib/drawing";
-import { engineDims, ENGINE, fieldsFor, freshDraft, GROUPS, HANDLE_PRESETS, ITEM, ITEMS, itemIdOf, LEN_RANGE, type FieldKey, type Item, type ItemId } from "@/lib/items";
+import { engineDims, ENGINE, fieldsFor, softOf, freshDraft, GROUPS, HANDLE_PRESETS, ITEM, ITEMS, itemIdOf, LEN_RANGE, type FieldKey, type Item, type ItemId } from "@/lib/items";
 import { fitNote, gauge, grownHandle, openingN, plan, SHAPE_KO, snapSize, type Handle, type PlanInput, type Shape } from "@/lib/pattern";
 import { store } from "@/lib/store";
 import { binder, hasContent } from "@/lib/binder";
@@ -325,16 +325,16 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
       <div className="nb-slide nb-soft-slide">
         <span>{label}</span>
         <div className="nb-soft-track">
-          <SmoothRange onRelease aria-label={label} aria-valuetext={softWord(draft.softK ?? 1)} min={.3} max={5} step={.1} value={draft.softK ?? 1} onValue={n => { setSoftPeek(false); patch({ softK: n }); }} />
+          <SmoothRange onRelease aria-label={label} aria-valuetext={softWord(softOf(draft))} min={.3} max={5} step={.1} value={softOf(draft)} onValue={n => { setSoftPeek(false); patch({ softK: n }); }} />
           <span className="nb-soft-ends" aria-hidden="true"><i>탄탄함</i><i>흐물거림</i></span>
         </div>
-        <output><button type="button" className="nb-link nb-soft-back" disabled={(draft.softK ?? 1) === 1} onClick={() => { setSoftPeek(false); patch({ softK: 1 }); }}>되돌리기</button></output>
+        <output><button type="button" className="nb-link nb-soft-back" disabled={draft.softK == null || draft.softK === softOf({ item: draft.item })} onClick={() => { setSoftPeek(false); patch({ softK: undefined }); }}>되돌리기</button></output>
       </div>
       <p className="nb-help">권장보다 큰 바늘로 뜨거나 느슨하게 뜨면 편물이 더 흐물흐물해집니다. 3D 모양만 바뀝니다.</p>
     </div>
   );
   const softRow = softRowOf("탄성");
-  const yarnSrc = useMemo(() => ({ ...input, item: draft.item, color: draft.color, yarnMm: draft.yarnMm, materials: tryMat ? [tryMat] : draft.materials, softK: softPeek ? 1 : draft.softK, stitch: draft.stitch, fuzzK: draft.fuzzK, hairK: draft.hairK, handleW: draft.handleW, handleStyle: draft.handleStyle, handleWcm: draft.handleWcm, topGapCm: draft.topGapCm, topFold: draft.topFold, extras: draft.extras, crochetChart: draft.crochetChart, crochetStitch: draft.crochetStitch, chartName: chartNameOf(draft.pattern, draft.craft ?? (knitNow ? "knit" : "crochet")), moreColors: draft.moreColors }), [input, draft.pattern, draft.craft, knitNow, draft.moreColors, draft.item, draft.color, draft.yarnMm, draft.materials, tryMat, draft.softK, softPeek, draft.stitch, draft.fuzzK, draft.hairK, draft.handleW, draft.handleStyle, draft.handleWcm, draft.topGapCm, draft.topFold, draft.extras, draft.crochetChart, draft.crochetStitch]);
+  const yarnSrc = useMemo(() => ({ ...input, item: draft.item, color: draft.color, yarnMm: draft.yarnMm, materials: tryMat ? [tryMat] : draft.materials, softK: softPeek ? 1 : softOf(draft), stitch: draft.stitch, fuzzK: draft.fuzzK, hairK: draft.hairK, handleW: draft.handleW, handleStyle: draft.handleStyle, handleWcm: draft.handleWcm, topGapCm: draft.topGapCm, topFold: draft.topFold, extras: draft.extras, crochetChart: draft.crochetChart, crochetStitch: draft.crochetStitch, chartName: chartNameOf(draft.pattern, draft.craft ?? (knitNow ? "knit" : "crochet")), moreColors: draft.moreColors }), [input, draft.pattern, draft.craft, knitNow, draft.moreColors, draft.item, draft.color, draft.yarnMm, draft.materials, tryMat, draft.softK, softPeek, draft.stitch, draft.fuzzK, draft.hairK, draft.handleW, draft.handleStyle, draft.handleWcm, draft.topGapCm, draft.topFold, draft.extras, draft.crochetChart, draft.crochetStitch]);
   // the yarn-check swatch (a small piece in the picked yarn, hook and stitch) and its plan, kept while the yarn
   // is the same: made new on every render, the check's 3D worked its pattern out again at every keystroke
   const swatchSrc = useMemo(() => { const k = (draft.craft ?? (knitNow ? "knit" : "crochet")) === "knit"; return { ...yarnSrc, craft: k ? "knit" as const : "crochet" as const, object: "rows" as const, item: k ? "scarf" : "dishcloth", shape: "rect" as const, a: 9, b: 7, h: 0, handle: "none" as const, handleCm: null, topA: null, flapCm: null, free: undefined, paint: undefined, extras: undefined }; }, [yarnSrc, draft.craft, knitNow]);
@@ -1263,11 +1263,14 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
     oneAsm = (
       // (phones, Kim's 시안 B: a coaster's shapes first under the tabs - the way back and 다른 것 · 처음 값으로 after them)
       <div className={"nb-web" + (coasterWeb && partNow === "size" ? " is-coaster" : "")}>
-        <button type="button" className="asm-btn asm-yarn" onClick={() => window.dispatchEvent(new Event("yw:yarncheck"))}><span aria-hidden="true">←</span>실 설정으로 돌아가기</button>
-        {picked && !repick && !draft.free && !draft.paint && <span className="asm-again">
-          <button type="button" className="asm-btn" onClick={() => setRepick(true)}>다른 것 고르기</button>
-          <button type="button" className="asm-btn" onClick={resetItem}>처음 값으로</button>
-        </span>}
+        {/* (Kim: 이 버튼 세 개 한 줄로) the way back, 다른 것 고르기 and 처음 값으로 side by side */}
+        <div className="asm-top">
+          <button type="button" className="asm-btn asm-yarn" onClick={() => window.dispatchEvent(new Event("yw:yarncheck"))}><span aria-hidden="true">←</span>실 설정으로 돌아가기</button>
+          {picked && !repick && !draft.free && !draft.paint && <>
+            <button type="button" className="asm-btn" onClick={() => setRepick(true)}>다른 것 고르기</button>
+            <button type="button" className="asm-btn" onClick={resetItem}>처음 값으로</button>
+          </>}
+        </div>
         {/* Kim: 모양 starts with two ways only - Yarni와 대화하기, 기본형으로 시작하기 (AskInline) - then the parts */}
         {asmPanel}
       </div>
