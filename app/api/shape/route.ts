@@ -22,7 +22,8 @@ const TOOL: Anthropic.Tool = {
       kind: { type: "string", enum: ["bag", "pouch", "basket", "coaster", "other"], description: "a bag with a handle, a pouch without one, an open basket, a flat coaster or mat" },
       bottom: { type: "string", enum: ["circle", "oval", "rect"], description: "the bottom's outline seen from above (a handbag with a flat base: rect)" },
       widthCm: { type: "number", description: "the body's WIDEST width seen from the front, in cm (estimate from the kind if no size is written: a small handbag ~22, a hobo ~32)" },
-      depthCm: { type: "number", description: "front-to-back depth of the bottom in cm" },
+      depthCm: { type: "number", description: "front-to-back depth of the bottom in cm (0 when flat)" },
+      flat: { type: "boolean", description: "true when the piece has NO bottom depth: front and back lie on each other and meet along the bottom edge, like a flat zip pouch, pencil case, wallet or envelope (crocheted round a starting chain into a flat tube). False only when a base or side panel with real depth shows (a box pouch, a tote with a gusset)" },
       heightCm: { type: "number", description: "height of the body without the handle, in cm" },
       topWidthCm: { type: "number", description: "width of the TOP edge of the body (the opening, where the handle or flap starts), in cm, in the same proportion to widthCm as in the drawing" },
       body: { type: "string", enum: ["straight", "wider", "narrower"], description: "compare the top edge with the bottom edge: 'narrower' when the top edge is shorter than the bottom (a trapezoid handbag), 'wider' when the top edge is longer, 'straight' when about equal" },
@@ -56,6 +57,7 @@ const TOOL: Anthropic.Tool = {
 const RULES = `You read a hand-drawn sketch of a piece someone wants to crochet and describe its intended shape for a pattern maker.
 Keep the shape the maker meant: proportions, a narrowing or widening body, a flap and its outline, the handle's arc, a button and where it sits.
 Lines that are clearly the same edge drawn twice are one edge; a small spiral or circle on a flap is usually a button or clasp.
+A pouch that lies flat - front and back meeting at the bottom edge, no base or side panel to be seen, even if it bulges a little when filled - is flat true with depthCm 0; it is NOT a box and NOT an oval bottom. Most crocheted zip pouches, pencil cases and card cases are flat.
 A handle is only one that is drawn (a loop or strap above the body): with none drawn, handles is 0. A wallet, card case, envelope or anything closed by a flap with no handle is kind pouch.
 Lines inside the body (a flap's edge, a V or curve across the front) are a flap or decoration, not the outline: the body's outline is its outermost edge, so a rectangle with a V drawn on it is a box (profile all ~1) with a triangle flap.
 Measure the drawing: read the body's outline as widths up its height (profile) - a crocheted bag is worked round by round, so a soft round form (a hobo that swells and gathers into its handle, a half-moon, a dumpling pouch) is a curve, never a box.

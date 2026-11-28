@@ -25,7 +25,7 @@ const KINDS: Proto[] = [
   { id: "round", group: "가방", name: "둥근 손가방", note: "원 · 손잡이 1개", item: "minibag", over: { shape: "circle", a: 15, h: 15, handle: "short", handleCm: 50, handleCount: 1 } },
   { id: "flapbag", group: "가방", name: "덮개 크로스백", note: "네모 · 덮개 · 긴 끈", item: "minibag", over: { shape: "rect", a: 20, b: 6, h: 15, gusset: "box", closure: "flap", flapCm: 9, flapShape: "half", flapOver: "top", handle: "long", handleCm: 120, handleCount: 1 } },
   { id: "bucket", group: "가방", name: "버킷백", note: "원 · 끈 조이기", item: "bucket", over: { closure: "drawstring" } },
-  { id: "flatpouch", group: "파우치", name: "납작 파우치", note: "면과 면 잇기", item: "pouch", over: { shape: "rect", a: 18, b: 4, h: 12, gusset: "flat" } },
+  { id: "flatpouch", group: "파우치", name: "납작 파우치", note: "사슬 둘레로 둘러 뜨는 납작 통", item: "pouch", over: { shape: "rect", a: 18, b: 4, h: 12, gusset: "flat" } },
   { id: "boxpouch", group: "파우치", name: "박스 파우치", note: "너비 · 윗면 덮는 덮개", item: "pouch", over: { shape: "rect", a: 18, b: 8, h: 10, gusset: "box", closure: "flap", flapCm: 7, flapShape: "square", flapOver: "top" } },
   { id: "card", group: "파우치", name: "카드지갑", note: "납작 · 세모 덮개", item: "pouch", over: { shape: "rect", a: 12, b: 4, h: 8, gusset: "flat", closure: "flap", flapCm: 5, flapShape: "triangle", extras: { button: true } } },
   { id: "wristlet", group: "파우치", name: "손목 파우치", note: "손목 고리", item: "pouch", over: { shape: "rect", a: 20, b: 5, h: 13, gusset: "box", handle: "short", handleKind: "wrist", handleCount: 1, handleCm: 25 } },
