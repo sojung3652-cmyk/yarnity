@@ -248,6 +248,12 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
     ...(p.object === "bag" && p.crease ? { crease: p.crease } : {}),
     ...(p.handleW && p.handleW !== 3 ? { strapW: p.handleW } : {}), ...(p.handleStyle ? { strapStyle: p.handleStyle, strapWcm: p.handleWcm ?? 2.5 } : {}), ...(p.extras && (p.extras.button || p.extras.label || p.extras.zipper || p.extras.tab || p.extras.items?.length) ? { extras: p.extras } : {}),
     ...(GH ? { strapStyle: "flat-rows" as const, strapWcm: GH.strap * pp.g.w, strapGrown: { foot: GH.base / rimN, dec: GH.dec / GH.rows } } : {}),
+    // (Kim: 파우치가 우글우글 난리) a plain pouch - no drawn silhouette, no build of its own - is laid on its own
+    // shape round by round, as a drawn body is: its straight walls as wide as the bottom and as deep as its width
+    // (a flat one barely: front and back together), a box pouch's sections square - so no stitch is left to settle
+    // into ripples and a flared foot
+    ...(p.object === "bag" && p.item === "pouch" && !p.free && !p.build && !(p.profile && p.profile.length >= 2) && p.h && p.a && p.shape !== "circle"
+      ? { outline: { prof: [1, 1], a: p.a, h: p.h, depth: (d => [d, d])(p.gusset === "flat" ? .12 : Math.max(.12, Math.min(1, (p.b || 2) / p.a))), bottom: pp.bottomRounds, rounds: pp.bottomRounds + pp.bodyRows, sq: p.shape === "rect" && p.gusset !== "flat" ? 5 : 2 } } : {}),
     // a drawn silhouette: pressed to its depth, its opening edged
     ...(p.object === "bag" && p.profile && p.profile.length >= 2 && !p.free ? { depth: p.depthProfile ?? DEPTH_DEFAULT, rim: true,
       ...(p.profile[0] > 0 && p.h ? { outline: { prof: p.profile, a: p.a, h: p.h, depth: p.depthProfile ?? DEPTH_DEFAULT, bottom: pp.bottomRounds, rounds: pp.bottomRounds + pp.bodyRows } } : {}) } : {}) };

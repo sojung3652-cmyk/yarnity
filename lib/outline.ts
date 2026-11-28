@@ -8,7 +8,9 @@
 // its rows), not of the height.
 import { profAt } from "./pattern";
 
-export interface Outline { prof: number[]; a: number; h: number; depth: number[]; bottom: number; rounds: number }
+export interface Outline { prof: number[]; a: number; h: number; depth: number[]; bottom: number; rounds: number;
+  /** how square a round's section is: 2 an ellipse (the default), more a rounded box (a box pouch's square bottom) */
+  sq?: number }
 
 /** the wall's curve: [half-width, height] in cm at a share (0-1) of its length */
 export function wallCurve(o: Pick<Outline, "prof" | "a" | "h">) {
@@ -32,11 +34,13 @@ export function roundSection(o: Outline, r: number): { hw: number; hd: number; y
   return { hw, hd: hw * dAt(y / Math.max(1e-9, o.h)), y };
 }
 
-/** `n` points evenly spaced round an ellipse (half-axes a along x, b along z), from angle 0, by arc length */
-export function ellipseRing(a: number, b: number, n: number): [number, number][] {
-  const M = 360, acc = [0]; let px = a, pz = 0;
-  for (let i = 1; i <= M; i++) { const t = i / M * Math.PI * 2, x = a * Math.cos(t), z = b * Math.sin(t); acc.push(acc[i - 1] + Math.hypot(x - px, z - pz)); px = x; pz = z; }
+/** `n` points evenly spaced round an ellipse (half-axes a along x, b along z), from angle 0, by arc length; `sq`
+ *  above 2 squares it into a rounded box (a superellipse) */
+export function ellipseRing(a: number, b: number, n: number, sq = 2): [number, number][] {
+  const e = 2 / Math.max(2, sq), pw = (c: number) => Math.sign(c) * Math.abs(c) ** e, at = (t: number): [number, number] => [a * pw(Math.cos(t)), b * pw(Math.sin(t))];
+  const M = 720, acc = [0]; let [px, pz] = at(0);
+  for (let i = 1; i <= M; i++) { const [x, z] = at(i / M * Math.PI * 2); acc.push(acc[i - 1] + Math.hypot(x - px, z - pz)); px = x; pz = z; }
   const out: [number, number][] = []; let j = 0;
-  for (let k = 0; k < n; k++) { const want = acc[M] * k / n; while (j < M && acc[j + 1] < want) j++; const f = (want - acc[j]) / Math.max(1e-9, acc[j + 1] - acc[j]), t = (j + f) / M * Math.PI * 2; out.push([a * Math.cos(t), b * Math.sin(t)]); }
+  for (let k = 0; k < n; k++) { const want = acc[M] * k / n; while (j < M && acc[j + 1] < want) j++; const f = (want - acc[j]) / Math.max(1e-9, acc[j + 1] - acc[j]); out.push(at((j + f) / M * Math.PI * 2)); }
   return out;
 }

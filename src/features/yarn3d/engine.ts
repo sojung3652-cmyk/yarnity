@@ -1987,7 +1987,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       const ang = (p: THREE.Vector3) => longX ? Math.atan2(p.z - cz, p.x - cx) : Math.atan2(p.x - cx, p.z - cz);
       const a0 = ang(p0); let da = ang(p1) - a0; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
       if (!turn) turn = da < 0 ? -1 : 1;
-      const M = Math.max(n * 4, 96), ring = ellipseRing(s.hw * U, s.hd * U, M), k0 = ((Math.round(a0 / (Math.PI * 2) * M) % M) + M) % M;
+      const M = Math.max(n * 4, 96), ring = ellipseRing(s.hw * U, s.hd * U, M, o.sq), k0 = ((Math.round(a0 / (Math.PI * 2) * M) % M) + M) % M;
       // the settled round's first stitch at its own angle: the ring's point nearest that angle
       let best = k0, bd = 1e9; for (let k = 0; k < M; k++) { const [x, z] = ring[k]; let d = Math.abs(Math.atan2(z, x) - a0); if (d > Math.PI) d = Math.PI * 2 - d; if (d < bd) { bd = d; best = k; } }
       for (let i = 0; i < n; i++) {
