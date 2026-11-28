@@ -275,7 +275,7 @@ function coasterToks(c: NonNullable<Row["cst"]>, TC: number): Tok[] {
     return g.w.flatMap(([t, n], i): Tok[] => (t === "ch" ? [sp(n)] : st(n, CT_KO[t], i === 0 ? "다음 코에" : "같은 코에")));
   };
   const runs = (rs: { g: CG; k: number }[]): Tok[] => rs.flatMap(({ g, k }) => (g.into === 1 && g.w.length === 1 && g.w[0][1] === 1 && g.w[0][0] !== "ch" ? st(k, CT_KO[g.w[0][0]]) : rep(one(g), k)));
-  const s = sayGroups(c.groups), body = [...runs(s.head), ...rep(runs(s.unit), s.times), ...runs(s.tail)];
+  const s = sayGroups(c.groups), body = [...(c.blo ? [note("뒷고리에만")] : []), ...runs(s.head), ...rep(runs(s.unit), s.times), ...runs(s.tail)];
   if (c.rows) return [{ t: "ch", n: TC, kind: "turn" }, ...(c.turn ? [note("뒤집어서")] : [note("뾰족마다 다음 코부터")]), ...body];
   return round(body, TC, c.ring ? [note("매직링")] : c.lead ? [note(c.lead)] : []);
 }

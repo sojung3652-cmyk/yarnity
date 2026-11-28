@@ -49,7 +49,7 @@ const SHAPE_KO = { circle: "원", oval: "타원", rect: "네모" } as const;
 export function coasterLine(d: Draft): string {
   const s = d.coaster!, g = gauge({ ...(d as unknown as PlanInput), crochetStitch: null }), k = COASTER_KO[s.kind];
   if (s.make === "dot") { const f = coasterPaint({ a: d.a, coaster: s, color: d.color }, g); return `${k} · 도트 · 폭 ${d.a}cm · ${f.gw} × ${f.gh}칸 · ${VERDICT_SHORT.rows}`; }
-  const cp = coasterPlan({ a: d.a, coaster: s, color: d.color }, g), rounds = cp.rounds.filter(r => !r.rows).length, rows = cp.rounds.filter(r => r.rows).length;
+  const cp = coasterPlan({ a: d.a, coaster: s, color: d.color, crochetStitch: d.crochetStitch }, g), rounds = cp.rounds.filter(r => !r.rows).length, rows = cp.rounds.filter(r => r.rows).length;
   return `${k} · 폭 ${d.a}cm · ${rounds}단${rows ? ` · 뾰족 ${rows}줄` : ""} · ${VERDICT_SHORT[cp.verdict]}`;
 }
 export function partLines(d: Draft): [string, string][] {

@@ -28,7 +28,7 @@ export function kindOf(d: Pick<Draft, "coaster" | "shape">): CoasterKind { retur
 export function CoasterPanel({ draft, apply, input, pp }: { draft: Draft; apply: Apply; input: PlanInput; pp: Plan }) {
   const s: CoasterSpec | undefined = draft.coaster, kind = kindOf(draft), make = s?.make ?? "round", old = !s && draft.shape === "rect";
   const g = useMemo(() => gauge({ ...input, crochetStitch: null }), [input]);
-  const cp = useMemo(() => (make === "round" ? coasterPlan({ a: draft.a, coaster: s ?? { kind: "circle" }, color: draft.color }, g) : null), [draft.a, s, draft.color, g, make]);
+  const cp = useMemo(() => (make === "round" ? coasterPlan({ a: draft.a, coaster: s ?? { kind: "circle" }, color: draft.color, crochetStitch: draft.crochetStitch }, g) : null), [draft.a, s, draft.color, draft.crochetStitch, g, make]);
   const spec = (k: CoasterKind, m: "round" | "dot" = make): CoasterSpec | undefined =>
     k === "circle" && m === "round" ? undefined : { kind: k, ...(m === "dot" ? { make: "dot" as const, cells: s?.cells, dotEdge: s?.dotEdge } : {}), ...(k === "lemon" && s?.rind ? { rind: s.rind } : {}), ...(s?.corner ? { corner: s.corner } : {}) };
   const pick = (k: CoasterKind) => apply({ shape: "circle", b: draft.a, coaster: spec(k) });

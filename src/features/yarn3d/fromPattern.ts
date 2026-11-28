@@ -120,8 +120,9 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
   else if (isRoundCoaster(p)) {
     // 코스터 모양: every stitch where the formula puts it - the ring, the rounds following the outline, each stitch as
     // tall as it is worked; the colours by round (레몬), the steps and where the height changes for 구조
-    const cp = coasterPlan(p, pp.g), f = coasterForm(cp);
-    shape = f.shape; rowColors = cp.palette; guide = f.guide;
+    // (칸으로 그리기 - lib/motif: each round's stitches in the colours laid on its row, after the coaster's own colours)
+    const cp = coasterPlan(p, pp.g), placed = p.motif ? placeMotif(p.motif, pp, p.item) : null, f = coasterForm(cp, placed ? { rows: placed.rows, off: cp.palette.length } : null);
+    shape = f.shape; rowColors = placed ? [...cp.palette, ...p.motif!.palette.map(c => c.hex)] : cp.palette; guide = f.guide;
   } else if (p.paint) {
     // a painted picture: its stitches as the pattern counts them, holes and colours as painted
     const { W, H } = paintSize(p.paint, pp.g);
@@ -228,7 +229,8 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
     // a handle is flat or a tube (Kim: no strands): flat when not said
     ...(p.object === "bag" && p.handle && p.handle !== "none" && !p.handleStyle && !pack ? { strapStyle: "flat-rows" as const, strapWcm: p.handleWcm ?? 2.5 } : {}),
     ...(p.object === "bag" && p.flapCm && p.flapCm > 0 && !GH ? { flap: { cm: p.flapCm, shape: p.taper === "both" ? "triangle" as const : p.taper === "left" ? "slant-l" as const : p.taper === "right" ? "slant-r" as const : p.flapShape ?? "half", ...(p.taper ? { tip: flapTip } : {}), ...(stairs ? { shape: "square" as const, tip: flapTip, steps: stairs } : {}), ...(p.flapOver === "top" ? { over: true } : {}), ...(p.flapColor ? { color: p.flapColor } : {}) } } : {}),
-    ...(p.crochetStitch && p.crochetStitch !== "sc" ? { stitchH: CROCHET[p.crochetStitch].h } : {}),
+    // (a shaped coaster's stitches are set at their own heights already - lib/coasterShapes)
+    ...(p.crochetStitch && p.crochetStitch !== "sc" && !isRoundCoaster(p) ? { stitchH: CROCHET[p.crochetStitch].h } : {}),
     ...(p.crochetStitch === "blo" || (p.object === "bag" && p.build === "ribbed") ? { ridge: true } : {}),
     ...(wall ? { wall } : {}), ...(motif ? { motif } : {}), ...(guide ? { guide } : {}),
     ...(p.handleColor && p.handle !== "none" ? { strapColor: p.handleColor } : {}),
@@ -336,20 +338,21 @@ function hashOf(cs: FormCourse[]): string {
 /** 코스터 모양 as a form: a point at the ring (stood on, not drawn), then each round's heads where the formula put
  *  them, lying on the table (the plane's y is away from the viewer); a star's point rows as short rows of their
  *  own, each standing on the row before on the same point. The fabric faces up. */
-export function coasterForm(cp: CoasterPlan): { shape: Extract<YarnShape, { kind: "form" }>; guide: NonNullable<YarnPattern["guide"]> } {
+export function coasterForm(cp: CoasterPlan, mo: { rows: (number[] | null)[]; off: number } | null = null): { shape: Extract<YarnShape, { kind: "form" }>; guide: NonNullable<YarnPattern["guide"]> } {
   const cen: [number, number, number] = [0, -60, 0], courses: FormCourse[] = [{ p: [0, 0, 0], on: -1, ghost: true, cen }], bands: number[] = [];
   const TY: Record<string, WallStitch> = { sl: "sc", sc: "sc", hdc: "hdc", dc: "dc", tr: "tr", ch: "ch" };
   const flat = (q: { x: number; y: number }[]) => q.flatMap(v => [v.x, 0, -v.y]);
   let last = 0, rowsOn: number[] = [];
-  for (const r of cp.rounds) {
+  cp.rounds.forEach((r, ri) => {
+    const laid = mo?.rows[ri] ?? null, mcol = (n: number) => (laid && laid.length === n ? laid.map(v => mo!.off + v) : undefined);
     if (r.rows) {
       const now: number[] = [];
-      r.rows.pieces.forEach((pc, q) => { courses.push({ p: flat(pc), closed: false, on: rowsOn.length ? rowsOn[q] : last, cen, ci: r.color, ty: pc.map(v => TY[v.t]) }); bands.push(r.step); now.push(courses.length - 1); });
-      rowsOn = now; continue;
+      r.rows.pieces.forEach((pc, q) => { const mc = mcol(pc.length); courses.push({ p: flat(pc), closed: false, on: rowsOn.length ? rowsOn[q] : last, cen, ci: r.color, ty: pc.map(v => TY[v.t]), ...(mc ? { cols: mc } : {}) }); bands.push(r.step); now.push(courses.length - 1); });
+      rowsOn = now; return;
     }
-    const cols = r.pts.some(v => v.col != null) ? r.pts.map(v => v.col ?? r.color) : undefined;
+    const cols = mcol(r.pts.length) ?? (r.pts.some(v => v.col != null) ? r.pts.map(v => v.col ?? r.color) : undefined);
     courses.push({ p: flat(r.pts), closed: true, on: last, cen, ci: r.color, ty: r.pts.map(v => TY[v.t]), ...(cols ? { cols } : {}) }); bands.push(r.step); last = courses.length - 1;
-  }
+  });
   // (Kim: 코는 그 전 코와 다음 코와 이어져 있어야 해) a star point's rows are one strand: each row's last stitch goes up
   // its turning chain to the next row's first, and from the tip the yarn comes down the side in slip stitches to
   // the next point's first stitch - drawn as the yarn between them

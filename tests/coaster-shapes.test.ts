@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COASTER_KINDS, coasterPaint, coasterPlan, countGroups, dotEdgeCount, flatQ, overall, verdictOf, type CoasterKind, type CoasterSpec } from "@/lib/coasterShapes";
+import { COASTER_KINDS, htOf, coasterPaint, coasterPlan, countGroups, dotEdgeCount, flatQ, overall, verdictOf, type CoasterKind, type CoasterSpec } from "@/lib/coasterShapes";
 import { withKorean } from "@/lib/koreanNotation";
 import { gauge, HOOKS, paintMask, paintSize, plan, withChains, type PlanInput } from "@/lib/pattern";
 import { readKorean } from "@/lib/stitchGrammar";
@@ -168,5 +168,50 @@ describe("모든 코는 그 전 코와 다음 코와 이어집니다 (Kim): rows
     // the counts are the painted cells, the slip stitches are not counted; the Korean words end on the same count
     expect(rows.map(r => r.n)).toEqual([6, 4, 4, 2]);
     ko.forEach((r, i) => { const read = readKorean(`${r.label} ${r.how}`)!; expect(read.total?.n).toBe(rows[i].n); });
+  });
+});
+
+describe("기법 (Kim: 3D에서 기법 적용): the stitch picked is the coaster's own, in the words and the 3D alike", () => {
+  it("every shape in 긴뜨기, 한길긴뜨기 and 이랑뜨기: the words read back to their counts", () => {
+    for (const st of ["hdc", "dc", "blo"] as const) for (const [kind] of COASTER_KINDS) for (const a of [8, 12])
+      counted({ ...P(kind, kind === "circle" ? { make: "round" } : {}, a), crochetStitch: st, ...(kind === "circle" ? { coaster: { kind: "square" } } : {}) });
+  }, 60_000);
+  it("the rounds say the stitch and its 기둥사슬, and the 3D has the same stitches", async () => {
+    const { toYarnPattern } = await import("@/src/features/yarn3d/fromPattern");
+    for (const [st, name, tc] of [["hdc", "긴뜨기", 2], ["dc", "한길긴뜨기", 3]] as const) for (const kind of ["heart", "square", "lemon", "star"] as const) {
+      const p = { ...P(kind), crochetStitch: st }, pp = plan(p), plain = withChains(pp);
+      expect(pp.turn, kind).toBe(tc);
+      expect(plain.rows[1].how, kind).toContain(`기둥사슬 ${tc}`);
+      expect(plain.rows[1].how, kind).toContain(name);
+      const y = toYarnPattern(p as Parameters<typeof toYarnPattern>[0], pp)!, f = y.shape as Extract<typeof y.shape, { kind: "form" }>;
+      // (the 3D draws its stitches at their own heights - no extra stretch on top)
+      expect(y.stitchH, kind).toBeUndefined();
+      const first = f.courses.find(c => !c.ghost)!;
+      expect((first.ty as string[]).every(t => t === st), kind).toBe(true);
+    }
+    // the width asked holds in a taller stitch too
+    for (const st of ["hdc", "dc"] as const) for (const [kind] of COASTER_KINDS) for (const a of [8, 12, 18])
+      // (within a round of that stitch: a round of 한길긴뜨기 adds its height twice to the width)
+      expect(Math.abs(coasterPlan({ ...P(kind, {}, a), crochetStitch: st }, g0).widthCm - a), `${kind} ${st} ${a}`).toBeLessThan(2 * htOf(st) * g0.h + .3);
+    // taller stitches, fewer rounds for the same width
+    expect(plan({ ...P("heart"), crochetStitch: "dc" }).rows.length).toBeLessThan(plan(P("heart")).rows.length);
+  });
+  it("이랑뜨기: every round after the ring says 뒷고리에만, and the 3D draws the ridges", async () => {
+    const { toYarnPattern } = await import("@/src/features/yarn3d/fromPattern");
+    for (const kind of ["heart", "square", "flower"] as const) {
+      const p = { ...P(kind), crochetStitch: "blo" as const }, rows = withChains(plan(p)).rows.filter(r => r.part === "bottom");
+      // (a plain circle's round that names no stitch - "모든 코에 늘림" - says nothing, as an old 이랑뜨기 coaster's)
+      rows.slice(1).filter(r => r.cst || /짧은뜨기/.test(r.how)).forEach(r => expect(r.how, kind).toMatch(/뒷고리|이랑뜨기/));
+      expect(toYarnPattern(p as Parameters<typeof toYarnPattern>[0], plan(p))!.ridge).toBe(true);
+    }
+  });
+  it("칸으로 그리기: the colours laid on the rounds show on a shaped coaster's 3D", async () => {
+    const { toYarnPattern } = await import("@/src/features/yarn3d/fromPattern");
+    const { blankMotif } = await import("@/lib/motif");
+    const p0 = P("heart"), m = blankMotif("#F3DE98", plan(p0).g, 6, 4);
+    m.cells = m.cells.map((_, i) => (i % 2 ? 1 : 0)); m.palette = [{ hex: "#F3DE98", name: "바탕" }, { hex: "#C98B8B", name: "로즈" }];
+    const p = { ...p0, motif: m }, y = toYarnPattern(p as Parameters<typeof toYarnPattern>[0], plan(p))!, f = y.shape as Extract<typeof y.shape, { kind: "form" }>;
+    expect(y.colors).toContain("#C98B8B");
+    expect(f.courses.some(c => c.cols?.some(v => y.colors[v] === "#C98B8B"))).toBe(true);
   });
 });
