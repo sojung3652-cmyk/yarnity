@@ -77,11 +77,10 @@ function Protos({ onPick }: { onPick: (p: Proto) => void }) {
 /** the first window (Kim: 이름을 먼저): the piece's name; may stay empty */
 export function NameStart({ name, onName, onNext }: { name: string; onName: (v: string) => void; onNext: () => void }) {
   return (
+    // (Kim: 너무 커 - 작게, 맨 윗줄 지우고 "작품 이름 정하기"만) one small window: the line, the box, the way on
     <div className="ask" role="dialog" aria-modal="true" aria-labelledby="ask-h">
-      <div className="ask-box">
-        <h2 id="ask-h">작품 이름을 지어 주십시오</h2>
-        <p className="ask-lead">다음 화면에서 실과 색을 고르고, 그다음에 무엇을 뜰지 정합니다.</p>
-        <label className="ask-f"><span>작품 이름<small>비워 두면 완성된 도안을 보고 자동으로 지어 드립니다</small></span>
+      <div className="ask-box ask-name">
+        <label className="ask-f"><span id="ask-h">작품 이름 정하기</span>
           <input value={name} maxLength={40} placeholder="예: 봄 나들이 가방" autoComplete="off" spellCheck={false} autoFocus
             onChange={e => onName(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); onNext(); } }} /></label>
         <div className="ask-foot">

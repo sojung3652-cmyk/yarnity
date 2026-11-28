@@ -309,6 +309,11 @@ html body .yw .cloth-label{position:relative;inset:auto;margin:0}
 .ask-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.ask-quick button{border:1px solid #CCBFB5;background:#FFFDF8;padding:5px 11px;font:inherit;font-size:13px;color:inherit;cursor:pointer;border-radius:0}
 .ask-quick button:hover{background:var(--rose,rgba(221,171,175,.28))}.ask-quick span{font-size:12px;color:#796661;margin-left:4px}
 .ask-err{margin:10px 0 0;font-size:13px;color:#9B534C}
+/* the name window (Kim: 너무 커): narrow, one line above the box, the way on close under it */
+.ask-box.ask-name{width:min(400px,100%);padding:18px 22px 16px;outline-offset:-5px;box-shadow:-5px 7px 0 rgba(57,46,42,.2)}
+.ask-name .ask-f{margin-top:0}.ask-name .ask-f>span{font-size:14px;margin-bottom:8px}
+.ask-name .ask-f input{padding:7px 10px;font-size:13.5px}
+.ask-name .ask-foot{margin-top:12px}
 .ask-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:22px}.ask-foot .cloth-back{margin-right:auto}.ask-skipnote{font-size:12px;color:#796661;order:-1;margin-right:auto}.ask-skipnote+.cloth-back{margin-right:0}
 .ask-say{display:flex;gap:10px;margin:10px 0 8px;padding:10px 12px;background:#F6F0E7;border:1px solid #E3D8CD;font-size:13px;line-height:1.65}.ask-say b{color:#8C6C67;white-space:nowrap}
 .ask-list{list-style:none;margin:0;padding:0}.ask-list li{border-bottom:1px solid #ECE3D6;font-size:13px}
