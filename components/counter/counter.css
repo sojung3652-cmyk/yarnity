@@ -151,3 +151,13 @@ html body .qc-pop .qc-bottom-acts{gap:6px;margin-top:4px}
 html body .qc-pop .qc-bottom .qc-btn{min-height:34px;font-size:11.5px;padding:0 6px}
 html body .qc-pop .qc-list{gap:6px;margin-bottom:10px}
 html body .qc-pop .qc-pick{min-height:44px;padding:6px 8px;gap:8px}
+
+/* the window's top (Kim, 11/29): 단 세기 in the middle; 화면 켜 두기 up at the top right beside the X; 한 단 끝 smaller */
+html body .qc-pop .qc-top{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 0 0}
+html body .qc-pop .qc.has-x .qc-top{padding-right:0}
+html body .qc-pop .qc-title{transform:scale(.8);transform-origin:center}
+html body .qc-pop .qc-x{top:-8px;right:-6px;margin-top:0}
+html body .qc-pop .qc-wake{position:absolute;top:-8px;right:30px;min-height:36px}
+html body .qc-pop .qc-tap{min-height:72px;padding:8px}
+html body .qc-pop .qc-tap b{font-size:14px}
+html body .qc-pop .qc-tap span{font-size:10px}

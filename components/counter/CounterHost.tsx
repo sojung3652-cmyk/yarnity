@@ -1,8 +1,8 @@
 "use client";
 // 단 세기's window (Kim, 11/29), opened from the 단 카운터 badge or a work's popup (lib/counter openCounter), half the
 // size it was (Kim: 반 사이즈로, 너무 쓸데없이 커).
-//  - the web: a small window at the lower right, above the badges, with no dimming - the page stays usable under it,
-//    and it stays up across pages and a reload until its 닫기 X (Kim: 웹에서는 항상 팝업으로 띄워 놓을 수 있게).
+//  - the web: a small window at the lower right, above the badges, with no dimming; it stays up across pages and a
+//    reload (Kim: 항상 팝업으로 띄워 놓을 수 있게) until its 닫기 X or a press outside it (Kim: 팝업 외부를 누르면 꺼지게).
 //  - phones: over the screen on a dimmed page (a press outside or Escape closes it); the screen under it stays as it is.
 // /count is still its own screen when opened by its address.
 import { useEffect, useState } from "react";
@@ -26,7 +26,19 @@ export function CounterHost() {
     window.addEventListener("yarnity:counter", on);
     return () => window.removeEventListener("yarnity:counter", on);
   }, []);
-  // Escape closes the phone's window (the web's stays until its X) - unless one of its own sheets is up: that one first
+  // the web: a press outside the window closes it too (Kim, 11/29: 팝업 외부를 누르면 꺼지게) - not a press on the 단 카운터
+  // badge (it opens it) or on the window's own sheets
+  useEffect(() => {
+    if (!open || phone) return;
+    const down = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (!t || t.closest(".qc-float, .ct-badge, .qc-dim")) return;
+      keep(false); setOpen(null);
+    };
+    document.addEventListener("pointerdown", down);
+    return () => document.removeEventListener("pointerdown", down);
+  }, [open, phone]);
+  // Escape closes the phone's window - unless one of its own sheets is up: that one first
   useEffect(() => {
     if (!open || !phone) return;
     const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".qc-dim")) setOpen(null); };

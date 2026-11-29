@@ -119,7 +119,7 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
           <h1 className="qc-title"><span className="title-tag">단 세기</span></h1>
           {canWake && (
             <label className="qc-wake">
-              <span>세는 동안 화면 켜 두기</span>
+              <span>화면 켜 두기</span>
               <input type="checkbox" role="switch" checked={s.wake} onChange={e => save({ ...s, wake: e.target.checked })} />
               <i aria-hidden="true" />
             </label>
