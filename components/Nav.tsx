@@ -8,12 +8,12 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useBook } from "./Book/BookProvider";
-import { useMobile } from "./mobile/useMobile";
+import { useMobile, usePhone } from "./mobile/useMobile";
 import { useHomeState } from "@/lib/homeState";
 import "./nav.css";
 
 export function Nav() {
-  const path = usePathname(), book = useBook(), m = useMobile(), router = useRouter(), hs = useHomeState();
+  const path = usePathname(), book = useBook(), m = useMobile(), router = useRouter(), hs = useHomeState(), phone = usePhone();
   const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null);
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
@@ -27,7 +27,8 @@ export function Nav() {
   // the book raised from the home (Start, New Pattern) floats over it: the bar stays the home's (fixed on top)
   const atHome = path === "/" || book.fromOpening;
   // after the opening the NavBar is always there (Kim) - also while the book is up (it rises under it)
-  if (m !== false || path === "/ai" || path.startsWith("/ai/") || (atHome && !hs.home)) return null;
+  // phones (Kim, 11/29): no top bar - the tab bar at the bottom (mobile/PhoneTabBar) takes its place
+  if (m !== false || phone !== false || path === "/ai" || path.startsWith("/ai/") || (atHome && !hs.home)) return null;
 
   const mine = path === "/my" || path.startsWith("/my/") || path === "/mine" || path === "/library", gloss = path === "/glossary" || path.startsWith("/glossary/");
   const items: { label: string; on: boolean; go: () => void }[] = [

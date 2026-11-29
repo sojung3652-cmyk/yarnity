@@ -1,0 +1,41 @@
+/* The phone's tab bar (PhoneTabBar.tsx). Phones only (767px and narrower): the web never sees it.
+   --ptab: the bar's own height (the iPhone's home-bar room is added under it). */
+:root{--ptab:56px}
+.ptab{display:none}
+@media (max-width:767.98px){
+  /* the screen's own paper (no colour of its own; nearly opaque so what scrolls under it does not show through the
+     words) and a 1px gold hairline on top */
+  .ptab{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:stretch;box-sizing:content-box;height:var(--ptab);
+    padding:0 max(4px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-right,0px));
+    background:rgba(247,241,234,.96);border-top:1px solid rgba(184,153,90,.28);font-family:"Noto Serif KR",serif}
+  .ptab-t{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:0;border:0;background:none;color:#8A7A72;font:inherit;text-decoration:none;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;translate:none}
+  .ptab-t svg{width:23px;height:23px;flex:none}
+  .ptab-t span{font-size:10px;line-height:1.2;letter-spacing:.01em;white-space:nowrap}
+  /* the tab you are on: dark words and icon, a short gold bar over the icon */
+  .ptab-t[aria-current="page"]{color:#3A322D}
+  .ptab-t[aria-current="page"] span{font-weight:600}
+  .ptab-t[aria-current="page"]::before{content:"";position:absolute;top:5px;left:50%;width:26px;height:2px;margin-left:-13px;background:#B8995A}
+  /* Yarni: always the gold star */
+  .ptab-yarni svg{color:#B8995A}
+  .ptab-t:focus-visible{outline:2px solid #8D837A;outline-offset:-4px}
+
+  /* screens that take the whole screen: no bar under them (they cover it anyway; this keeps it from peeking) -
+     the 3D work screen, the glossary over a page, the motif grid, the opening */
+  body:has(.yw, .glf, .mg, .pho:not(.is-home):not(.is-kept):not(.is-out)) .ptab{display:none}
+
+  /* every screen ends above the bar, so nothing stays hidden under it; the top keeps clear of the phone's own
+     status bar now that the top bar is gone */
+  body:has(.ptab) .wrap{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(var(--ptab) + env(safe-area-inset-bottom,0px))}
+  /* Yarni is in the bar: no second round Yarni badge floating over the screens */
+  body:has(.ptab) .ai-badge{display:none}
+  /* a screen's own fixed button at the bottom (도안 보기's 이어서 뜨기, 도안 만들기's 다음) sits just above the bar */
+  body:has(.ptab) .cloth-next{bottom:calc(var(--ptab) + 12px + env(safe-area-inset-bottom,0px))}
+  /* 단 세기: its buttons no longer need room for the badge */
+  body:has(.ptab) .qc{padding-bottom:16px}
+  body:has(.ptab) .qc-sheet{min-height:calc(100dvh - 96px - var(--ptab) - env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:767.98px) and (prefers-reduced-motion:no-preference){
+  .ptab-t{transition:color .15s ease}
+}

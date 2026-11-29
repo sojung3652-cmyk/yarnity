@@ -13,12 +13,14 @@ export function ScrollTop() {
   useEffect(() => {
     const place = () => {
       const t = target.current; if (!t) { setAt(null); return; }
-      if (t === window) { setAt(window.scrollY > MIN ? { left: 14, top: window.innerHeight - 50 } : null); return; }
+      // phones: above the tab bar (mobile/PhoneTabBar), when it is shown
+      const foot = (document.querySelector<HTMLElement>(".ptab")?.offsetHeight ?? 0);
+      if (t === window) { setAt(window.scrollY > MIN ? { left: 14, top: window.innerHeight - 50 - foot } : null); return; }
       const el = t as HTMLElement;
       // the box gone or hidden (Kim: an arrow left over the bag once the 3D screen closed): no arrow
       if (!el.isConnected || !el.getClientRects().length || el.scrollTop <= MIN) { target.current = null; setAt(null); return; }
       const r = el.getBoundingClientRect();
-      setAt(r.height > 200 ? { left: Math.max(6, r.left + 10), top: Math.min(window.innerHeight - 44, r.bottom - 42) } : null);
+      setAt(r.height > 200 ? { left: Math.max(6, r.left + 10), top: Math.min(window.innerHeight - 44 - foot, r.bottom - 42) } : null);
     };
     // the box can close or move without a scroll (a screen closing, a page changing): looked at again now and then
     const iv = window.setInterval(() => { if (target.current && target.current !== window) place(); }, 400);

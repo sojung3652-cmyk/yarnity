@@ -12,6 +12,7 @@ import { SparkleLogo } from "@/components/SparkleLogo";
 import { BookProvider } from "@/components/Book/BookProvider";
 import { Hero } from "@/components/home/Hero";
 import { MobileChrome } from "@/components/mobile/MobileChrome";
+import { PhoneTabBar } from "@/components/mobile/PhoneTabBar";
 import { ScrollTop } from "@/components/ScrollTop";
 import { Floating } from "@/components/Floating";
 import { ArchiveHost } from "@/components/archive/ArchiveHost";
@@ -61,6 +62,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             {/* phones (767px and narrower): the bottom bar and the AI sheet */}
             <MobileChrome />
+            {/* phones: the tab bar at the bottom of every screen (홈 · 도안집 · 단 세기 · Handbook · Yarni) */}
+            <PhoneTabBar />
             {/* the glossary floating over 도안 보기 / 따라 뜨기 (their 용어집 button), phones and wide screens */}
             <GlossaryFloat />
             {/* the AI window (wide screens): here, not in the home hero, so it stays visible on every page once open */}
