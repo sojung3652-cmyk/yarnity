@@ -13,8 +13,9 @@
 // Later parts (Kim's 가져온 PDF 따라가기 may let the PDFs be left out): add a key to `Archive`, list it in `parts`,
 // and read it as optional - files without it still load. `withPdf: false` already writes the 가져온 도안 without
 // their PDF; reading keeps a PDF that is here when the file has none for that pattern.
-import { allPhotos, putPhotos, type Photo } from "./photos";
+import { allPhotos, openDb, putPhotos, type Photo } from "./photos";
 import { allImported, putAllImported, type Imported } from "./imported";
+import { inWorker } from "./archiveWorker";
 
 export const ARCHIVE_VERSION = 1;
 const META = "iyarn.archive";
@@ -95,14 +96,29 @@ function summarize(get: (k: string) => string | null, photos: { projectId: strin
   };
 }
 
+/** the pictures' owners only - walked by their index keys, so no picture is read (reading 30 of them held the
+ *  page ~20ms as the window opened) */
+async function photoOwners(): Promise<{ projectId: string }[]> {
+  try {
+    const db = await openDb();
+    return await new Promise((res, rej) => {
+      const out: { projectId: string }[] = [], t = db.transaction("photos"), c = t.objectStore("photos").index("project").openKeyCursor();
+      c.onsuccess = () => { const k = c.result; if (k) { out.push({ projectId: String(k.key) }); k.continue(); } };
+      t.oncomplete = () => { db.close(); res(out); };
+      t.onerror = () => { db.close(); rej(t.error); };
+    });
+  } catch { return []; }
+}
 /** what a file made now would hold */
 export async function currentSummary(): Promise<Summary> {
-  const [photos, imported] = await Promise.all([safePhotos(), safeImported()]);
+  const [photos, imported] = await Promise.all([photoOwners(), safeImported()]);
   return summarize(k => localStorage.getItem(k), photos, imported);
 }
+/** a file read, checked, and its pictures already Blobs (ready to be put in) */
+export interface Loaded { version: number; at: number; withPdf?: boolean; local: Record<string, string>; photos: Photo[]; imported: Imported[] }
 /** what a read file holds */
-export function archiveSummary(a: Archive): Summary {
-  return { ...summarize(k => a.local[k] ?? null, a.photos, a.imported ?? []), at: a.at };
+export function archiveSummary(a: Loaded): Summary {
+  return { ...summarize(k => a.local[k] ?? null, a.photos, a.imported), at: a.at };
 }
 
 // ---------- the record of the last save, and the reminder
@@ -151,14 +167,23 @@ export async function makeArchive(opts: { withPdf?: boolean } = {}): Promise<Blo
   const withPdf = opts.withPdf ?? true;
   const local: Record<string, string> = {};
   for (const k of ourKeys()) local[k] = localStorage.getItem(k) ?? "";
-  const photos = await Promise.all((await safePhotos()).map(async p => ({ id: p.id, projectId: p.projectId, at: p.at, data: await toDataUrl(p.blob) })));
-  const imported = await Promise.all((await safeImported()).map(async p => ({
+  const [photos, imported] = await Promise.all([safePhotos(), safeImported()]);
+  const at = Date.now();
+  // put together in a worker (lib/archiveWorker.ts: on the page it froze the screen); on the page only if no worker
+  const job = inWorker<{ ok: boolean; blob?: Blob }>({ op: "make", version: ARCHIVE_VERSION, at, withPdf, local,
+    photos: photos.map(p => ({ id: p.id, projectId: p.projectId, at: p.at, blob: p.blob })), imported });
+  if (job) { try { const r = await job; if (r.ok && r.blob) return r.blob; } catch { /* the page does it below */ } }
+  return makeHere(at, withPdf, local, photos, imported);
+}
+async function makeHere(at: number, withPdf: boolean, local: Record<string, string>, ph: Photo[], im: Imported[]): Promise<Blob> {
+  const photos = await Promise.all(ph.map(async p => ({ id: p.id, projectId: p.projectId, at: p.at, data: await toDataUrl(p.blob) })));
+  const imported = await Promise.all(im.map(async p => ({
     ...p, coverBlob: await toDataUrl(p.coverBlob),
     pages: p.pages ? await Promise.all(p.pages.map(toDataUrl)) : undefined,
     pdf: withPdf && p.pdf ? await toDataUrl(p.pdf) : undefined,
   })));
   // `version` first (Kim: 맨 위에 version 값)
-  const a: Archive = { version: ARCHIVE_VERSION, app: "yarnity", kind: "archive", at: Date.now(), parts: ["local", "photos", "imported"], withPdf, local, photos, imported };
+  const a: Archive = { version: ARCHIVE_VERSION, app: "yarnity", kind: "archive", at, parts: ["local", "photos", "imported"], withPdf, local, photos, imported };
   return new Blob([JSON.stringify(a)], { type: "application/json" });
 }
 
@@ -171,9 +196,25 @@ export function markSaved(now = Date.now()) {
 // ---------- reading a file
 const isStr = (v: unknown): v is string => typeof v === "string";
 const isData = (v: unknown) => isStr(v) && v.startsWith("data:");
-/** A file read and checked through; null when it is not a Yarnity file (nothing is changed then). The older
- *  내 데이터 .json (프로필 설정's 내보내기) has the same shape and reads too. */
-export async function readArchive(file: File): Promise<Archive | null> {
+export type ReadResult = { ok: true; loaded: Loaded } | { ok: false; why: "bad" | "broken" };
+/** A file read, checked through and its pictures decoded - in a worker (lib/archiveWorker.ts), on the page only if
+ *  no worker can be made. "bad": not a Yarnity file; "broken": one, but a picture in it cannot be read. Nothing here
+ *  is changed by reading. The older 내 데이터 .json (프로필 설정's 내보내기) has the same shape and reads too. */
+export async function readArchive(file: File): Promise<ReadResult> {
+  const job = inWorker<ReadResult | { ok: false; why: "error" }>({ op: "read", file, max: ARCHIVE_VERSION });
+  if (job) { try { const r = await job; if (r.ok || r.why !== "error") return r as ReadResult; } catch { /* the page does it below */ } }
+  const a = await readArchiveHere(file);
+  if (!a) return { ok: false, why: "bad" };
+  try {
+    return { ok: true, loaded: {
+      version: a.version ?? 1, at: a.at ?? 0, withPdf: a.withPdf, local: a.local,
+      photos: a.photos.map(p => ({ id: p.id, projectId: p.projectId, at: p.at, blob: fromDataUrl(p.data) })),
+      imported: (a.imported ?? []).map(p => ({ ...p, coverBlob: fromDataUrl(p.coverBlob), pages: p.pages ? p.pages.map(fromDataUrl) : undefined, pdf: p.pdf ? fromDataUrl(p.pdf) : undefined })),
+    } };
+  } catch { return { ok: false, why: "broken" }; }
+}
+/** the checks on the page (the same as the worker's) */
+async function readArchiveHere(file: File): Promise<Archive | null> {
   try {
     if (file.size > 1024 * 1024 * 1024) return null;
     const a = JSON.parse(await file.text()) as Archive;
@@ -247,16 +288,11 @@ function writeLocal(next: Record<string, string>) {
   for (const [k, v] of Object.entries(next)) if (k.startsWith("iyarn.") && k !== META) localStorage.setItem(k, v);
 }
 
-/** Put a checked file into this browser. Everything is decoded before anything is written; if writing fails half
+/** Put a checked file into this browser. Everything was decoded before anything is written; if writing fails half
  *  way, what was here is put back and the error is thrown. */
-export async function applyArchive(a: Archive, mode: Mode): Promise<void> {
-  // decode first: a broken picture stops it here, with nothing changed
-  const photos: Photo[] = a.photos.map(p => ({ id: p.id, projectId: p.projectId, at: p.at, blob: fromDataUrl(p.data) }));
-  const imported: Imported[] = (a.imported ?? []).map(p => ({
-    ...p, coverBlob: fromDataUrl(p.coverBlob),
-    pages: p.pages ? p.pages.map(fromDataUrl) : undefined,
-    pdf: p.pdf ? fromDataUrl(p.pdf) : undefined,
-  }));
+export async function applyArchive(a: Loaded, mode: Mode): Promise<void> {
+  // (decoded when it was read: a broken picture stopped it there, with nothing changed)
+  const { photos, imported } = a;
   const [herePhotos, hereImported] = await Promise.all([safePhotos(), safeImported()]);
   const hereLocal = snapshotLocal();
 
