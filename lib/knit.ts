@@ -8,7 +8,7 @@
 // crocheted one), so a knitted piece relies on the measuring step after the first rows.
 import { withKorean } from "./koreanNotation";
 import { phrased } from "./phrasing";
-import { partKo, isKnit, plan, withChains, type Part, type Plan, type PlanInput, type Row } from "./pattern";
+import { partKo, isKnit, plan, withChains, withHandleStyle, type Part, type Plan, type PlanInput, type Row } from "./pattern";
 import { withMotif } from "./motif";
 
 export interface KnitStitch {
@@ -90,7 +90,9 @@ export function withKnit(pp: Plan, p: { stitch?: string | null; a?: number }): P
 /** The plan as the pattern and 따라 뜨기 show it: knitting rows for a knitted item, else crochet with its 기둥사슬.
  *  `style` "korean" (Kim: 한국식 표기로도 보기): the crochet rows in the Korean notation (lib/koreanNotation) - the
  *  same counts, written another way; a knitted piece reads the same either way. */
-export function shownPlan(p: PlanInput & { item?: string; stitch?: string | null }, style: "plain" | "korean" = "plain"): Plan {
+export function shownPlan(p0: PlanInput & { item?: string; stitch?: string | null }, style: "plain" | "korean" = "plain"): Plan {
+  // (a handle written as the 3D draws it when no style was picked - lib/pattern withHandleStyle)
+  const p = withHandleStyle(p0);
   // (도안 글 규칙 - lib/phrasing: 반복 문구, 마커를 거는 이유)
   // (칸으로 그리기 - lib/motif: each row's colours written after its stitches, in the order they are worked)
   return phrased(withMotif(isKnit(p) ? withKnit(plan(p), p) : style === "korean" ? withKorean(plan(p), p) : withChains(plan(p)), p));

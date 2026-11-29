@@ -16,7 +16,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
 import { useApp } from "@/components/AppProvider";
 import { drawing } from "@/lib/drawing";
 import { engineDims, ENGINE, fieldsFor, softOf, freshDraft, GROUPS, HANDLE_PRESETS, ITEM, ITEMS, itemIdOf, LEN_RANGE, type FieldKey, type Item, type ItemId } from "@/lib/items";
-import { fitNote, gauge, grownHandle, openingN, plan, SHAPE_KO, snapSize, type Handle, type PlanInput, type Shape } from "@/lib/pattern";
+import { fitNote, gauge, grownHandle, openingN, plan, SHAPE_KO, snapSize, type Handle, type PlanInput, type Shape, withHandleStyle } from "@/lib/pattern";
 import { store } from "@/lib/store";
 import { binder, hasContent } from "@/lib/binder";
 import { BUTTONS, LABEL_GROUPS, extraPic } from "@/lib/extras";
@@ -93,10 +93,11 @@ export function engineInput(d: Draft): PlanInput {
   const it = ITEM[itemIdOf(d)], e = engineDims(it, d), bag = isBag(it);
   // every piece with walls can take a handle (Kim: not only the bags the list says) - a pouch, a basket, a pot cover
   const hOk = it.handles || it.kind === "base-body";
-  return { ...d, ...e, object: ENGINE[it.kind], handle: hOk ? d.handle : (it.defaults.handle ?? "none"),
+  // (a handle written as the 3D draws it when no style was picked - lib/pattern withHandleStyle)
+  return withHandleStyle({ ...d, ...e, object: ENGINE[it.kind], handle: hOk ? d.handle : (it.defaults.handle ?? "none"),
     handleCm: hOk ? d.handleCm || null : null, topA: hOk ? d.topA || null : null, flapCm: hOk ? d.flapCm || null : null,
     // flat (면과 면 잇기): no bottom width - drawn and counted that way
-    ...(bag && d.gusset === "flat" && d.shape !== "circle" ? { b: Math.min(e.b ?? d.b, 1.5) } : {}) };
+    ...(bag && d.gusset === "flat" && d.shape !== "circle" ? { b: Math.min(e.b ?? d.b, 1.5) } : {}) } as PlanInput & { item?: string | null });
 }
 
 /** A number in cm typed into a box: kept as typed, passed on only when valid (else null). */

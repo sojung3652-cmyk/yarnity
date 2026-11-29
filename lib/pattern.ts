@@ -92,6 +92,11 @@ export interface PlanInput {
   /** a grown handle: its strap's width, the width it takes of the opening at its foot (cm), the stitch it is in */
   handleWcm?: number | null;
   handleBaseCm?: number | null;
+  /** a handle made apart (Draft.handleStyle): flat, worked to its width then row by row along it (flat-rows, also
+   *  when unset - the 3D's default), flat from a chain as long as the handle widened by rows (flat-chain), or a tube
+   *  (tube: worked flat that way, then its long edges joined). `handleWcm` is the flat one's width, the tube's
+   *  thickness (madeHandle) */
+  handleStyle?: "flat-chain" | "flat-rows" | "tube" | null;
   /** how the top is closed (Draft.closure): a drawstring adds an eyelet round under the rim */
   closure?: string | null;
   /** a shape the reader drew (web: 직접 그리기); when set, the rounds follow it (planFree) */
@@ -337,6 +342,10 @@ export interface Row {
   /** a row of a handle grown out of the opening (grownHandle): picked up, narrowing, straight, or the edging
    *  round an opening is finished with; which of the two feet; its stitch */
   grown?: { k: "pick" | "dec" | "even" | "edge"; side: 0 | 1; st: CrochetStitch; /** worked in the body's stitch pattern: a repeat's stitches */ unit?: number };
+  /** a row of a handle made apart as the 3D draws it (madeHandle): how it is made, how many handles the rows are
+   *  worked for (one written, the other the same), its base chain, the row its long edges are joined in (a tube),
+   *  and its last row (the edging goes round after it) */
+  made?: { k: "flat-chain" | "flat-rows" | "tube"; times: 1 | 2; chain?: boolean; slip?: boolean; last?: boolean };
   /** a row of a flat piece that changes width (lib/structure): the stitches gained (+) or lost (-) at the piece's
    *  left and right edge - the symbol chart and the 3D set the row there; `work`: lost at the row's start and end
    *  as it is worked (rows turn); `post`: which of a hobo panel's two posts */
@@ -377,6 +386,55 @@ export const openingN = (pp: { rows: Row[] }): number => [...pp.rows].reverse().
  *  Every number is the gauge's: foot and strap = their widths / a stitch's (a repeat's) width, rows = half the
  *  handle's length / the body's row height, edging = the edge's length / a stitch's width. `rimN`: the
  *  opening's stitches. */
+/** A handle made apart, written as the 3D makes it (src/features/yarn3d/engine strapBand, fromPattern):
+ *    flat-rows   단 너비부터: a chain as wide as the handle, then row after row of 짧은뜨기 to its other end
+ *                (also when no style is picked - the 3D draws that one then)
+ *    flat-chain  사슬로 잇고 넓히기: a chain as long as the handle, then rows of 짧은뜨기 along it until it is as wide
+ *    tube        원통형: made as flat-chain until it is as wide as the tube's round (thickness x pi), then its two
+ *                long edges joined with slip stitches
+ *  Width = handleWcm (2.5cm when not given), the tube's thickness for a tube. Two handles (short) - one written, the
+ *  other the same - sewn on the front and the back with their ends 0.2 of the opening apart; one long strap from
+ *  side to side; the ends lapped down the outside of the wall as far as the 3D does (4cm, or 0.3 of the body's
+ *  height when that is less). Every number is the gauge's: stitches = cm / a stitch's width, rows = cm / a row's height. */
+/** The handle style the 3D draws when none is picked (fromPattern: flat, worked to its width - Kim: 납작한 띠가 기본):
+ *  a pattern shown to the reader (lib/knit shownPlan, the work screen's draft) is written the same way. plan() itself
+ *  keeps the prototype's chain-and-back strap when no style is given - the engine is tested against the original. */
+export const withHandleStyle = <T extends PlanInput & { item?: string | null }>(p: T): T =>
+  p.object === "bag" && !!p.handle && p.handle !== "none" && !p.handleStyle && p.item !== "backpack" ? { ...p, handleStyle: "flat-rows" as const } : p;
+export function madeHandle(p: Pick<PlanInput, "handle" | "handleStyle" | "handleWcm" | "h" | "handleFirst">, g: { w: number; h: number }, len: number, rimN: number): Row[] {
+  const k = p.handleStyle ?? "flat-rows", wcm = clamp(p.handleWcm ?? 2.5, .5, 12), two = p.handle !== "long", times: 1 | 2 = two ? 2 : 1;
+  const out: Row[] = [], made = (x: Partial<NonNullable<Row["made"]>> = {}) => ({ k, times, ...x });
+  const add = (r: Partial<Row>) => out.push({ part: "handle", inc: 0, idx: 0, ...r } as Row);
+  const sw = fmt(g.w * 10), rh = fmt(g.h * 10), name = two ? "손잡이 1" : "어깨끈";
+  if (k === "flat-rows") {
+    const W = Math.max(2, rnd(wcm / g.w)), R = Math.max(2, rnd(len / g.h));
+    add({ n: W, label: `${name} 시작 사슬`, how: `시작 사슬 ${W}코`, why: `너비 ${fmt(wcm)}cm ÷ 코 너비 ${sw}mm = ${W}코`, made: made({ chain: true }) });
+    for (let i = 1; i <= R; i++) add({ n: W, label: `${name} ${i}단`,
+      how: i === 1 ? `기둥사슬 1, 첫 사슬부터 짧은뜨기 ${W}코` : `기둥사슬 1, 뒤집어서 짧은뜨기 ${W}코${i === R ? " · 실을 길게 남기고 자릅니다" : ""}`,
+      why: i === 1 ? `길이 ${fmt(len)}cm ÷ 단 높이 ${rh}mm = ${R}단 · 한 단씩 손잡이 길이 방향으로 떠 나갑니다` : `${W}코 그대로`, made: made(i === R ? { last: true } : {}) });
+  } else {
+    const S = Math.max(4, rnd(len / g.w)), tube = k === "tube", round = Math.PI * wcm, R = Math.max(tube ? 3 : 2, rnd((tube ? round : wcm) / g.h));
+    add({ n: S, label: `${name} 시작 사슬`, how: `시작 사슬 ${S}코 (약 ${fmt(len)}cm)`, why: `길이 ${fmt(len)}cm ÷ 코 너비 ${sw}mm = ${S}코`, made: made({ chain: true }) });
+    for (let i = 1; i <= R; i++) add({ n: S, label: `${name} ${i}단`,
+      how: i === 1 ? `기둥사슬 1, 첫 사슬부터 짧은뜨기 ${S}코` : `기둥사슬 1, 뒤집어서 짧은뜨기 ${S}코${i === R && !tube ? " · 실을 길게 남기고 자릅니다" : ""}`,
+      why: i === 1 ? (tube ? `굵기 ${fmt(wcm)}cm의 둘레 ${fmt(round)}cm ÷ 단 높이 ${rh}mm = ${R}단 · 사슬을 따라 단을 쌓아 둘레만큼 넓힙니다`
+        : `너비 ${fmt(wcm)}cm ÷ 단 높이 ${rh}mm = ${R}단 · 사슬을 따라 단을 쌓아 너비를 만듭니다`) : `${S}코 그대로`,
+      made: made(i === R && !tube ? { last: true } : {}) });
+    if (tube) add({ n: S, label: `${name} 엮기`, how: `긴 두 변을 겉이 밖으로 오게 마주 대고 빼뜨기 ${S}코로 엮어 원통을 만듭니다 · 실을 길게 남기고 자릅니다`,
+      why: `마지막 단과 시작 사슬의 ${S}코를 한 코씩 맞대어 엮습니다`, made: made({ slip: true }) });
+  }
+  const drop = fmt(Math.max(1, Math.min(4, (p.h ?? 15) * .3))), gap = Math.max(2, Math.round(rimN * .2));
+  if (two) add({ n: 0, label: "손잡이 2", how: "같은 방법으로 손잡이를 하나 더 뜹니다", why: "손잡이는 앞뒤 두 개입니다. 실은 하나의 두 배가 듭니다", made: made() });
+  add({ n: 0, label: two ? "손잡이 달기" : "어깨끈 달기",
+    // (두 색 손잡이 - handlesFirst: made before the bottom, their ends caught in the opening's edging round instead)
+    how: p.handleFirst ? (two ? `두 손잡이를 각각 앞면과 뒷면 자리에 두 끝 사이를 입구 ${gap}코만큼 띄워 둡니다 · 끝은 입구 테두리에서 함께 걸어 고정합니다`
+        : "두 끝을 양 옆선 자리에 둡니다 · 끝은 입구 테두리에서 함께 걸어 고정합니다")
+      : two ? `두 손잡이를 각각 앞면과 뒷면에, 두 끝 사이를 입구 ${gap}코만큼 띄우고 입구 바깥에 약 ${drop}cm씩 겹쳐 대고 양쪽에 연결`
+      : `두 끝을 양 옆선 바깥에 대고 입구 아래로 약 ${drop}cm씩 겹쳐 양쪽에 연결`,
+    why: two ? `입구 ${rimN}코의 약 1/5 · 끝을 겹친 자리는 감침질로 촘촘히 꿰매야 무게를 버팁니다` : "가방 양 옆에서 어깨에 걸리게 답니다 · 끝을 겹친 자리는 감침질로 촘촘히 꿰매야 무게를 버팁니다",
+    made: made() });
+  return out;
+}
 export function grownHandle(p: Pick<PlanInput, "handleWcm" | "handleBaseCm" | "handleCm" | "crochetStitch" | "crochetChart" | "pattern">, g: { w: number; h: number }, rimN: number) {
   const wk = wallKeyOf(p as PlanInput), st: CrochetStitch = !wk && p.crochetStitch && CROCHET[p.crochetStitch] ? p.crochetStitch : "sc";
   const u = wk ? CHART_MULT[wk][0] : 1, rh = g.h * (wk ? WALL_HT[wk] : CROCHET[st].h), uw = g.w * u; // a unit: a stitch, or a repeat
@@ -885,7 +943,12 @@ function planSc(p: PlanInput): Plan {
       }
       else if (slots) { /* the handles are in the rim's rounds */ }
       else if (p.handleKind === "wrist") rows.push({ part: "handle", n: ch, how: `사슬 ${ch}코 (약 ${len}cm), 짧은뜨기로 되돌아 뜨고 두 끝을 입구 한쪽 모서리에 함께 연결`, why: `손목 고리 ${len}cm ÷ 사슬 한 코 ${fmt(g.w * 0.85 * 10)}mm`, inc: 0 } as Row);
-      else for (let i = 0; i < 2; i++) rows.push({ part: "handle", n: ch, how: `사슬 ${ch}코 (약 ${len}cm), 짧은뜨기로 되돌아 뜨고 양쪽에 연결`, why: `${len}cm ÷ 사슬 한 코 ${fmt(g.w * 0.85 * 10)}mm`, inc: 0 } as Row);
+      // (a backpack's straps are its drawstring and a loop - as before; every other handle made apart is written as
+      // the 3D makes it: its style, width and count - Kim: 손잡이 모양과 너비가 도안 글과 뜨개 도우미에도)
+      // (no style given: the prototype's strap, as plan() is tested against it; a reader's pattern is given the 3D's
+      // own style first - withHandleStyle)
+      else if (pack || !p.handleStyle) for (let i = 0; i < 2; i++) rows.push({ part: "handle", n: ch, how: `사슬 ${ch}코 (약 ${len}cm), 짧은뜨기로 되돌아 뜨고 양쪽에 연결`, why: `${len}cm ÷ 사슬 한 코 ${fmt(g.w * 0.85 * 10)}mm`, inc: 0 } as Row);
+      else rows.push(...madeHandle(p, g, len, rimN));
     }
   }
   if (p.object === "bag" && p.item === "ringbag") {
@@ -919,7 +982,7 @@ function planSc(p: PlanInput): Plan {
     else if (r.part === "body") r.label = `${bottom.length + (++bo)}단`;
     else if (r.part === "rim") r.label = `테두리 ${++ri}`;
     else if (r.part === "flap") r.label = `덮개 ${++fl}`;
-    else if (r.part === "handle" && !r.grown && !r.own) r.label = `손잡이 ${++ha}`;
+    else if (r.part === "handle" && !r.grown && !r.own && !r.made) r.label = `손잡이 ${++ha}`;
   });
   // what the pattern did to the size: the round's stitches over the width of the piece laid flat (a round bottom:
   // its diameter; an oval or a square one: its length, the round shared by its two long sides)
