@@ -16,6 +16,7 @@ import { PhoneTabBar } from "@/components/mobile/PhoneTabBar";
 import { ScrollTop } from "@/components/ScrollTop";
 import { Floating } from "@/components/Floating";
 import { ArchiveHost } from "@/components/archive/ArchiveHost";
+import { CounterHost } from "@/components/counter/CounterHost";
 
 // Home hero and the open book: the start button (Cormorant Garamond italic) and the "INTELLIGENT CROCHET"
 // captions (Cormorant Garamond upright). Self-hosted by next/font (OFL), exposed as a CSS variable.
@@ -76,6 +77,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Floating />
             {/* 내 작업 보관: the window (opened from My Page) and its reminder at the lower left (web) */}
             <ArchiveHost />
+            {/* 단 세기: a window over 나의 도안집 on the web, its own screen on phones */}
+            <CounterHost />
           </BookProvider>
         </AppProvider>
       </body>

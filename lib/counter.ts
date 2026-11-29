@@ -36,3 +36,9 @@ export function stitchStep(r: Pick<Row, "n" | "how"> & { wall?: { reps: number }
 
 /** "12일 전" style ages are not needed here; the row the count stands on, for the screen's words */
 export const rowNo = (n: number) => `${n + 1}단`;
+
+/** 단 세기 from 나의 도안집 (Kim, 11/29: 마이페이지 도안북 페이지에, 웹은 팝업으로): asks components/counter/CounterHost
+ *  to open it - a window over the page on the web, its own screen (/count) on phones; `work` ties it to that work */
+export const openCounter = (work: string | null = null) => {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("yarnity:counter", { detail: { work } }));
+};

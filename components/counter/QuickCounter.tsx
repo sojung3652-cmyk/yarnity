@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { ProgressBar } from "@/components/BookCover";
+import { GoldX } from "@/components/GoldX";
 import { ItemArt } from "@/components/newbook/ItemArt";
 import { itemIdOf } from "@/lib/items";
 import { shots } from "@/lib/shots";
@@ -27,14 +28,17 @@ function Thumb({ p }: { p: Project }) {
 
 const buzz = () => { try { navigator.vibrate?.(12); } catch { /* not on this device */ } };
 
-export function QuickCounter() {
+/** `work`: tie it to this work at once (else the address's ?work=, else as it was); `onClose`: a 닫기 X at the top
+ *  right (the web's window, CounterHost; /count goes back to 나의 도안집) */
+export function QuickCounter({ work, onClose }: { work?: string | null; onClose?: () => void } = {}) {
   const { ready, projects, updateProject } = useApp();
   const [s, setS] = useState<CounterState>(EMPTY), [loaded, setLoaded] = useState(false);
   // opened from a work (나의 도안집's 단 세기: /count?work=id): tied to it at once, its own progress as the count
   useEffect(() => {
-    const st = readCounter(), w = new URLSearchParams(location.search).get("work");
+    const st = readCounter(), w = work !== undefined ? work : new URLSearchParams(location.search).get("work");
     const next = w && w !== st.link ? { ...st, link: w, st: 0 } : st;
     setS(next); if (next !== st) writeCounter(next); setLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const save = useCallback((next: CounterState) => { setS(next); writeCounter(next); }, []);
 
@@ -109,7 +113,7 @@ export function QuickCounter() {
 
   const done = !!p && n >= total;
   return (
-    <main className="qc" aria-label="단 세기">
+    <main className={"qc" + (onClose ? " has-x" : "")} aria-label="단 세기">
       <div className="qc-sheet">
         <div className="qc-top">
           <h1 className="qc-title"><span className="title-tag">단 세기</span></h1>
@@ -120,6 +124,7 @@ export function QuickCounter() {
               <i aria-hidden="true" />
             </label>
           )}
+          {onClose && <button type="button" className="qc-x" aria-label="닫기" onClick={onClose}><GoldX /></button>}
         </div>
 
         {undo && (

@@ -31,6 +31,7 @@ import { ShotOver } from "@/components/mine/ShotOver";
 import { useShot } from "@/lib/useShot";
 import { shots } from "@/lib/shots";
 import { shownPlan } from "@/lib/knit";
+import { openCounter } from "@/lib/counter";
 
 // 가져온 도안 (Kim): Yarnity's patterns and the imported ones on the same shelves; tabs 전체 / Yarnity 도안 /
 // 가져온 도안 / 뜨는 중 / 완성 (an imported one not started counts as 뜨는 중, as a Yarnity one does)
@@ -143,7 +144,7 @@ function Detail({ p, onClose, act, photos }: { p: Project; onClose: () => void; 
           <ClothPatch color="lavender" onClick={() => act("photos")}>{/* the pink cloth (Kim; "pink" draws the blue one) */}사진 기록{photos ? ` ${photos}` : ""}</ClothPatch>
           <YarnPreviewButton source={p} look="patch" onEdit={() => act("edit")} />
           {/* 단 세기 for this work (Kim: a place that makes sense - from the work itself) */}
-          {!w.done && <ClothPatch color="cream" href={`/count?work=${encodeURIComponent(p.id)}`}>단 세기</ClothPatch>}
+          {!w.done && <ClothPatch color="cream" onClick={() => openCounter(p.id)}>단 세기</ClothPatch>}
           {/* no lace buttons (Kim, 11/25): the linen cloth label the pattern page's 뜨기 시작 wears */}
           {w.done
             ? <ClothLabel side="next" type="button" onClick={() => act("again")}>다시 뜨기</ClothLabel>
@@ -276,7 +277,11 @@ export function MineList({ query, onNew, onImport }: { query?: string; onNew?: (
                   <button type="button" className="mine-link" disabled={!picked.length} onClick={() => setAskMany(true)}>{picked.length}개 지우기</button>
                   <button type="button" className="mine-link muted" onClick={() => { setPicking(false); setPicked([]); setAskMany(false); }}>선택 취소</button>
                 </>
-              : <button type="button" className="mine-link" onClick={() => setPicking(true)}>선택</button>}
+              : <>
+                  {/* 단 세기 (Kim, 11/29: 마이페이지 도안북 페이지 어딘가에): counting on its own, or for the work it was last tied to */}
+                  <button type="button" className="mine-link" onClick={() => openCounter()}>단 세기</button>
+                  <button type="button" className="mine-link" onClick={() => setPicking(true)}>선택</button>
+                </>}
             {/* the small search box right after 고르기 (Kim): just 찾기 */}
             <label className="mine-find" htmlFor="mineSearch">
               <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.4 10.4 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>

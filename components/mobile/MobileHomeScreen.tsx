@@ -39,12 +39,14 @@ export function MobileHomeScreen() {
       {/* Kim (11/29, 시안 C): under the logo a gold rule with one small diamond, then two lines of words only - no
           boxes, borders or fills; the menu buttons left for the tab bar at the bottom (PhoneTabBar) */}
       <div className="mfh-actions mfh-lines">
-        {/* only while a work is going (Kim) */}
+        {/* only while a work is going (Kim); in the middle of the room under the logo, centred (Kim, 11/29: 로고와 너무
+            가까워 - 중앙에) */}
         {ready && hook && w && (
           <button type="button" className="mfh-line mfh-cont" onClick={resume} aria-label={`이어 뜨기: ${hook.name || "이름 없는 작품"}, ${w.cur}단까지 떴습니다`}>
-              <small lang="en">CONTINUE</small>
-              <span className="mfh-line-row"><b>{hook.name || "이름 없는 작품"} · {w.cur}단</b><em>이어 뜨기 →</em></span>
-              <span className="mfh-prog" aria-hidden="true"><i style={{ width: `${Math.round(Math.min(1, Math.max(0, w.pct)) * 100)}%` }} /></span>
+            <small lang="en">CONTINUE</small>
+            <b>{hook.name || "이름 없는 작품"} · {w.cur}단</b>
+            <span className="mfh-prog" aria-hidden="true"><i style={{ width: `${Math.round(Math.min(1, Math.max(0, w.pct)) * 100)}%` }} /></span>
+            <em>이어 뜨기 →</em>
           </button>
         )}
       </div>

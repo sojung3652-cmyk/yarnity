@@ -4,15 +4,18 @@
   html body .mfh{--mfh-rest:calc(160px + var(--ptab,56px));min-height:calc(100dvh - var(--ptab,56px) - env(safe-area-inset-bottom,0px))}
   html body .mfh.has-resume{--mfh-rest:calc(260px + var(--ptab,56px))}
   html body .mfh .mfh-actions{margin-top:0}
-  .mfh-lines{width:min(calc(100% - 40px),340px);margin:clamp(18px,3.4dvh,34px) auto 0}
-  .mfh-line{display:flex;flex-direction:column;gap:4px;width:100%;min-height:48px;justify-content:center;padding:8px 2px;border:0;border-radius:0;
-    background:none;box-shadow:none;font:inherit;color:#3A322D;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-  .mfh-line small{font:600 11px/1 var(--font-cormorant),"Cormorant Garamond",serif;letter-spacing:.2em;color:#A88A55}
-  .mfh-line-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0}
-  .mfh-line-row b{min-width:0;font:500 15px/1.4 "Noto Serif KR",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mfh-line-row em{flex:none;font-style:normal;font-size:13.5px;color:#6E5F57;white-space:nowrap}
-  .mfh-prog{display:block;height:2px;margin-top:6px;background:rgba(176,114,127,.16)}
+  .mfh-lines{width:min(calc(100% - 40px),340px);margin:0 auto}
+  /* a work going: the medallion and the logo keep the upper part, and CONTINUE sits in the middle of the room left
+     under the logo (Kim: 로고와 너무 가까워 - 중앙에), everything centred */
+  html body .mfh.has-resume{justify-content:flex-start;padding-top:clamp(20px,5dvh,56px)}
+  html body .mfh.has-resume .mfh-lines{flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-height:120px}
+  .mfh-line{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;min-height:48px;padding:10px 4px;border:0;border-radius:0;
+    background:none;box-shadow:none;font:inherit;color:#3A322D;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .mfh-line small{font:600 11px/1 var(--font-cormorant),"Cormorant Garamond",serif;letter-spacing:.24em;padding-left:.24em;color:#A88A55}
+  .mfh-line b{max-width:100%;font:500 15px/1.4 "Noto Serif KR",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mfh-line em{font-style:normal;font-size:13px;color:#6E5F57;white-space:nowrap}
+  .mfh-prog{display:block;width:150px;height:2px;margin:3px 0 4px;background:rgba(176,114,127,.16)}
   .mfh-prog i{display:block;height:100%;background:#B0727F}
   .mfh-line:focus-visible{outline:2px solid #8D837A;outline-offset:2px}
-  .mfh-line:active .mfh-line-row b{color:#5A4C45}
+  .mfh-line:active b{color:#5A4C45}
 }

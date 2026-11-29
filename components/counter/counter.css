@@ -36,7 +36,7 @@
 
 /* the count */
 .qc-count{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 2px}
-.qc-num{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-weight:600;font-size:clamp(72px,22vw,112px);line-height:.95;font-variant-numeric:tabular-nums;color:var(--qc-ink)}
+.qc-num{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-weight:600;font-size:clamp(72px,22vw,112px);line-height:.95;font-variant-numeric:lining-nums tabular-nums;color:var(--qc-ink)}
 .qc-cap{font-size:14px;color:var(--qc-soft)}
 .qc-row{display:flex;flex-direction:column;gap:10px}
 .qc-how{margin:0;padding:12px 14px;border-radius:3px;background:#FFFDF8;box-shadow:inset 0 0 0 1px rgba(141,131,122,.18);font-size:14px;line-height:1.65;text-align:center}
@@ -89,3 +89,18 @@
   .qc-sheet{min-height:calc(100dvh - 180px);padding:20px 18px 18px}
   .qc{padding-bottom:96px}
 }
+
+/* 닫기 (Kim, 11/29): the gold X at the top right, as the other windows */
+.qc-top{position:relative}
+.qc.has-x .qc-top{padding-right:44px}
+.qc-x{position:absolute;right:-6px;top:50%;display:grid;place-items:center;width:44px;height:44px;margin-top:-22px;padding:0;border:0;background:none;cursor:pointer}
+.qc-x .gold-x{width:18px;height:18px}
+.qc-x:focus-visible{outline:2px solid var(--qc-ink);outline-offset:-2px}
+/* the web's window (CounterHost): over a dimmed page, as tall as it needs up to the screen */
+.qc-pop-dim{position:fixed;inset:0;z-index:180;display:grid;place-items:center;padding:24px;background:rgba(59,42,35,.32);animation:qc-fade .18s ease}
+@keyframes qc-fade{from{opacity:0}to{opacity:1}}
+.qc-pop{width:min(480px,100%);max-height:calc(100dvh - 48px);overflow-y:auto;border-radius:4px}
+.qc-pop .qc{padding:0}
+.qc-pop .qc-sheet{min-height:0}
+.qc-pop .qc-tap{min-height:220px}
+@media (prefers-reduced-motion:reduce){.qc-pop-dim{animation:none}}
