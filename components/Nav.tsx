@@ -36,6 +36,8 @@ export function Nav() {
     { label: "My Page", on: mine, go: () => router.push("/my") },
     { label: "Handbook", on: gloss, go: () => router.push("/glossary") },
     { label: "New Pattern", on: false, go: book.newPattern },
+    // 단 세기 (Kim, 11/29: 홈과 폰 메뉴에 하나씩) - the home's bar and the phone's menu both list these
+    { label: "Row Counter", on: path === "/count", go: () => router.push("/count") },
   ];
   const links = (cls: string) => items.map(it => (
     <button key={it.label} type="button" className={cls + (it.on ? " is-on" : "")} aria-current={it.on ? "page" : undefined}

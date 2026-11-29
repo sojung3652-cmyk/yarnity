@@ -1,0 +1,207 @@
+"use client";
+// 단 세기 (Kim, 11/29): count rows at once, no work needed - a big number, the lower half of the screen one wide
+// place to press for +1 (한 단 끝), and under it − 하나 빼기 / 초기화 / 도안 연결. Tied to a work in 나의 도안집 it
+// shows the work's card, the row's own words and a stitch counter for the row ("코 +k": the row's repeat), and
+// moves the work's progress (as 따라 뜨기 does). Kept in this browser (lib/counter). 초기화 asks in a sheet inside
+// the screen (no confirm window) and can be undone for 10 seconds. Presses at least 48px; a short buzz where the
+// phone can. 화면 켜 두기 only where the browser has Wake Lock.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useApp } from "@/components/AppProvider";
+import { ProgressBar } from "@/components/BookCover";
+import { ItemArt } from "@/components/newbook/ItemArt";
+import { itemIdOf } from "@/lib/items";
+import { shots } from "@/lib/shots";
+import { shownPlan } from "@/lib/knit";
+import { logRow } from "@/lib/knitLog";
+import { EMPTY, readCounter, rowNo, stitchStep, writeCounter, type CounterState } from "@/lib/counter";
+import type { Project } from "@/lib/types";
+import "./counter.css";
+
+/** a work's small picture: its 3D front view when one is kept (lib/shots), else its item drawn in gold lines */
+function Thumb({ p }: { p: Project }) {
+  const [u, setU] = useState<string | null>(null);
+  useEffect(() => { setU(shots.get(p.id)); }, [p.id]);
+  // eslint-disable-next-line @next/next/no-img-element
+  return <span className="qc-thumb" aria-hidden="true">{u ? <img src={u} alt="" /> : <ItemArt id={itemIdOf(p)} line stroke="#A88A55" />}</span>;
+}
+
+const buzz = () => { try { navigator.vibrate?.(12); } catch { /* not on this device */ } };
+
+export function QuickCounter() {
+  const { ready, projects, updateProject } = useApp();
+  const [s, setS] = useState<CounterState>(EMPTY), [loaded, setLoaded] = useState(false);
+  useEffect(() => { setS(readCounter()); setLoaded(true); }, []);
+  const save = useCallback((next: CounterState) => { setS(next); writeCounter(next); }, []);
+
+  // the work it counts for: its count is the work's own progress
+  const p: Project | null = useMemo(() => (s.link ? projects.find(x => x.id === s.link) ?? null : null), [s.link, projects]);
+  const pp = useMemo(() => (p ? shownPlan(p) : null), [p]);
+  const total = pp?.rows.length ?? 0;
+  const n = p ? Math.min(p.current || 0, total) : s.n;
+  const row = pp && n < total ? pp.rows[n] : null;
+  const step = row ? stitchStep(row) : 1;
+
+  // a work that is gone from 나의 도안집: count on its own again
+  useEffect(() => { if (ready && loaded && s.link && !p) save({ ...s, link: null, st: 0 }); }, [ready, loaded, s, p, save]);
+
+  const setCount = useCallback((to: number) => {
+    const v = Math.max(0, p ? Math.min(total, to) : to);
+    if (v === n) return;
+    buzz();
+    if (p) {
+      logRow(p.id, v - n, v >= total);
+      updateProject(p.id, { current: v, status: v >= total ? "done" : "knitting", pausedAt: null });
+    }
+    save({ ...s, n: v, st: 0 });
+  }, [p, total, n, s, save, updateProject]);
+
+  // 초기화: asked in a sheet; undone for 10 seconds from the note at the top
+  const [asking, setAsking] = useState(false), [undo, setUndo] = useState<{ n: number; st: number } | null>(null), undoT = useRef(0);
+  const reset = () => {
+    setAsking(false);
+    const was = { n, st: s.st };
+    buzz();
+    if (p) updateProject(p.id, { current: 0, status: "knitting", pausedAt: null });
+    save({ ...s, n: 0, st: 0 });
+    setUndo(was); clearTimeout(undoT.current); undoT.current = window.setTimeout(() => setUndo(null), 10_000);
+  };
+  const restore = () => {
+    if (!undo) return;
+    buzz();
+    if (p) updateProject(p.id, { current: Math.min(total, undo.n), status: undo.n >= total ? "done" : "knitting" });
+    save({ ...s, n: undo.n, st: undo.st });
+    setUndo(null); clearTimeout(undoT.current);
+  };
+  useEffect(() => () => clearTimeout(undoT.current), []);
+
+  // 도안 연결: a sheet listing the works
+  const [picking, setPicking] = useState(false);
+  const link = (id: string | null) => {
+    setPicking(false);
+    const w = id ? projects.find(x => x.id === id) : null;
+    save({ ...s, link: id, st: 0, n: w ? w.current || 0 : s.n });
+  };
+
+  // 화면 켜 두기 (Wake Lock): only where the browser has it; taken again when the page comes back into view
+  const [canWake, setCanWake] = useState(false), lock = useRef<WakeLockSentinel | null>(null);
+  useEffect(() => { setCanWake(typeof navigator !== "undefined" && "wakeLock" in navigator); }, []);
+  useEffect(() => {
+    if (!canWake || !s.wake) { lock.current?.release().catch(() => {}); lock.current = null; return; }
+    let gone = false;
+    const take = async () => { try { if (!lock.current && document.visibilityState === "visible") { const l = await navigator.wakeLock.request("screen"); if (gone) l.release().catch(() => {}); else { lock.current = l; l.addEventListener("release", () => { lock.current = null; }); } } } catch { /* refused: the switch stays as set */ } };
+    take();
+    const onVis = () => { if (document.visibilityState === "visible") take(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { gone = true; document.removeEventListener("visibilitychange", onVis); lock.current?.release().catch(() => {}); lock.current = null; };
+  }, [canWake, s.wake]);
+
+  // Escape closes a sheet
+  useEffect(() => {
+    if (!asking && !picking) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") { setAsking(false); setPicking(false); } };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [asking, picking]);
+
+  const done = !!p && n >= total;
+  return (
+    <main className="qc" aria-label="단 세기">
+      <div className="qc-sheet">
+        <div className="qc-top">
+          <h1 className="qc-title"><span className="title-tag">단 세기</span></h1>
+          {canWake && (
+            <label className="qc-wake">
+              <span>세는 동안 화면 켜 두기</span>
+              <input type="checkbox" role="switch" checked={s.wake} onChange={e => save({ ...s, wake: e.target.checked })} />
+              <i aria-hidden="true" />
+            </label>
+          )}
+        </div>
+
+        {undo && (
+          <div className="qc-undo" role="status">
+            <span>{undo.n}단을 0단으로 되돌렸습니다</span>
+            <button type="button" onClick={restore}>되살리기</button>
+          </div>
+        )}
+
+        {p && (
+          <button type="button" className="qc-work" onClick={() => setPicking(true)} aria-label={`${p.name || "이름 없는 작품"}, 연결 바꾸기`}>
+            <Thumb p={p} />
+            <span className="qc-work-text">
+              <b>{p.name || "이름 없는 작품"}</b>
+              <span>{total}단 중 {n}단</span>
+              <ProgressBar pct={total ? n / total : 0} />
+            </span>
+          </button>
+        )}
+
+        <div className="qc-count" aria-live="polite">
+          <b className="qc-num">{n}</b>
+          <span className="qc-cap">{done ? "다 떴습니다" : `지금 뜨는 단 · ${rowNo(n)}`}</span>
+        </div>
+
+        {row && (
+          <div className="qc-row">
+            <p className="qc-how">{row.how}</p>
+            {row.n > 0 && (
+              <div className="qc-st">
+                <span>이 단에서 뜬 코 <b>{Math.min(s.st, Math.round(row.n))}</b> / {Math.round(row.n)}</span>
+                <button type="button" className="qc-btn qc-st-add" disabled={s.st >= row.n}
+                  onClick={() => { buzz(); save({ ...s, st: Math.min(Math.round(row.n), s.st + step) }); }}>코 +{step}</button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* the lower half: one wide place to press for the next row */}
+        <button type="button" className="qc-tap" disabled={done} onClick={() => setCount(n + 1)} aria-label={`한 단 끝, ${rowNo(n)} 끝내기`}>
+          <b>한 단 끝</b>
+          <span>{done ? "마지막 단까지 떴습니다" : "이 칸 어디든 누르면 1단이 더해집니다"}</span>
+        </button>
+
+        <div className="qc-acts">
+          <button type="button" className="qc-btn" disabled={n <= 0} onClick={() => setCount(n - 1)}>− 하나 빼기</button>
+          <button type="button" className="qc-btn" disabled={n <= 0 && s.st === 0} onClick={() => setAsking(true)}>초기화</button>
+          <button type="button" className="qc-btn" onClick={() => setPicking(true)}>{p ? "연결 바꾸기" : "도안 연결"}</button>
+        </div>
+      </div>
+
+      {asking && (
+        <div className="qc-dim" onClick={e => { if (e.target === e.currentTarget) setAsking(false); }}>
+          <div className="qc-bottom" role="alertdialog" aria-modal="true" aria-labelledby="qcAskT">
+            <p id="qcAskT" className="qc-bottom-q">처음부터 다시 셀까요?</p>
+            <p className="qc-bottom-sub">{n}단을 0단으로 되돌립니다.{p ? " 이 작품의 뜬 기록도 0단이 됩니다." : ""}</p>
+            <div className="qc-bottom-acts">
+              <button type="button" className="qc-btn" autoFocus onClick={() => setAsking(false)}>그대로 두기</button>
+              <button type="button" className="qc-btn is-main" onClick={reset}>0단으로 되돌리기</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {picking && (
+        <div className="qc-dim" onClick={e => { if (e.target === e.currentTarget) setPicking(false); }}>
+          <div className="qc-bottom" role="dialog" aria-modal="true" aria-labelledby="qcPickT">
+            <p id="qcPickT" className="qc-bottom-q">어느 작품의 단을 셀까요?</p>
+            {projects.length ? (
+              <ul className="qc-list">
+                {projects.map(w => (
+                  <li key={w.id}>
+                    <button type="button" className={"qc-pick" + (w.id === s.link ? " is-on" : "")} onClick={() => link(w.id)}>
+                      <Thumb p={w} />
+                      <span className="qc-work-text"><b>{w.name || "이름 없는 작품"}</b><span>{(w.current || 0)}단까지 떴습니다</span></span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="qc-bottom-sub">나의 도안집에 작품이 없습니다. 도안을 만들면 여기에서 고를 수 있습니다.</p>}
+            <div className="qc-bottom-acts">
+              {p && <button type="button" className="qc-btn" onClick={() => link(null)}>연결 끊고 그냥 세기</button>}
+              <button type="button" className="qc-btn" onClick={() => setPicking(false)}>닫기</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
