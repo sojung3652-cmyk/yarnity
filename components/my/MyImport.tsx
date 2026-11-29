@@ -95,6 +95,8 @@ export function MyImport({ onClose, edit, book, onSaved }: { onClose: () => void
           <input ref={pdfIn} type="file" accept="application/pdf,.pdf" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) takePdf(f); }} />
           <input ref={picIn} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; takePics(fs); }} />
 
+          {/* 구매한 도안은 비공개 (Kim): the file goes into this browser's IndexedDB only, never to a server */}
+          {kind === "pdf" && <p className="im-hint im-local">이 PDF는 이 기기에만 보관합니다. 서버로 보내지 않습니다.</p>}
           {kind === "pdf" ? (
             pdf ? (
               <div className="im-box im-pdf">

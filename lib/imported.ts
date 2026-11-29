@@ -32,6 +32,12 @@ export interface Imported {
   page: number;
   zoom: number;
   turns?: Record<number, number>;
+  /** 형광펜: strokes on each page (0-based), as shares of the page as shown; c = the colour's index (HL_COLORS) */
+  marks?: Record<number, Mark[]>;
+  /** 이 단 메모: one note per row (the row being worked, 1-based) */
+  rowMemos?: Record<number, string>;
+  /** when the knitting last moved (a row, the band, the page): "3쪽 · 7단에서 멈췄습니다 · 날짜 시간" */
+  leftAt?: number;
   status: ImportedStatus;
   /** the pattern read into Yarnity's rows (lib/importRead), kept here only - unset until it is read */
   read?: PatternRead;
@@ -40,6 +46,11 @@ export interface Imported {
   createdAt: number;
   updatedAt: number;
 }
+
+export interface Mark { x: number; y: number; w: number; h: number; c: number }
+/** the highlighter's four colours (see-through, laid over the page with multiply) */
+export const HL_COLORS = ["#F3DE8A", "#EDB7BE", "#B9D3E6", "#CFE0B0"] as const;
+export const HL_NAMES = ["노랑", "분홍", "하늘", "연두"] as const;
 
 const STORE = "importedPatterns";
 export const MAX_PDF = 30 * 1024 * 1024, MAX_PHOTOS = 30, PHOTO_MAX = 1600;
@@ -94,10 +105,18 @@ export async function putImported(p: Imported) {
   emit();
 }
 /** change some fields (the follow-along screen's state, the details) */
-export async function updateImported(id: string, patch: Partial<Imported>) {
-  await load();
-  const cur = (cache ?? []).find(x => x.id === id); if (!cur) return;
-  await putImported({ ...cur, ...patch, updatedAt: Date.now() });
+// the follow-along screen saves the band, the highlighter, the memos and the row at once: one write at a time,
+// each on the newest copy, so no write puts back what another has just changed
+let chain: Promise<unknown> = Promise.resolve();
+function queued<T>(fn: () => Promise<T>): Promise<T> {
+  const r = chain.then(fn); chain = r.catch(() => {}); return r;
+}
+export function updateImported(id: string, patch: Partial<Imported>) {
+  return queued(async () => {
+    await load();
+    const cur = (cache ?? []).find(x => x.id === id); if (!cur) return;
+    await putImported({ ...cur, ...patch, updatedAt: Date.now() });
+  });
 }
 export async function removeImported(id: string) {
   await run("readwrite", s => s.delete(id));
@@ -110,11 +129,17 @@ export async function putAllImported(list: Imported[], clear = false) {
 }
 
 /** a row knitted (+1) or taken back (-1): the 단, the status and the days log, as 따라 뜨기 does */
-export async function stepRow(p: Imported, d: 1 | -1, band: { markerY: number }) {
+export function stepRow(p0: Imported, d: 1 | -1, band: { markerY: number; page?: number }) {
+  return queued(() => stepNow(p0, d, band));
+}
+async function stepNow(p0: Imported, d: 1 | -1, band: { markerY: number; page?: number }) {
+  // the newest copy (the band's height or a memo may have been saved since the screen last drew)
+  const p = (await readImported()).find(x => x.id === p0.id) ?? p0;
   const row = Math.max(0, p.row + d);
   if (row === p.row) return p;
   const now = Date.now();
-  const patch: Partial<Imported> = { row, markerY: band.markerY };
+  const patch: Partial<Imported> = { row, markerY: band.markerY, leftAt: now };
+  if (band.page !== undefined) patch.page = band.page;
   if (d > 0 && p.status === "new") { patch.status = "knitting"; patch.startedAt = p.startedAt ?? now; }
   logRow("imported:" + p.id, d, false);
   const next = { ...p, ...patch, updatedAt: now };
