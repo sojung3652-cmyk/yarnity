@@ -113,10 +113,11 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
 
   const done = !!p && n >= total;
   return (
-    <main className={"qc" + (onClose ? " has-x" : "")} aria-label="단 세기">
+    <main className={"qc" + (onClose ? " has-x" : "")} aria-label="단 카운터">
       <div className="qc-sheet">
         <div className="qc-top">
-          <h1 className="qc-title"><span className="title-tag">단 세기</span></h1>
+          {/* 단 카운터 (Kim, 11/29: 단 세기 말고 단 카운터로) */}
+          <h1 className="qc-title"><span className="title-tag">단 카운터</span></h1>
           {canWake && (
             <label className="qc-wake">
               <span>화면 켜 두기</span>
@@ -166,7 +167,8 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
         {/* the lower half: one wide place to press for the next row */}
         <button type="button" className="qc-tap" disabled={done} onClick={() => setCount(n + 1)} aria-label={`한 단 끝, ${rowNo(n)} 끝내기`}>
           <b>한 단 끝</b>
-          <span>{done ? "마지막 단까지 떴습니다" : "이 칸 어디든 누르면 1단이 더해집니다"}</span>
+          {/* no hint under it (Kim, 11/29: 이 칸 어디든 - 이 문구 없애고); only the last row's note */}
+          {done && <span>마지막 단까지 떴습니다</span>}
         </button>
 
         <div className="qc-acts">

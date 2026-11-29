@@ -48,10 +48,10 @@ export function CounterHost() {
   // closing forgets it (the web opens it again on the next page or reload only while it was left up)
   const close = () => { keep(false); setOpen(null); };
   const counter = <QuickCounter key={open.work ?? "-"} work={open.work} onClose={close} />;
-  if (!phone) return <div className="qc-pop qc-float" role="dialog" aria-label="단 세기">{counter}</div>;
+  if (!phone) return <div className="qc-pop qc-float" role="dialog" aria-label="단 카운터">{counter}</div>;
   return (
     <div className="qc-pop-dim" onClick={e => { if (e.target === e.currentTarget) close(); }}>
-      <div className="qc-pop" role="dialog" aria-modal="true" aria-label="단 세기">{counter}</div>
+      <div className="qc-pop" role="dialog" aria-modal="true" aria-label="단 카운터">{counter}</div>
     </div>
   );
 }
