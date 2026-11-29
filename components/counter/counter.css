@@ -99,8 +99,43 @@
 /* the web's window (CounterHost): over a dimmed page, as tall as it needs up to the screen */
 .qc-pop-dim{position:fixed;inset:0;z-index:180;display:grid;place-items:center;padding:24px;background:rgba(59,42,35,.32);animation:qc-fade .18s ease}
 @keyframes qc-fade{from{opacity:0}to{opacity:1}}
-.qc-pop{width:min(480px,100%);max-height:calc(100dvh - 48px);overflow-y:auto;border-radius:4px}
+.qc-pop{width:min(300px,100%);max-height:calc(100dvh - 48px);overflow-y:auto;border-radius:4px}
+/* the web (CounterHost): it stays up at the lower right, above the badges, with no dimming - the page is usable under it */
+.qc-float{position:fixed;right:28px;bottom:calc(34px + 64px + 14px);z-index:170;max-height:calc(100dvh - 150px);box-shadow:0 18px 40px -18px rgba(69,50,41,.45)}
+/* half the size it was (Kim, 11/29: 반 사이즈로 - 너무 쓸데없이 커): smaller words, number, press area and buttons */
 .qc-pop .qc{padding:0}
-.qc-pop .qc-sheet{min-height:0}
-.qc-pop .qc-tap{min-height:220px}
+.qc-pop .qc-sheet{min-height:0;gap:8px;padding:14px 14px 12px}
+.qc-pop .qc-sheet::before{inset:6px}
+.qc-pop .qc-top{gap:6px}
+.qc-pop .qc-title{transform:scale(.8);transform-origin:left center}
+.qc-pop .qc-wake{min-height:32px;gap:6px;font-size:11px}
+.qc-pop .qc-wake i{width:32px;height:18px}
+.qc-pop .qc-wake i::after{width:12px;height:12px}
+.qc-pop .qc-wake input:checked+i::after{transform:translateX(14px)}
+.qc-pop .qc-x{width:36px;height:36px;margin-top:-18px;right:-4px}
+.qc-pop .qc-x .gold-x{width:14px;height:14px}
+.qc-pop .qc.has-x .qc-top{padding-right:34px}
+.qc-pop .qc-work{min-height:46px;padding:6px 8px;gap:8px}
+.qc-pop .qc-thumb{width:32px;height:32px}
+.qc-pop .qc-thumb svg{width:24px;height:24px}
+.qc-pop .qc-work-text{font-size:11px}
+.qc-pop .qc-work-text b{font-size:12.5px}
+.qc-pop .qc-count{padding:2px 0 0;gap:2px}
+.qc-pop .qc-num{font-size:52px}
+.qc-pop .qc-cap{font-size:11.5px}
+.qc-pop .qc-how{padding:6px 8px;font-size:11.5px;line-height:1.5}
+.qc-pop .qc-st{font-size:11px}
+.qc-pop .qc-st b{font-size:15px}
+.qc-pop .qc-tap{min-height:110px;padding:10px;gap:3px}
+.qc-pop .qc-tap b{font-size:15px}
+.qc-pop .qc-tap span{font-size:10.5px}
+.qc-pop .qc-acts{gap:5px}
+.qc-pop .qc-btn{min-height:34px;padding:0 6px;font-size:11.5px}
+.qc-pop .qc-btn::before{left:4px}.qc-pop .qc-btn::after{right:4px}
+.qc-pop .qc-st-add{min-width:64px}
 @media (prefers-reduced-motion:reduce){.qc-pop-dim{animation:none}}
+/* (the phone's own 단 세기 screen fills the screen - not inside the window) */
+html body .qc-pop .qc-sheet{min-height:0}
+html body .qc-pop .qc-tap{min-height:110px}
+html body .qc-pop .qc-work+.qc-count .qc-num{font-size:52px}
+html body .qc-pop .qc{padding-bottom:0}

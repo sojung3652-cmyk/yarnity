@@ -1,32 +1,45 @@
 "use client";
-// 단 세기's window (Kim, 11/29: 웹 단 세기에 창닫기가 없어 - 팝업으로): opened from 나의 도안집 (lib/counter openCounter) -
-// a window over the screen with a 닫기 X (Escape and a press outside close it too) - phones too (Kim, 11/29: 다른 창
-// 전환되기 전에): the screen under it stays as it is. /count is still its own screen when opened by its address.
+// 단 세기's window (Kim, 11/29), opened from the 단 카운터 badge or a work's popup (lib/counter openCounter), half the
+// size it was (Kim: 반 사이즈로, 너무 쓸데없이 커).
+//  - the web: a small window at the lower right, above the badges, with no dimming - the page stays usable under it,
+//    and it stays up across pages and a reload until its 닫기 X (Kim: 웹에서는 항상 팝업으로 띄워 놓을 수 있게).
+//  - phones: over the screen on a dimmed page (a press outside or Escape closes it); the screen under it stays as it is.
+// /count is still its own screen when opened by its address.
 import { useEffect, useState } from "react";
+import { MOBILE_QUERY } from "@/components/mobile/useMobile";
 import { QuickCounter } from "./QuickCounter";
 
+const KEEP = "iyarn.counter.open"; // the web: left open last time -> open again
+const keep = (on: boolean) => { try { localStorage.setItem(KEEP, on ? "1" : "0"); } catch { /* storage off */ } };
+
 export function CounterHost() {
-  const [open, setOpen] = useState<{ work: string | null } | null>(null);
+  const [open, setOpen] = useState<{ work: string | null } | null>(null), [phone, setPhone] = useState(false);
   useEffect(() => {
+    const ph = matchMedia(MOBILE_QUERY).matches; setPhone(ph);
+    if (!ph && localStorage.getItem(KEEP) === "1") setOpen({ work: null });
     const on = (e: Event) => {
       const work = (e as CustomEvent<{ work: string | null }>).detail?.work ?? null;
+      const ph2 = matchMedia(MOBILE_QUERY).matches; setPhone(ph2);
+      if (!ph2) keep(true);
       setOpen({ work });
     };
     window.addEventListener("yarnity:counter", on);
     return () => window.removeEventListener("yarnity:counter", on);
   }, []);
-  // Escape closes the window - unless one of its own sheets (초기화, 도안 연결) is up: that one closes first
+  // Escape closes the phone's window (the web's stays until its X) - unless one of its own sheets is up: that one first
   useEffect(() => {
-    if (!open) return;
+    if (!open || !phone) return;
     const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".qc-dim")) setOpen(null); };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
-  }, [open]);
+  }, [open, phone]);
   if (!open) return null;
+  // closing forgets it (the web opens it again on the next page or reload only while it was left up)
+  const close = () => { keep(false); setOpen(null); };
+  const counter = <QuickCounter key={open.work ?? "-"} work={open.work} onClose={close} />;
+  if (!phone) return <div className="qc-pop qc-float" role="dialog" aria-label="단 세기">{counter}</div>;
   return (
-    <div className="qc-pop-dim" onClick={e => { if (e.target === e.currentTarget) setOpen(null); }}>
-      <div className="qc-pop" role="dialog" aria-modal="true" aria-label="단 세기">
-        <QuickCounter key={open.work ?? "-"} work={open.work} onClose={() => setOpen(null)} />
-      </div>
+    <div className="qc-pop-dim" onClick={e => { if (e.target === e.currentTarget) close(); }}>
+      <div className="qc-pop" role="dialog" aria-modal="true" aria-label="단 세기">{counter}</div>
     </div>
   );
 }

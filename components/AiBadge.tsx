@@ -53,10 +53,13 @@ export function AiBadge() {
         <span className="ai-badge__label" aria-hidden="true">Yarni에게 물어보기</span>
       </button>
       {/* 단 카운터 (Kim, 11/29): Kim's embroidered patch with tally marks, as Yarni's badge - beside it on the web (its name
-          on hover), at the lower left above the tab bar on phones; it opens 단 세기's window over the screen (CounterHost) */}
-      <button type="button" className="ai-badge ct-badge" aria-label="단 카운터" onClick={() => openCounter()}>
-        <span className="ai-badge__label" aria-hidden="true">단 카운터</span>
-      </button>
+          above it on hover), at the lower right above the tab bar on phones (나의 도안집 only); it opens 단 세기's window over the screen (CounterHost) */}
+      {/* phones: on 나의 도안집 only (Kim: 나의 도안집에서만), at the lower right */}
+      {(!ph || path === "/my") && (
+        <button type="button" className="ai-badge ct-badge" aria-label="단 카운터" onClick={() => openCounter()}>
+          <span className="ai-badge__label" aria-hidden="true">단 카운터</span>
+        </button>
+      )}
     </>
   );
 }

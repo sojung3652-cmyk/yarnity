@@ -45,12 +45,20 @@ body:has(.yw) .ai-badge{display:none}
 .ct-badge{right:calc(36px + 64px + 14px);background:url(/brand/counter_badge.webp) center / 100% 100% no-repeat}
 /* a badge under the pointer comes to the front, so its name (Yarni에게 물어보기) is not hidden behind the other badge */
 .ai-badge:hover,.ai-badge:focus-visible{z-index:66}
-/* phones (Kim: 앱에서는 좌측 하단에): 52px at the lower left, just above the tab bar; it opens 단 세기 over the screen */
+/* phones (Kim, 11/29: 우측 하단, 나의 도안집에서만): 52px at the lower right, just above the tab bar, on 나의 도안집 only
+   (AiBadge.tsx); it opens 단 세기 over the screen */
 @media (max-width:767px){
-  html body .ai-badge.ct-badge{left:16px;right:auto;width:52px;height:52px;bottom:calc(var(--ptab,68px) + 12px + env(safe-area-inset-bottom,0px))}
+  html body .ai-badge.ct-badge{right:16px;left:auto;width:52px;height:52px;bottom:calc(var(--ptab,68px) + 12px + env(safe-area-inset-bottom,0px))}
   /* (the tab bar hides the round Yarni badge on phones - it has Yarni; this one stays) */
   html body:has(.ptab) .ai-badge.ct-badge{display:block}
   html body:has(.yw, .glf, .mg, .qc-pop-dim) .ai-badge.ct-badge,html body:not(:has(.ptab)) .ai-badge.ct-badge{display:none}
 }
 /* 나의 도안집's own 단 세기 label: the badge does it now, web and phones */
 .mine-count-btn{display:none!important}
+
+/* the names on hover sit ABOVE the badges (Kim, 11/29: 팝업은 버튼의 상단): 단 카운터's centred over it, Yarni's lined up
+   with its right edge (centred it would run off the screen) */
+.ai-badge__label{right:auto;left:50%;top:auto;bottom:calc(100% + 10px);transform:translate(-50%,6px)}
+@media (hover:hover){.ai-badge:hover .ai-badge__label{transform:translate(-50%,0)}}
+.ai-badge:not(.ct-badge) .ai-badge__label{left:auto;right:0;transform:translate(0,6px)}
+@media (hover:hover){.ai-badge:not(.ct-badge):hover .ai-badge__label{transform:translate(0,0)}}
