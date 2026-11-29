@@ -1,12 +1,13 @@
 /* The phone's tab bar (PhoneTabBar.tsx). Phones only (767px and narrower): the web never sees it.
-   --ptab: the bar's own height (the iPhone's home-bar room is added under it). */
-:root{--ptab:56px}
+   --ptab: the room it takes at the bottom of a screen - its 56px row and 12px under it, off the very bottom edge (Kim,
+   11/29: 바닥에 너무 붙어 있어); the iPhone's home-bar room is added under that. */
+:root{--ptab:68px}
 .ptab{display:none}
 @media (max-width:767.98px){
   /* Kim's picture (11/29): the screen's own plain ivory, no line or shadow; five places spread across the width -
      a thin gold line icon and a small word under it, the tab you are on in a deeper gold */
-  .ptab{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:stretch;box-sizing:content-box;height:var(--ptab);
-    padding:0 max(6px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-right,0px));
+  .ptab{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:stretch;box-sizing:content-box;height:56px;
+    padding:0 max(6px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px));
     background:#F6F0E5;font-family:"Noto Serif KR",serif}
   .ptab-t{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:2px 0 0;
     border:0;background:none;color:#B49E74;font:inherit;text-decoration:none;cursor:pointer;
