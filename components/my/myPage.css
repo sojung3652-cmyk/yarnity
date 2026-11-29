@@ -452,3 +452,6 @@
 /* closing X (Kim: 외곽에 원 없이 심플하게 X만): no round plate, no ring - the gold X alone, a light wash on hover */
 .my-pop-x,.my-lb-x{background:none!important;box-shadow:none!important;border-radius:6px}
 .my-pop-x:hover,.my-lb-x:hover{background:rgba(108,83,81,.08)!important}
+
+/* (Kim, 11/29: 배경 민자 테스트) My Page on phones on the plain ivory too, as the web's already is */
+@media (max-width:767.98px){html body:has(.my) .my-bg{display:none}}

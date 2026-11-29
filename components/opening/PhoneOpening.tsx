@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { makeOpeningHomeScene, OH_END, OH_SRC, type OHImages } from "./openingHomeScene";
 import PHONE_STARS from "@/lib/data/opening-web/phone-stars.json";
+const PLAIN_BG = true; // Kim, 11/29: 배경화면 민자로 테스트
 
 // the background is the app home's own starry linen, not the web's wide one cropped (Kim): the opening sits on the
 // very picture the home has, and its twinkles are on that picture's embroidered stars
@@ -62,7 +63,9 @@ export function PhoneOpening({ onDone, onKept, mode = "intro" }: { onDone?: () =
     window.addEventListener("scroll", onScroll, { passive: true });
     Promise.all((Object.keys(OH_SRC) as (keyof typeof OH_SRC)[]).map(load)).then(() => {
       if (!alive || !cv.current || !sv.current) return;
-      sceneRef.current = makeOpeningHomeScene(cv.current, sv.current, img, PHONE_STARS, true); size();
+      // no twinkles while the background is plain (Kim, 11/29: 민자 테스트) - they sat on the linen's embroidered stars
+      // (PHONE_STARS); put PHONE_STARS back with the starry linen
+      sceneRef.current = makeOpeningHomeScene(cv.current, sv.current, img, PLAIN_BG ? [] : PHONE_STARS, true); size();
       if (home) sceneRef.current.setText(0); else setLoaded(true);
       t0 = performance.now() - (rm || home ? OH_END * 1000 : 0); t0Ref.current = t0;
       attach();

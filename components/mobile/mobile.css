@@ -591,9 +591,11 @@
    phone screen (a fixed layer: it neither scrolls nor stretches on a long page); its own cream under it */
 @media (max-width:767.98px){
   /* the body itself see-through (its background would paint over a layer behind it); the cream on the root */
-  html{background:#F3E8DF}
+  /* (Kim, 11/29: 배경화면 민자로 한번 테스트) the home too on the inner screens' plain warm ivory, no starry linen -
+     to go back, put url(/mobile/bg_stars.webp) center / cover no-repeat back on the layer and #F3E8DF on the root */
+  html{background:#F6F0E5}
   html body,html body:has(.gl){background:transparent!important}
-  html body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(/mobile/bg_stars.webp) center / cover no-repeat;pointer-events:none}
+  html body::before{content:"";position:fixed;inset:0;z-index:-1;background:#F6F0E5;pointer-events:none}
 }
 /* the app's inner screens on the plain warm ivory #F6F0E4 as the web's (Kim) - the home keeps its starry linen */
 @media (max-width:767.98px){

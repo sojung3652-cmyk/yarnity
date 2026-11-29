@@ -278,8 +278,12 @@ export function MineList({ query, onNew, onImport }: { query?: string; onNew?: (
                   <button type="button" className="mine-link muted" onClick={() => { setPicking(false); setPicked([]); setAskMany(false); }}>선택 취소</button>
                 </>
               : <>
-                  {/* 단 세기 (Kim, 11/29: 마이페이지 도안북 페이지 어딘가에): counting on its own, or for the work it was last tied to */}
-                  <button type="button" className="mine-link" onClick={() => openCounter()}>단 세기</button>
+                  {/* 단 세기 (Kim, 11/29: 마이페이지 도안북 페이지 어딘가에 - 좀 더 가시적으로): the pink cloth label with the tally
+                      marks; counting on its own, or for the work it was last tied to */}
+                  <ClothPatch color="lavender" small className="mine-count-btn" onClick={() => openCounter()}>
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M6.5 6v12M10.2 6v12M13.8 6v12M17.5 6v12M4 15.2 20 8.8" /></svg>
+                    단 세기
+                  </ClothPatch>
                   <button type="button" className="mine-link" onClick={() => setPicking(true)}>선택</button>
                 </>}
             {/* the small search box right after 고르기 (Kim): just 찾기 */}

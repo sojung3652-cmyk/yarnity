@@ -67,7 +67,9 @@ export function OpeningHome() {
     const ro = new ResizeObserver(() => { size(); if (manual) scene?.frame(manualT); }); ro.observe(r);
     Promise.all((Object.keys(OH_SRC) as (keyof typeof OH_SRC)[]).map(load)).then(() => {
       if (!alive || !cv.current || !sv.current) return;
-      scene = makeOpeningHomeScene(cv.current, sv.current, img); size(); setLoaded(true);
+      // no twinkles while the background is plain (Kim, 11/29: 민자 테스트): they sat on the linen's embroidered stars;
+      // drop the [] to bring them back with the linen
+      scene = makeOpeningHomeScene(cv.current, sv.current, img, []); size(); setLoaded(true);
       if (process.env.NODE_ENV !== "production") {
         // development only: draw a given second (screenshots), as the reference's __seek
         (window as unknown as { __ohSeek?: (t: number) => void }).__ohSeek = (t: number) => { manual = true; manualT = t; cancelAnimationFrame(raf); scene!.frame(t); };

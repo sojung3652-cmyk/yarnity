@@ -205,3 +205,7 @@ html body .mine-logo{display:block;width:auto;height:52px}
 @media (hover:hover) and (pointer:fine){.bk-book:hover .bk-shot.is-ready{opacity:1}}
 .bk-book:focus-visible .bk-shot.is-ready{opacity:1}
 @media (prefers-reduced-motion:reduce){.bk-shot{transition:none}}
+
+/* 단 세기 in 나의 도안집's tools (Kim, 11/29: 좀 더 가시적으로): the pink cloth label, its tally marks before the word */
+.mine-count-btn{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mine-count-btn svg{flex:none}
