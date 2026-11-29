@@ -271,16 +271,14 @@
     background:url(/brand/label_title.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.16));
     font:700 14px/1 "Noto Serif KR",serif;color:#6B625B;white-space:nowrap}
   html body .my-me b.is-empty{font-size:13px;font-weight:600;color:#8B807B}
-  /* the menu as plain folder tabs (Kim, 11/29: 바인더 깔끔하게 - 라벨 없이): each tab a round-shouldered outline in a warm
-     grey hairline, no cloth, no line under the row; the picked one taller on the page's own paper, the others a shade
-     darker with softer words */
-  html body .my-menu{align-self:stretch;align-items:flex-end;justify-content:flex-start;gap:3px;padding:6px 6px 0;border-bottom:0}
-  /* no line under the tabs, and 핸드북's divider between its own pages and the rest (.dict-rule) gone, so the tabs sit
-     side by side (Kim: 경계선 없어도 되지 않아, 용어집이랑 떨어뜨리지 마) */
+  /* the menu as words with an underline (Kim, 11/29: 바인더 너무 조잡해 - 시안 A), the web NavBar's way: no boxes, no
+     fills; one faint line under the row; the page you are on in the deeper grey with a short warm grey underline, the
+     others lighter */
+  html body .my-menu{align-self:stretch;align-items:flex-end;justify-content:flex-start;gap:22px;padding:0 4px;border-bottom:1px solid #E7DED5}
   html body .my-menu .dict-rule{display:none}
-  html body .my-mi{position:relative;min-height:32px;padding:0 14px;margin-bottom:0;border:1px solid #D9CFC5;border-bottom:0;border-image:none;border-radius:12px 12px 0 0;
-    filter:none;box-shadow:none;background:#EDE6DC;font:500 13px "Noto Serif KR",serif;color:#A39A93}
-  html body .my-mi.is-on{z-index:1;min-height:40px;margin-bottom:0;border:1px solid #CFC5BC;border-bottom:0;border-image:none;background:#F6F0E5;color:#6B625B;font-weight:600;box-shadow:none}
+  html body .my-mi,html body .my-mi.is-on{position:relative;min-height:0;height:auto;margin:0;padding:4px 0 8px;border:0;border-image:none;border-radius:0;
+    filter:none;box-shadow:none;background:none;font:500 14px "Noto Serif KR",serif;color:#A39A93}
+  html body .my-mi.is-on{color:#6B625B;font-weight:600;border-bottom:1.5px solid #8D837A}
   html body .my-mi em{color:inherit}
   /* 핸드북's medallion (its own picture, .dict-badge-img) as big as My Page's (Kim: 핸드북 메달리온 왤케 작아) */
   html body .dict-me .dict-badge-img{width:84px;height:auto}
