@@ -11,7 +11,7 @@ import { WorkMore } from "@/components/WorkMore";
 import { useYarn3D, YarnPreviewButton } from "@/src/features/yarn3d/YarnPreviewButton";
 import "./track.css";
 import type { StitchSym } from "@/lib/stitchSymbols";
-import { clamp, fmt, plan, type Row } from "@/lib/pattern";
+import { clamp, fmt, plan, withHandleStyle, type Row } from "@/lib/pattern";
 import { isWear } from "@/lib/wear";
 import { partName, shownPlan } from "@/lib/knit";
 import { StepCards } from "@/components/StepCards";
@@ -144,7 +144,7 @@ export function TrackScreen() {
 
   // knitting a row makes the work 뜨는 중 again (or 완성 at the last row)
   const step = useCallback((d: number) => {
-    if (!p) return; const total = plan(p).rows.length, cur = clamp((p.current || 0) + d, 0, total);
+    if (!p) return; const total = plan(withHandleStyle(p)).rows.length, cur = clamp((p.current || 0) + d, 0, total);
     // My Page's 나의 기록 (뜬 날, 완성한 날) counts the rows that really moved
     if (cur !== (p.current || 0)) logRow(p.id, cur - (p.current || 0), cur >= total);
     updateProject(p.id, { current: cur, status: cur >= total ? "done" : "knitting", pausedAt: null });

@@ -18,3 +18,18 @@ describe("stitchStep", () => {
     for (const r of pp.rows) { const k = stitchStep(r); expect(k).toBeGreaterThanOrEqual(1); if (r.n > 0) expect(Math.round(r.n) % k).toBe(0); }
   });
 });
+
+// the rows a work is counted in are the rows it shows (a handle written as the 3D draws it - withHandleStyle):
+// 따라 뜨기's 한 단 끝, a work's progress and its 완성 all stop at the same last row
+import { shownPlan } from "@/lib/knit";
+import { statusOf } from "@/lib/status";
+import { whereOf } from "@/components/BookCover";
+describe("a work's rows, everywhere", () => {
+  const p = { id: "x", name: "", item: "minibag", object: "bag", shape: "circle", a: 18, b: 10, h: 15, hook: "5호", weight: "medium", handle: "short", measuredH: null, current: 50, created: 0 } as never;
+  it("progress and 완성 count the shown rows", () => {
+    const total = shownPlan(p).rows.length;
+    expect(whereOf(p).total).toBe(total);
+    expect(statusOf(p)).toBe(50 >= total ? "done" : "knitting");
+    expect(statusOf({ ...(p as object), current: total } as never)).toBe("done");
+  });
+});

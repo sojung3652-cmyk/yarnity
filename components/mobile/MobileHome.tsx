@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { FoilLogo } from "@/components/FoilLogo";
 import { GoldX } from "@/components/GoldX";
-import { partKo, plan } from "@/lib/pattern";
+import { partKo, plan, withHandleStyle } from "@/lib/pattern";
 import { partName } from "@/lib/knit";
 import { statusOf } from "@/lib/status";
 import type { Project } from "@/lib/types";
@@ -25,7 +25,7 @@ const STEP_NAME = ["", "이름", "품목", "실과 크기", "확인"];
 
 /** where a work is: "바닥 3단째", its position "3 / 42" */
 export function progressOf(p: Project) {
-  const pp = plan(p), total = pp.rows.length, cur = Math.min(p.current || 0, total);
+  const pp = plan(withHandleStyle(p)), total = pp.rows.length, cur = Math.min(p.current || 0, total);
   const r = pp.rows[Math.min(cur, total - 1)];
   const where = cur >= total ? "다 떴습니다" : r.part === "start" ? partName(r.part, p) : /단$/.test(r.label) ? `${partKo(r.part, p.item)} ${r.label}째` : r.label;
   return { total, cur, where, pos: `${Math.min(cur + 1, total)} / ${total}`, pct: total ? cur / total : 0 };

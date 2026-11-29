@@ -6,7 +6,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ItemArt } from "@/components/newbook/ItemArt";
 import { ITEM, itemIdOf } from "@/lib/items";
-import { partKo, plan } from "@/lib/pattern";
+import { partKo, plan, withHandleStyle } from "@/lib/pattern";
 import { STATUS_KO, statusOf } from "@/lib/status";
 import type { Project } from "@/lib/types";
 import { COVER_AR_MAX, coverOf, coverSrc } from "@/lib/covers";
@@ -14,7 +14,7 @@ import "@/components/diary/diary.css";
 
 /** where a work is, in words: "바닥 3 / 42단 · 다음 4단", "42단 · 아직 시작 전", "완성 · 42단" */
 export function whereOf(p: Project) {
-  const pp = plan(p), total = pp.rows.length, cur = Math.min(p.current || 0, total), st = statusOf(p);
+  const pp = plan(withHandleStyle(p)), total = pp.rows.length, cur = Math.min(p.current || 0, total), st = statusOf(p); // (the rows as shown - lib/pattern withHandleStyle)
   const nx = pp.rows[cur], done = st === "done" || cur >= total;
   const short = done ? `완성 · ${total}단` : cur === 0 ? `${total}단 · 아직 시작 전` : `${cur} / ${total}단 · 다음 ${nx.label}`;
   const long = done || cur === 0 ? short : `${partKo(pp.rows[cur - 1].part, p.item)} ${short}`;

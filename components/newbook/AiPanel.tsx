@@ -28,7 +28,7 @@ import { proposalFrom, type Proposal } from "@/lib/aiApply";
 import type { ChatRequest } from "@/lib/chat";
 import { apiTurns, dateLine, dayGroup, sameDay, turnsOf, type CMsg, type Conversation } from "@/lib/conversations";
 import { ITEM, itemIdOf } from "@/lib/items";
-import { plan, SHAPE_KO } from "@/lib/pattern";
+import { plan, SHAPE_KO, withHandleStyle } from "@/lib/pattern";
 import { store } from "@/lib/store";
 import type { Draft, Project } from "@/lib/types";
 import { hookMmOf, yarnWeightText } from "@/lib/yarn";
@@ -292,7 +292,7 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
 
   const projectOf = (c: Conversation | null) => (c?.projectId ? projects.find(p => p.id === c.projectId) ?? null : null);
   const work = conv ? projectOf(conv) : newLink ? projects.find(p => p.id === newLink) ?? null : null;
-  const workTag = (p: Project | null) => { if (!p) return null; const total = plan(p).rows.length; return `${p.name} · ${Math.min(p.current || 0, total)}/${total}단`; };
+  const workTag = (p: Project | null) => { if (!p) return null; const total = plan(withHandleStyle(p)).rows.length; return `${p.name} · ${Math.min(p.current || 0, total)}/${total}단`; };
   const stepTag = step > 0 && !stepOff && !work && !conv ? `지금 · ${step}/4 ${STEP_KO[step]}${draft.itemPicked ? ` · ${ITEM[itemIdOf(draft)].name}` : ""}` : null;
 
   // ---- asking ----
