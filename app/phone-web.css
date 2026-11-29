@@ -203,3 +203,17 @@
   html body .yw-index a.yw-tab[aria-current="step"],html body .yw-subtab[aria-current="true"]{box-shadow:inset 0 -2px 0 #8B6064;color:#39322E;font-weight:600}
   html body .yw-subtabs{border-bottom:1px solid #E5DACF}
 }
+
+/* Yarnity 방식으로 보기 on a phone (도안 올리기 from the book's first page): one column - the page small on top,
+   scrolled inside its own box, then the rows full width */
+@media (max-width:767.98px){
+  html body .my.my-imp.my-imp-m{padding:16px 16px 64px}
+  html body .iy{grid-template-columns:minmax(0,1fr);gap:16px}
+  html body .iy-orig{position:static}
+  html body .iy-paper{max-height:300px}
+  html body .iy .iv-title{width:170px}
+  html body .iy-rows{font-size:13px}
+  html body .iy-rows th,html body .iy-rows td{padding:7px 4px}
+  html body .iy-rows thead th:nth-child(1),html body .iy-rows tbody th{width:52px}
+  html body .iy-rows thead th:nth-child(3),html body .iy-rows thead th:nth-child(4),html body .iy-rows td:nth-child(3),html body .iy-rows td:nth-child(4){width:36px}
+}

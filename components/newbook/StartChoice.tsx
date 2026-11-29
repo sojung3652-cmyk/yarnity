@@ -1,6 +1,7 @@
 "use client";
 // 새 도안 (Kim): start fresh, or go on with something - the draft left half made, or a work already in 나의 도안집
 // (it opens in 도안 만들기 to be changed). Shown on the first page while there is something to go on with.
+// 도안 올리기 (Kim): a pattern the user already has - a PDF or photos - read into Yarnity's rows.
 import type { Draft, Project } from "@/lib/types";
 import { freshDraft, ITEM, itemIdOf } from "@/lib/items";
 import { useEffect, useState } from "react";
@@ -10,6 +11,8 @@ import { store } from "@/lib/store";
 import { Tiles } from "./WebPages";
 import { shots } from "@/lib/shots";
 import { binder, type BinderEntry } from "@/lib/binder";
+import { useRouter } from "next/navigation";
+import { MyImport } from "@/components/my/MyImport";
 
 export function StartChoice({ draft, mode, onMode, onFresh, onDraft, onKept, always }: {
   draft: Draft; projects: Project[]; mode: "new" | "go" | null;
@@ -20,6 +23,10 @@ export function StartChoice({ draft, mode, onMode, onFresh, onDraft, onKept, alw
   always?: boolean;
 }) {
   const { setDraft } = useApp();
+  // 가지고 있는 도안 올리기 (Kim): a PDF or photos of a pattern the user already has, onto the same shelf as
+  // 나의 도안집's 가져오기 (lib/imported, this browser only), then opened in Yarnity 방식 (/my/imported/[id]/yarnity)
+  const router = useRouter(), [up, setUp] = useState(false);
+  const upWin = up && <MyImport book onClose={() => setUp(false)} onSaved={id => router.push(`/my/imported/${id}/yarnity`)} />;
   const hasDraft = !draft.editOf && !!(draft.itemPicked || draft.name.trim() || draft.free || draft.paint);
   const [ask, setAsk] = useState<string[] | null>(null), [win, setWin] = useState(false);
   // 선택 (Kim: 나의 도안집처럼): pick several and take them away together
@@ -127,17 +134,20 @@ export function StartChoice({ draft, mode, onMode, onFresh, onDraft, onKept, alw
         <button type="button" className="tp-label st-label st-label-b" aria-pressed={mode === "go"} aria-expanded={mode === "go"} onClick={() => { onMode("go"); setWin(true); }}>
           <span className="tp-label-top" lang="en">continue</span><b>이어서 하기</b><span className="st-desc">만들던 것 불러오기</span>
         </button>
+        <button type="button" className="tp-label st-label st-label-c" aria-haspopup="dialog" onClick={() => setUp(true)}>
+          <span className="tp-label-top" lang="en">my pattern</span><b>도안 올리기</b><span className="st-desc">가지고 있는 PDF · 사진</span>
+        </button>
       </div>
-      {none}{list}{askWin}{back}
+      {none}{list}{askWin}{back}{upWin}
       <p className="st-foot" lang="en">with love · yarnity</p>
     </div>
   );
   return (
     <div className="st nb-web">
       <p className="st-ask">어디서부터 시작하시겠습니까?</p>
-      <Tiles label="시작" value={mode ?? ""} cols={2} onPick={v => { onMode(v as "new" | "go"); if (v === "new") onFresh(); else setWin(true); }}
-        options={[["new", "새로 시작", "빈 종이에서"], ["go", "이어서 하기", "만들던 것 불러오기"]]} />
-      {none}{list}{askWin}{back}
+      <Tiles label="시작" value={mode ?? ""} cols={3} onPick={v => { if (v === "up") { setUp(true); return; } onMode(v as "new" | "go"); if (v === "new") onFresh(); else setWin(true); }}
+        options={[["new", "새로 시작", "빈 종이에서"], ["go", "이어서 하기", "만들던 것 불러오기"], ["up", "도안 올리기", "PDF · 사진"]]} />
+      {none}{list}{askWin}{back}{upWin}
     </div>
   );
 }

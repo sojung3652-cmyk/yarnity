@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from "react";
 import { openDb, shrink } from "./photos";
 import { logRow } from "./knitLog";
+import type { PatternRead } from "./importRead";
 
 export type ImportedKind = "pdf" | "photo";
 export type ImportedStatus = "new" | "knitting" | "done";
@@ -32,6 +33,8 @@ export interface Imported {
   zoom: number;
   turns?: Record<number, number>;
   status: ImportedStatus;
+  /** the pattern read into Yarnity's rows (lib/importRead), kept here only - unset until it is read */
+  read?: PatternRead;
   startedAt: number | null;
   finishedAt: number | null;
   createdAt: number;

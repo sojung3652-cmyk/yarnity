@@ -12,14 +12,19 @@ import { useBlobUrl } from "./ImportedCover";
 import "./imported.css";
 
 const isPdf = (f: File) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
-const isPic = (f: File) => f.type.startsWith("image/");
+const isHeic = (f: File) => /heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name);
+const isPic = (f: File) => f.type.startsWith("image/") || isHeic(f);
+/** a HEIC photo is kept only when this browser can open it (Safari can; most others cannot) */
+const opens = async (f: File) => { if (!isHeic(f)) return true; try { (await createImageBitmap(f)).close(); return true; } catch { return false; } };
 
 const PdfIcon = () => <svg viewBox="0 0 40 48" aria-hidden="true"><path d="M6 2h20l10 10v32a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M26 2v10h10" fill="none" stroke="currentColor" strokeWidth="1.4" /><text x="20" y="33" textAnchor="middle" fontSize="7.5" fill="currentColor" fontFamily="serif">PDF</text></svg>;
 const CamIcon = () => <svg viewBox="0 0 48 40" aria-hidden="true"><path d="M5 11h9l3-5h14l3 5h9a2 2 0 0 1 2 2v21a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" strokeWidth="1.4" /><circle cx="24" cy="23" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>;
 
 type Pic = { key: string; file: File; url: string };
 
-export function MyImport({ onClose, edit }: { onClose: () => void; edit?: Imported }) {
+/** `book`: opened from 도안 만들기's first page (가지고 있는 도안 올리기) - the same shelf, its own words, and
+ *  `onSaved` told the new pattern's id (it opens in Yarnity 방식) */
+export function MyImport({ onClose, edit, book, onSaved }: { onClose: () => void; edit?: Imported; book?: boolean; onSaved?: (id: string) => void }) {
   const [kind, setKind] = useState<ImportedKind>(edit?.kind ?? "pdf");
   const [pdf, setPdf] = useState<File | null>(null), [pdfInfo, setPdfInfo] = useState<{ pages: number; cover: Blob } | null>(null);
   const [pics, setPics] = useState<Pic[]>([]);
@@ -37,9 +42,12 @@ export function MyImport({ onClose, edit }: { onClose: () => void; edit?: Import
     catch { setPdf(null); setNote("이 PDF를 열지 못했습니다."); }
     setBusy(false);
   };
-  const takePics = (files: File[]) => {
+  const takePics = async (files: File[]) => {
     setNote("");
-    const ok = files.filter(isPic); if (!ok.length) return;
+    const pics0 = files.filter(isPic), ok: File[] = [];
+    for (const f of pics0) if (await opens(f)) ok.push(f);
+    if (ok.length < pics0.length) setNote("이 브라우저가 HEIC 사진을 열지 못했습니다. JPG로 바꿔 올려 주십시오.");
+    if (!ok.length) return;
     setKind("photo");
     setPics(cur => {
       const room = MAX_PHOTOS - cur.length;
@@ -65,6 +73,7 @@ export function MyImport({ onClose, edit }: { onClose: () => void; edit?: Import
         const id = newImportedId(), base = { ...blankImported(id, title.trim().slice(0, 40), kind), yarn: yarn.trim(), memo: memo.trim() };
         if (kind === "pdf") await putImported({ ...base, pdf: pdf!, pageCount: pdfInfo!.pages, coverBlob: pdfInfo!.cover });
         else { const r = await readPhotos(pics.map(p => p.file)); await putImported({ ...base, pages: r.pages, pageCount: r.pages.length, coverBlob: r.cover }); }
+        onSaved?.(id);
       }
       onClose();
     } catch (e) {
@@ -76,7 +85,7 @@ export function MyImport({ onClose, edit }: { onClose: () => void; edit?: Import
   // laid out as the other dialogs (Kim: 위시 담기, 직접 기록하기): the title on the slim ivory lace, the kind as cloth
   // patches, the file in a dashed box, the fields labelled above on stitched cream paper strips
   return (
-    <Sheet title={edit ? "도안 정보 고치기" : "도안 가져오기"} onClose={onClose} className={"im-sheet" + (over ? " is-over" : "")}>
+    <Sheet title={edit ? "도안 정보 고치기" : book ? "가지고 있는 도안 올리기" : "도안 가져오기"} onClose={onClose} className={"im-sheet" + (over ? " is-over" : "")}>
       <div className="im-body" onDragOver={e => { if (!edit && e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)} onDrop={dropFiles}>
         {!edit && <>
           <div className="my-seg im-seg" role="radiogroup" aria-label="가져올 것">
@@ -84,7 +93,7 @@ export function MyImport({ onClose, edit }: { onClose: () => void; edit?: Import
             <button type="button" role="radio" aria-checked={kind === "photo"} className={kind === "photo" ? "is-on" : ""} onClick={() => setKind("photo")}>종이 도안 사진</button>
           </div>
           <input ref={pdfIn} type="file" accept="application/pdf,.pdf" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) takePdf(f); }} />
-          <input ref={picIn} type="file" accept="image/*" multiple hidden onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; takePics(fs); }} />
+          <input ref={picIn} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; takePics(fs); }} />
 
           {kind === "pdf" ? (
             pdf ? (
@@ -122,10 +131,11 @@ export function MyImport({ onClose, edit }: { onClose: () => void; edit?: Import
         <label className="my-field"><span>제목</span><input value={title} maxLength={40} onChange={e => setTitle(e.target.value)} /></label>
         <label className="my-field"><span>실 · 바늘</span><input value={yarn} maxLength={80} placeholder="선택 · 예: 아크릴 수세미실, 3.5mm" onChange={e => setYarn(e.target.value)} /></label>
         <label className="my-field"><span>메모</span><textarea rows={2} value={memo} maxLength={200} placeholder="선택" onChange={e => setMemo(e.target.value)} /></label>
+        {book && <p className="im-hint">올린 도안은 이 브라우저에만 남고, 나의 도안집의 가져온 도안에도 꽂힙니다.</p>}
         {note && <p className="im-note" role="alert">{note}</p>}
         <div className="my-sheet-foot">
           <button type="button" className="my-btn is-sub" onClick={onClose}>취소</button>
-          <button type="button" className="my-btn" disabled={!ready || busy} onClick={save}>{busy ? "꽂는 중" : edit ? "저장" : "책장에 꽂기"}</button>
+          <button type="button" className="my-btn" disabled={!ready || busy} onClick={save}>{busy ? (book ? "올리는 중" : "꽂는 중") : edit ? "저장" : book ? "올리기" : "책장에 꽂기"}</button>
         </div>
       </div>
     </Sheet>

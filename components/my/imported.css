@@ -116,3 +116,35 @@
 .my-sheet.im-ask h2{width:230px}
 @media (max-width:1180px){.iv{grid-template-columns:84px minmax(0,1fr) 280px;gap:24px}}
 @media (prefers-reduced-motion:reduce){.iv-thumb{transition:none}}
+
+/* ---- Yarnity 방식으로 보기 (Kim: mockup A): the page as it is | the rows in Yarnity's way, on the plain ivory */
+.iy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:28px 40px;align-items:start;max-width:1096px;margin:0 auto}
+.iy-orig{position:sticky;top:76px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.iy-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;font-size:12.5px;color:#8B807B}
+.iy-paper{max-height:calc(100vh - 170px);overflow:auto;background:#FFFDF8;box-shadow:0 1px 2px rgba(69,50,41,.12),0 8px 22px rgba(69,50,41,.08)}
+.iy-turn{justify-content:center}
+.iy-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.iy-kicker{margin:-6px 0 0;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#998779}
+.iy-say{margin:0;font-size:13.5px;line-height:1.7;color:#4F4642}
+.iy-say.is-sub{font-size:12.5px;color:#8B807B}
+.iy-ask{display:flex;flex-direction:column;gap:10px}
+.iy-ask-h{margin:0;font:500 15px "Noto Serif KR",serif;color:#2F2824}
+.iy-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.iy-meta{margin:0;font-size:12.5px;color:#69605F}
+.iy-off{font-weight:500;color:#A3474F}
+.iy-rows{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px;line-height:1.6;color:#3D3430}
+.iy-rows th,.iy-rows td{padding:8px 6px;border-bottom:1px dashed #E1D3BC;text-align:left;vertical-align:top}
+.iy-rows thead th{padding-top:0;font:500 12px "Noto Serif KR",serif;color:#8B807B;border-bottom:1px solid #D9C7A8}
+.iy-rows thead th:nth-child(1),.iy-rows tbody th{width:64px;white-space:nowrap}
+.iy-rows thead th:nth-child(3),.iy-rows thead th:nth-child(4),.iy-rows td:nth-child(3),.iy-rows td:nth-child(4){width:44px;text-align:right;white-space:nowrap}
+.iy-rows tbody th{font:500 13px "Noto Serif KR",serif;color:#5D554F}
+.iy-rows tbody tr{cursor:pointer}
+.iy-rows tbody tr:hover td,.iy-rows tbody tr:hover th{background:rgba(246,227,230,.35)}
+.iy-rows tbody tr.is-page th{box-shadow:inset 2px 0 0 #C9A55A}
+.iy-rows small{display:block;font-size:12px;color:#8B807B}
+.iy-rows em{display:block;font-style:normal;font-size:12.5px;color:#A3474F}
+.iy-rows tr.is-off .iy-sum{color:#A3474F;font-weight:500}
+.iy-chart-box{display:flex;flex-direction:column;gap:8px;padding:18px 0 0}
+.iy-chart{display:block;width:100%;height:auto;background:#FFFDF8;border-radius:4px;box-shadow:inset 0 0 0 1px #E6DACB}
+.iy-fill{fill:#5E4744}
+@media (max-width:1180px){.iy{grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px}}

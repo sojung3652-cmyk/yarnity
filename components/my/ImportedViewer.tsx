@@ -16,12 +16,12 @@ import { finishImported, pdfjs, removeImported, stepRow, updateImported, useImpo
 import { MyImport } from "./MyImport";
 import "./imported.css";
 
-type PdfDoc = Awaited<ReturnType<Awaited<ReturnType<typeof pdfjs>>["getDocument"]>["promise"]>;
+export type PdfDoc = Awaited<ReturnType<Awaited<ReturnType<typeof pdfjs>>["getDocument"]>["promise"]>;
 const ZOOMS = [.6, .8, 1, 1.25, 1.5, 2, 2.5];
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** one page drawn onto a canvas: the PDF's page at the width asked (× the pixel density), or the photo */
-async function drawPage(c: HTMLCanvasElement, p: Imported, doc: PdfDoc | null, idx: number, cssW: number, turns: number) {
+export async function drawPage(c: HTMLCanvasElement, p: Imported, doc: PdfDoc | null, idx: number, cssW: number, turns: number) {
   const dpr = Math.min(3, window.devicePixelRatio || 1), quarter = ((turns % 4) + 4) % 4, side = quarter % 2 === 1;
   let src: CanvasImageSource, sw: number, sh: number, cleanup = () => {};
   if (p.kind === "pdf" && doc) {
@@ -198,6 +198,8 @@ export function ImportedViewer({ id }: { id: string }) {
           {p.status === "done"
             ? <button type="button" onClick={() => finishImported(p, false)}>다시 뜨는 중으로</button>
             : <button type="button" onClick={() => finishImported(p, true)}>완성으로 표시</button>}
+          <span aria-hidden="true">·</span>
+          <Link href={`/my/imported/${p.id}/yarnity`}>Yarnity 방식으로 보기</Link>
           <span aria-hidden="true">·</span>
           <button type="button" onClick={() => setEditing(true)}>정보 고치기</button>
           <span aria-hidden="true">·</span>
