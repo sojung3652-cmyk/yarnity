@@ -316,6 +316,11 @@ export function edgeRows(pp: Plan, p: PlanInput): Row[] {
     const strap = r.part === "handle" && !r.own && !r.grown && !r.border && /되돌아/.test(r.how);
     out.push(strap ? { ...r, how: r.how.replace(/(\S+에 (?:함께 )?연결)$/, "가장자리를 두른 뒤 $1") } : r);
     if (strap) out.push(loop("handle", `${r.label} 가장자리`, 2 * r.n + 2, `연결하기 전에 ${r.label} 둘레`, `긴 변 ${r.n}코씩 + 양 끝 1코씩 = ${2 * r.n + 2}코 · 손잡이가 늘어나지 않고 단단해집니다`));
+    // a flat handle made in rows (lib/pattern madeHandle): round its four sides after its last row
+    if (r.made?.last) {
+      const body = rows.filter(x => x.made && !x.made.chain && x.n > 0 && !x.border), side = along(body.length), n = 2 * r.n + 2 * side, nm = r.label.replace(/ \d+단$/, "");
+      out.push({ ...loop("handle", `${nm} 가장자리`, n, `달기 전에 ${nm} 둘레`, `${r.made.k === "flat-rows" ? `양 끝 ${r.n}코씩 + 긴 변 ${pickWhy(body.length, side)}씩` : `긴 변 ${r.n}코씩 + 양 끝 ${pickWhy(body.length, side)}씩`} = ${n}코 · 손잡이가 늘어나지 않고 단단해집니다`), made: { ...r.made, last: false } });
+    }
     if (i === lastFlap) {
       const fl = rows.filter(x => x.part === "flap"), side = along(fl.length), n = 2 * side + fl[0].n;
       // (in the edging, not in the flap: the flap's own rows - its counts, the 3D's flap, its chart - stay its own)

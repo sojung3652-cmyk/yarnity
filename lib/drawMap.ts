@@ -333,6 +333,22 @@ function drawHandle(cv: HTMLCanvasElement, p: Project, pp: Plan, at: number) {
   });
 }
 
+/** A handle made in rows (lib/pattern madeHandle): its base chain and its rows of 짧은뜨기 - the tube's joining row in
+ *  slip stitches - from the bottom up; rows alike folded, a long chain drawn shorter (the numbers are its own). */
+function drawMadeHandle(cv: HTMLCanvasElement, p: Project, pp: Plan, at: number) {
+  let a = at, b = at;
+  while (a > 0 && pp.rows[a - 1].made) a--;
+  while (b < pp.rows.length - 1 && pp.rows[b + 1].made) b++;
+  const block = pp.rows.slice(a, b + 1), chain = block.find(r => r.made!.chain) ?? null, body = block.filter(r => !r.made!.chain && r.n > 0 && !r.border);
+  if (!body.length) return;
+  const real = Math.max(...body.map(r => r.n)), cols = Math.min(40, real), now = body.filter(r => r.idx <= p.current).length;
+  drawLines(cv, p, {
+    lines: body.map(r => [r]), cols, real, chain: chain ? { row: chain, from: 0, n: cols } : null,
+    cells: r => Array.from({ length: Math.min(cols, r.n) }, (_, c): [number, StitchSym] => [c, r.made!.slip ? "sl" : "sc"]),
+    label: `${body[0].label.replace(/ \d+단$/, "")} 코 도안, ${body.length}단 중 ${Math.max(1, now)}단째`,
+  });
+}
+
 /** 칸으로 그리기 (Kim: 기호도안에는 칸 색을 그대로): the rows the colour pattern is laid on, a square a stitch in
  *  its colour as the board has it - stitch 1 at the right-hand edge, row 1 at the bottom - a 짧은뜨기 symbol in
  *  each square for crochet (an empty square is a 겉뜨기 in knitting charts). Rows done are full, the row being
@@ -381,6 +397,7 @@ export function drawTrack(cv: HTMLCanvasElement, p: Project, pp: Plan) {
   const ci = Math.max(0, Math.min(p.current, pp.rows.length - 1)), cur = pp.rows[ci];
   // 칸으로 그리기: while the row being made is one the colours are laid on, the colour chart of those rows
   if (p.motif) { const placed = placeMotif(p.motif, pp, p.item); if (placed.span.includes(ci) && placed.rows.some(Boolean)) return drawMotifColors(cv, p, pp, placed); }
+  if (cur && cur.made) return drawMadeHandle(cv, p, pp, ci);
   if (cur && cur.part === "handle" && !cur.grown && !cur.own) return drawHandle(cv, p, pp, ci);
   if (cur && cur.part === "handle" && cur.border && ci > 0 && !pp.rows[ci - 1].own) return drawHandle(cv, p, pp, ci);
   if (cur && cur.border === "loop" && cur.part === "rim" && pp.rows.some(r => r.part === "panel")) return drawPiece(cv, p, pp);
