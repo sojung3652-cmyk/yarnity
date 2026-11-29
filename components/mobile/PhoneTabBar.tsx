@@ -1,11 +1,8 @@
 "use client";
-// The phone's tab bar: fixed at the bottom of every phone screen (767px and narrower; the web is untouched). It follows
-// the web's NavBar (Kim, 11/29: 웹의 형식을 따라가도록) - Home · My Page · Handbook · New Pattern, in its words and
-// letters - and Yarni at the end (the web's round Yarni badge). 단 세기 is inside My Page's 나의 도안집 (lib/counter).
-// Its look is the web NavBar's own (Kim, 11/29: 색이랑 레이아웃만 따와), at the bottom: ivory with a light blur, a warm
-// grey line and a soft shadow on its top edge, the items in one centred row in the NavBar's ink, the tab you are on
-// in its softer ink with its underline. Icons only (Kim: 차라리 글자를 없애봐 - the words are still read out);
-// Yarni's icon the gold star (the web's Yarni badge).
+// The phone's tab bar: fixed at the bottom of every phone screen (767px and narrower; the web is untouched), drawn
+// as Kim's picture (11/29): 홈 · Handbook · 도안집 (My Page's 나의 도안집) · 새 도안 · Yarni (opens Yarni, as the web's
+// round badge does) - thin gold line icons with small words under them, spread across the width, on the screen's
+// own plain ivory with no line or shadow; the tab you are on a deeper gold. 단 세기 is inside 나의 도안집 (lib/counter).
 // Screens that take the whole screen (the 3D work screen, the glossary over a page, the opening) cover it - they sit
 // above it (z-index) and phone-tabbar.css hides it under them.
 import Link from "next/link";
@@ -36,15 +33,15 @@ export function PhoneTabBar() {
   const at = (on: boolean) => (on && !yarni ? "page" : undefined);
   // My Page: its pages, 단 세기 and a work's own pages (도안 보기, 따라 뜨기) opened from it
   const mine = path === "/my" || path.startsWith("/my/") || path === "/mine" || path === "/library" || path === "/count" || path === "/pattern" || path === "/track";
-  const mark = <i className="ptab-mark" aria-hidden="true" />;
   return (
-    <nav className="ptab" aria-label="주 메뉴" lang="en">
-      <Link className="ptab-t" href="/" aria-current={at(path === "/")}>{mark}{ICONS.home}<span className="sr">Home</span></Link>
-      <Link className="ptab-t" href="/my" aria-current={at(mine)}>{mark}{ICONS.book}<span className="sr">My Page</span></Link>
-      <Link className="ptab-t" href="/glossary" aria-current={at(path === "/glossary" || path.startsWith("/glossary/"))}>{mark}{ICONS.handbook}<span className="sr">Handbook</span></Link>
-      <button type="button" className="ptab-t" aria-current={at(path === "/new")} onClick={book.newPattern}>{mark}{ICONS.pen}<span className="sr">New Pattern</span></button>
-      <button type="button" className="ptab-t ptab-yarni" aria-current={yarni ? "page" : undefined} aria-label="Yarni에게 물어보기"
-        onClick={() => setChat(c => ({ ...c, open: true }))}>{mark}{ICONS.star}<span className="sr">Yarni</span></button>
+    <nav className="ptab" aria-label="주 메뉴">
+      {/* Kim's picture (11/29): 홈 · Handbook · 도안집 · 새 도안 · Yarni, gold line icons with small words under them */}
+      <Link className="ptab-t" href="/" aria-current={at(path === "/")}>{ICONS.home}<span>홈</span></Link>
+      <Link className="ptab-t" href="/glossary" aria-current={at(path === "/glossary" || path.startsWith("/glossary/"))}>{ICONS.book}<span lang="en">Handbook</span></Link>
+      <Link className="ptab-t" href="/my" aria-current={at(mine)}>{ICONS.handbook}<span>도안집</span></Link>
+      <button type="button" className="ptab-t" aria-current={at(path === "/new")} onClick={book.newPattern}>{ICONS.pen}<span>새 도안</span></button>
+      <button type="button" className="ptab-t" aria-current={yarni ? "page" : undefined} aria-label="Yarni에게 물어보기"
+        onClick={() => setChat(c => ({ ...c, open: true }))}>{ICONS.star}<span lang="en">Yarni</span></button>
     </nav>
   );
 }
