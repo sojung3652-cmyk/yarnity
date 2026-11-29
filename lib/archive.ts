@@ -73,11 +73,13 @@ export interface Summary {
   others: string[];
   at?: number;
 }
-function summarize(get: (k: string) => string | null, photos: { projectId: string }[], imported: { memo?: string }[]): Summary {
+function summarize(get: (k: string) => string | null, photos: { projectId: string }[], imported: { memo?: string; rowMemos?: Record<number, string> }[]): Summary {
   const works = parse<{ memo?: string }[]>(get("iyarn.projects"), []);
   const list = Array.isArray(works) ? works : [];
   const days = Object.values(parse<{ days?: Record<string, number> }>(get("iyarn.log"), {}).days ?? {}).filter(n => n > 0).length;
-  const memos = list.filter(w => w?.memo?.trim()).length + imported.filter(p => p.memo?.trim()).length;
+  // a work's memo, a 가져온 도안's memo and its 이 단 메모 (one per row, PDF 따라가기)
+  const memos = list.filter(w => w?.memo?.trim()).length
+    + imported.reduce((n, p) => n + (p.memo?.trim() ? 1 : 0) + Object.values(p.rowMemos ?? {}).filter(m => m?.trim()).length, 0);
   const colors = parse<unknown[]>(get("iyarn.favColors"), []);
   const others: string[] = [];
   const has = (k: string) => { const v = parse<unknown>(get(k), null); return Array.isArray(v) ? v.length > 0 : v != null && typeof v === "object" ? Object.keys(v).length > 0 : !!v; };
