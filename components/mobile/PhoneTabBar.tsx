@@ -2,10 +2,10 @@
 // The phone's tab bar: fixed at the bottom of every phone screen (767px and narrower; the web is untouched). It follows
 // the web's NavBar (Kim, 11/29: 웹의 형식을 따라가도록) - Home · My Page · Handbook · New Pattern, in its words and
 // letters - and Yarni at the end (the web's round Yarni badge). 단 세기 is inside My Page's 나의 도안집 (lib/counter).
-// An ivory paper card floating just off the screen's edges (Kim: 앱 언더바 좀 fancy하게): a gold thread round it, a
-// hairline inside, a soft shadow; icons only (Kim: 차라리 글자를 없애봐 - the words are still read out); the tab
-// you are on dark, a soft gold glow behind its icon and a
-// small gold star glinting over it, the rest soft grey; Yarni's icon the gold star.
+// Its look is the web NavBar's own (Kim, 11/29: 색이랑 레이아웃만 따와), at the bottom: ivory with a light blur, a warm
+// grey line and a soft shadow on its top edge, the items in one centred row in the NavBar's ink, the tab you are on
+// in its softer ink with its underline. Icons only (Kim: 차라리 글자를 없애봐 - the words are still read out);
+// Yarni's icon the gold star (the web's Yarni badge).
 // Screens that take the whole screen (the 3D work screen, the glossary over a page, the opening) cover it - they sit
 // above it (z-index) and phone-tabbar.css hides it under them.
 import Link from "next/link";
