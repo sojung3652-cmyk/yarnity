@@ -1,12 +1,14 @@
 "use client";
 // The phone's tab bar: fixed at the bottom of every phone screen (767px and narrower; the web is untouched), drawn
 // as Kim's picture (11/29): 홈 · Handbook · 도안집 (My Page's 나의 도안집) · 새 도안 · Yarni (opens Yarni, as the web's
-// round badge does) - thin gold line icons only (the words are read out), spread across the width, on the screen's
-// own plain ivory with no line or shadow; the tab you are on a deeper gold, floating up with a soft shadow under it. 단 세기 is inside 나의 도안집 (lib/counter).
+// round badge does) - thin line icons only (the words are read out), spread across the width, on the screen's
+// own plain ivory with no line or shadow; warm grey, not gold (Kim, 11/29), the tab you are on a deeper grey; the icons
+// float up one after another when the bar first appears. 단 세기 is inside 나의 도안집 (lib/counter).
 // Screens that take the whole screen (the 3D work screen, the glossary over a page, the opening) cover it - they sit
 // above it (z-index) and phone-tabbar.css hides it under them.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { useBook } from "@/components/Book/BookProvider";
 import { usePhone } from "./useMobile";
@@ -27,6 +29,9 @@ const ICONS = {
 
 export function PhoneTabBar() {
   const phone = usePhone(), path = usePathname(), { chat, setChat } = useApp(), book = useBook();
+  // 플로팅 (Kim, 11/29: 처음 등장할 때): the icons float up one after another the first time the bar is shown, then
+  // stay still - also when it comes back from under a full screen (the 3D work screen)
+  const [shown, setShown] = useState(false);
   // Yarni's own page (/ai) is a screen of its own
   if (!phone || path === "/ai" || path.startsWith("/ai/")) return null;
   const yarni = !!chat.open;
@@ -34,9 +39,9 @@ export function PhoneTabBar() {
   // My Page: its pages, 단 세기 and a work's own pages (도안 보기, 따라 뜨기) opened from it
   const mine = path === "/my" || path.startsWith("/my/") || path === "/mine" || path === "/library" || path === "/count" || path === "/pattern" || path === "/track";
   return (
-    <nav className="ptab" aria-label="주 메뉴">
+    <nav className={"ptab" + (shown ? " is-shown" : "")} aria-label="주 메뉴" onAnimationEnd={e => { if (e.animationName === "ptab-rise" && (e.target as HTMLElement).parentElement?.lastElementChild === e.target) setShown(true); }}>
       {/* Kim's picture (11/29): 홈 · Handbook · 도안집 · 새 도안 · Yarni, gold line icons - the words only read out (Kim: 문구는
-          삭제하고 아이콘만), the icons floating up (Kim: 플로팅으로 떠오르게) */}
+          삭제하고 아이콘만), the icons floating up when the bar first appears (Kim) */}
       <Link className="ptab-t" href="/" aria-current={at(path === "/")}>{ICONS.home}<span className="sr">홈</span></Link>
       <Link className="ptab-t" href="/glossary" aria-current={at(path === "/glossary" || path.startsWith("/glossary/"))}>{ICONS.book}<span className="sr" lang="en">Handbook</span></Link>
       <Link className="ptab-t" href="/my" aria-current={at(mine)}>{ICONS.handbook}<span className="sr">도안집</span></Link>
