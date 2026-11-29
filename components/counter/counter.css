@@ -139,3 +139,15 @@ html body .qc-pop .qc-sheet{min-height:0}
 html body .qc-pop .qc-tap{min-height:110px}
 html body .qc-pop .qc-work+.qc-count .qc-num{font-size:52px}
 html body .qc-pop .qc{padding-bottom:0}
+/* 초기화 · 도안 연결 asked inside the small window (Kim, 11/29: 왜 이렇게 멀리 떠 - 팝업창 바로 위에, 크기 줄이고): the sheet
+   rises over the window itself, not from the bottom of the screen, at the window's size and smaller */
+.qc-pop{position:relative}
+.qc-float{position:fixed}
+html body .qc-pop .qc-dim{position:absolute;inset:0;z-index:5;border-radius:4px;background:rgba(60,42,34,.2)}
+html body .qc-pop .qc-bottom{width:100%;max-height:100%;padding:14px 14px 12px;border-radius:6px 6px 4px 4px;background:#FBF7F0;box-shadow:0 -6px 18px -10px rgba(49,35,26,.4)}
+html body .qc-pop .qc-bottom-q{margin-bottom:4px;font-size:13.5px}
+html body .qc-pop .qc-bottom-sub{margin-bottom:10px;font-size:11.5px;line-height:1.5}
+html body .qc-pop .qc-bottom-acts{gap:6px;margin-top:4px}
+html body .qc-pop .qc-bottom .qc-btn{min-height:34px;font-size:11.5px;padding:0 6px}
+html body .qc-pop .qc-list{gap:6px;margin-bottom:10px}
+html body .qc-pop .qc-pick{min-height:44px;padding:6px 8px;gap:8px}
