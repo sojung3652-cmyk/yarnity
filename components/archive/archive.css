@@ -1,0 +1,76 @@
+/* 내 작업 보관 (Kim, 시안 A): one ruled memo sheet split down the middle by a gold running stitch; its title on the
+   plain ivory label (label_title.webp); buttons on the small ivory cloth label (patch_cream) - never pills.
+   Phones: a sheet from the bottom, the two halves one under the other. */
+.yarc-dim{position:fixed;inset:0;z-index:170;display:grid;place-items:center;padding:24px;background:rgba(59,42,35,.32);font-family:"Noto Serif KR",serif}
+.yarc-sheet{position:relative;box-sizing:border-box;width:min(820px,100%);max-height:calc(100vh - 48px);overflow:auto;border-radius:6px;padding:26px 30px 26px;
+  background:repeating-linear-gradient(to bottom,transparent 0 33px,rgba(173,141,92,.12) 33px 34px) local,#FBF7F0;color:#49423D;word-break:keep-all;
+  box-shadow:0 0 0 1px rgba(141,131,122,.16),-12px 18px 36px -16px rgba(49,35,26,.45),-2px 3px 6px -3px rgba(59,42,35,.12)}
+.yarc-title{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:190px;aspect-ratio:480 / 197;margin:0 auto 20px;padding:0 18px;
+  background:url(/brand/label_title.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.16));
+  font:700 15px/1 "Noto Serif KR",serif;color:#39322E;white-space:nowrap}
+.yarc-x{position:absolute;right:14px;top:12px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:6px;background:none;cursor:pointer}
+.yarc-x:hover{background:rgba(108,83,81,.08)}
+.yarc-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.yarc-col{padding:4px 26px 6px;min-width:0}
+.yarc-col+.yarc-col{border-left:1.5px dashed rgba(173,141,92,.55)}
+.yarc-h{margin:0 0 6px;font:700 15px/1.3 "Noto Serif KR",serif;color:#39322E}
+.yarc-p{margin:0 0 12px;font-size:12.5px;line-height:1.7;color:#7C7270}
+.yarc-list{list-style:none;margin:0 0 14px;padding:0}
+.yarc-list li{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0 7px 16px;font-size:13.5px;border-bottom:1px dotted rgba(141,131,122,.35)}
+.yarc-list li::before{content:"";position:absolute;left:0;top:50%;width:9px;height:9px;margin-top:-4.5px;background:url(/glossary/tri_gold.webp) center/contain no-repeat}
+.yarc-list li>span:first-child{flex:none}
+.yarc-list li b{font-weight:700;color:#3E3532;text-align:right}
+.yarc-list li.is-small{font-size:12px;color:#8B807B}
+.yarc-list li.is-small>span:last-child{text-align:right}
+.yarc-last{margin:0 0 14px;font-size:12.5px;color:#6E6460}
+.yarc-last b{color:#3E3532}
+.yarc-save{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.yarc-file{font-size:11.5px;line-height:1.5;color:#998E89}
+.yarc-btn{display:inline-flex;align-items:center;justify-content:center;padding:0 10px;border-style:solid;border-width:12px;border-radius:0;
+  border-image-source:url(/mobile/diary/patch_cream.webp);border-image-slice:62 fill;border-image-repeat:stretch;background:none;box-shadow:none;cursor:pointer;
+  font:700 13px/1.25 "Noto Serif KR",serif;color:#3E3532;white-space:nowrap;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16));transition:transform .15s}
+.yarc-btn:hover:not(:disabled){transform:translateY(-1px)}
+.yarc-btn.is-sub{font-weight:500;color:#5D554F}
+.yarc-btn:disabled{opacity:.45;cursor:default}
+.yarc-btn:focus-visible,.yarc-drop:focus-visible,.yarc-x:focus-visible{outline:2px solid #C6A057;outline-offset:2px}
+.yarc-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:132px;margin:0 0 12px;padding:12px 14px;box-sizing:border-box;border-radius:4px;
+  background:rgba(255,254,250,.6);border:1.5px dashed rgba(173,141,92,.55);text-align:center;font-size:13px;line-height:1.5;color:#6E6460;cursor:pointer;transition:background .15s,border-color .15s}
+.yarc-drop:hover,.yarc-drop.is-over{background:rgba(240,214,214,.28);border-color:rgba(176,138,69,.8)}
+.yarc-drop u{color:#3E3532;font-weight:700;text-underline-offset:3px}
+.yarc-drop small{font-size:11.5px;color:#A0958F}
+.yarc-drop.has-file{border-style:solid;border-color:rgba(173,141,92,.45)}
+.yarc-fname{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3E3532}
+.yarc-warn{margin:-4px 0 12px;font-size:12.5px;line-height:1.6;color:#854040}
+.yarc-how{margin:0 0 14px;padding:0;border:0;min-width:0}
+.yarc-how legend{margin:0 0 6px;padding:0;font:600 12.5px "Noto Serif KR",serif;color:#5D554F}
+.yarc-opt{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:13.5px;color:#3E3532;cursor:pointer}
+.yarc-opt input{appearance:none;-webkit-appearance:none;flex:none;width:14px;height:14px;margin:3px 0 0;border-radius:50%;box-shadow:inset 0 0 0 1.5px #B7A27D;background:#FFFDF8;cursor:pointer}
+.yarc-opt input:checked{box-shadow:inset 0 0 0 1.5px #B08A45,inset 0 0 0 4px #FFFDF8;background:#B08A45}
+.yarc-opt input:focus-visible{outline:2px solid #C6A057;outline-offset:2px}
+.yarc-opt small{display:block;margin-top:2px;font-size:11.5px;line-height:1.5;color:#8B807B}
+.yarc-foot{display:flex;justify-content:flex-end;gap:8px}
+.yarc-ask{padding:10px 12px 10px;border-radius:4px;background:rgba(240,214,214,.32);outline:1px dashed rgba(176,110,110,.45);outline-offset:-4px}
+.yarc-ask p{margin:0 0 10px;font-size:12.5px;line-height:1.7;color:#854040}
+/* the reminder (web): a small memo card at the lower left */
+/* (above the 위로 가기 arrow, which sits at the lower left corner: 14px in, 20px up) */
+.yarc-note{position:fixed;left:14px;bottom:60px;z-index:160;box-sizing:border-box;width:330px;padding:14px 16px 12px;border-radius:4px;font-family:"Noto Serif KR",serif;word-break:keep-all;
+  background:#FCF9F3;box-shadow:0 0 0 1px rgba(141,131,122,.22),-6px 10px 20px -10px rgba(69,56,41,.35);outline:1px dashed rgba(173,141,92,.45);outline-offset:-4px}
+.yarc-note p{margin:0 0 10px;font-size:12.5px;line-height:1.65;color:#49423D}
+.yarc-note p b{color:#3E3532}
+.yarc-note div{display:flex;gap:6px;justify-content:flex-end}
+.yarc-note .yarc-btn{border-width:10px;font-size:12px}
+.yarc-note.is-done p{margin:0}
+/* the menu item (My Page): a button that looks like the links above it */
+.my-mi.my-mi-btn{text-align:left;cursor:pointer}
+@media (min-width:768px){.my-mi.my-mi-btn{width:100%;border:0;background:none}}
+@media (max-width:767.98px){
+  .yarc-dim{padding:0;place-items:end stretch}
+  .yarc-sheet{width:100%;max-height:92svh;border-radius:10px 10px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 24px)}
+  .yarc-title{width:170px;margin-bottom:16px}
+  .yarc-cols{grid-template-columns:minmax(0,1fr)}
+  .yarc-col{padding:4px 2px 10px}
+  .yarc-col+.yarc-col{border-left:0;border-top:1.5px dashed rgba(173,141,92,.55);margin-top:8px;padding-top:18px}
+  .yarc-drop{min-height:96px}
+  .yarc-note{left:12px;right:12px;bottom:12px;width:auto}
+}
+@media (prefers-reduced-motion:reduce){.yarc-btn,.yarc-drop{transition:none}}

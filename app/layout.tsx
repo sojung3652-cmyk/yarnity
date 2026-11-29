@@ -14,6 +14,7 @@ import { Hero } from "@/components/home/Hero";
 import { MobileChrome } from "@/components/mobile/MobileChrome";
 import { ScrollTop } from "@/components/ScrollTop";
 import { Floating } from "@/components/Floating";
+import { ArchiveHost } from "@/components/archive/ArchiveHost";
 
 // Home hero and the open book: the start button (Cormorant Garamond italic) and the "INTELLIGENT CROCHET"
 // captions (Cormorant Garamond upright). Self-hosted by next/font (OFL), exposed as a CSS variable.
@@ -70,6 +71,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ScrollTop />
             {/* 플로팅: pressable things float smoothly under the pointer, site-wide (Kim) */}
             <Floating />
+            {/* 내 작업 보관: the window (opened from My Page) and its reminder at the lower left (web) */}
+            <ArchiveHost />
           </BookProvider>
         </AppProvider>
       </body>

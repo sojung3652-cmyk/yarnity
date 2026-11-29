@@ -16,6 +16,7 @@ import { statusOf } from "@/lib/status";
 import { useWishes } from "@/lib/wish";
 import { useImported } from "@/lib/imported";
 import { MobileTopBar } from "@/components/mobile/MobileTopBar";
+import { openArchive } from "@/components/archive/ArchiveHost";
 import "./myPage.css";
 import "./myPageMobile.css";
 
@@ -121,6 +122,8 @@ export function MyLayout({ children }: { children: ReactNode }) {
                 </Link>
               );
             })}
+            {/* 내 작업 보관 (Kim): under 프로필 설정, it opens a window (components/archive) instead of a screen */}
+            <button type="button" className="my-mi my-mi-btn" onClick={openArchive}><span>내 작업 보관</span></button>
           </nav>
         </aside>
         <div className="my-right">{children}</div>
