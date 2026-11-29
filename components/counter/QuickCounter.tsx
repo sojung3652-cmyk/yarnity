@@ -30,7 +30,12 @@ const buzz = () => { try { navigator.vibrate?.(12); } catch { /* not on this dev
 export function QuickCounter() {
   const { ready, projects, updateProject } = useApp();
   const [s, setS] = useState<CounterState>(EMPTY), [loaded, setLoaded] = useState(false);
-  useEffect(() => { setS(readCounter()); setLoaded(true); }, []);
+  // opened from a work (나의 도안집's 단 세기: /count?work=id): tied to it at once, its own progress as the count
+  useEffect(() => {
+    const st = readCounter(), w = new URLSearchParams(location.search).get("work");
+    const next = w && w !== st.link ? { ...st, link: w, st: 0 } : st;
+    setS(next); if (next !== st) writeCounter(next); setLoaded(true);
+  }, []);
   const save = useCallback((next: CounterState) => { setS(next); writeCounter(next); }, []);
 
   // the work it counts for: its count is the work's own progress

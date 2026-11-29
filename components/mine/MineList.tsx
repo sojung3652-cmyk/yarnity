@@ -142,6 +142,8 @@ function Detail({ p, onClose, act, photos }: { p: Project; onClose: () => void; 
           <ClothPatch color="cream" href="/pattern" onClick={() => act("view")}>도안 보기</ClothPatch>
           <ClothPatch color="lavender" onClick={() => act("photos")}>{/* the pink cloth (Kim; "pink" draws the blue one) */}사진 기록{photos ? ` ${photos}` : ""}</ClothPatch>
           <YarnPreviewButton source={p} look="patch" onEdit={() => act("edit")} />
+          {/* 단 세기 for this work (Kim: a place that makes sense - from the work itself) */}
+          {!w.done && <ClothPatch color="cream" href={`/count?work=${encodeURIComponent(p.id)}`}>단 세기</ClothPatch>}
           {/* no lace buttons (Kim, 11/25): the linen cloth label the pattern page's 뜨기 시작 wears */}
           {w.done
             ? <ClothLabel side="next" type="button" onClick={() => act("again")}>다시 뜨기</ClothLabel>

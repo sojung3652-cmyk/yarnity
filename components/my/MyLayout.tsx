@@ -23,6 +23,8 @@ import "./myPageMobile.css";
 // no 진행 중 screen (Kim): 나의 도안집 is the first one, with the latest work on the hook on top of it
 export const MY_MENU = [
   { href: "/my", label: "나의 도안집", short: "나의 도안집" },
+  // 단 세기 (Kim, 11/29: Row Counter보다 make sense한 자리): beside the works it counts for - its own screen
+  { href: "/count", label: "단 세기", short: "단 세기" },
   { href: "/my/gallery", label: "갤러리", short: "갤러리" },
   { href: "/my/wish", label: "위시 보관함", short: "위시" },
   { href: "/my/profile", label: "프로필 설정", short: "프로필" },
@@ -71,7 +73,7 @@ export function MyLayout({ children }: { children: ReactNode }) {
   const counts = useMemo(() => {
     const st = projects.map(statusOf);
     // 나의 도안집 counts the 가져온 도안 too; 갤러리 the finished ones of both
-    return [projects.length + imp.list.length, st.filter(s => s === "done").length + imp.list.filter(p => p.status === "done").length, wishes.length, null] as (number | null)[];
+    return [projects.length + imp.list.length, null, st.filter(s => s === "done").length + imp.list.filter(p => p.status === "done").length, wishes.length, null] as (number | null)[];
   }, [projects, wishes, imp.list]);
   const sub = prof.craft; // what the user mostly knits (Kim: no 경력)
   // Yarnity 방식으로 보기 (/my/imported/[id]/yarnity) is read on phones too (Kim: 도안 올리기 from the book's first
