@@ -19,8 +19,9 @@
 @media (max-width:767.98px){
   /* phones get the web's pages (Kim, 11/25: 모바일은 웹을 바탕으로); only the phone home (#view-m-home) and its
      opening keep the phone's own ground, without the web's bar and foot. The web's desktop home is never shown. */
-  html:has(#view-m-home){background:#E2D7D0}
-  body:has(#view-m-home){background:radial-gradient(120% 80% at 50% 35%,#F6EFEA 0%,#EBE2DC 72%,#E2D7D0 100%);min-height:100svh;color:var(--m-ink)}
+  /* the phone home on the same plain warm ivory (Kim, 11/29: 이전 홈 배경의 잔상) - it was a pinkish-grey vignette */
+  html:has(#view-m-home){background:#F6F0E5}
+  body:has(#view-m-home){background:#F6F0E5;min-height:100svh;color:var(--m-ink)}
   body:has(#view-m-home) .nav,body:has(#view-m-home) .wrap>footer,#view-home{display:none!important}
   body:has(#view-m-home) .wrap{padding-bottom:calc(var(--m-bottom) + 16px)}
   .m-root{font-family:var(--m-sans);color:var(--m-ink)}
@@ -480,7 +481,7 @@
     font:italic 500 16px/1 var(--m-latin);letter-spacing:.06em;color:#6E5E58;animation:m-bob 2.4s ease-in-out infinite, m-fade-in .6s ease both}
   /* ① splash */
   .m-splash{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:6svh;
-    background:#F2E7E4 url(/mobile/bg_shadow.webp) center/cover no-repeat;transition:opacity .6s ease}
+    background:#F6F0E5;transition:opacity .6s ease} /* plain (Kim, 11/29) */
   .m-splash.is-fading{opacity:0;pointer-events:none}
   .m-splash-logo{padding:0;border:0;background:none;line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .m-splash-foil{display:block;width:min(64vw,260px);height:auto;overflow:visible}
@@ -562,7 +563,7 @@
    server's HTML must not show; the splash's wall is already there under it */
 @media (max-width:767.98px){
   .hero-desk:not(.m-stage){display:none!important}
-  body:has(#view-home){background:#F2E7E4 url(/mobile/bg_shadow.webp) center/cover no-repeat fixed}
+  body:has(#view-home){background:#F6F0E5} /* plain (Kim, 11/29) */
 }
 
 /* ---- readable on a tall phone (Kim): the menu page flows top to bottom with bigger logo and type; the

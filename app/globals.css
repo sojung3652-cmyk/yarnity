@@ -6,7 +6,7 @@
      softening of the book's rendered edges */
   --book-lav:#EBBEC7; --book-lav-shade:#DBA7B1; /* the 3D book's cloth: baby pink, as the UI's signature (Kim; it was lavender) */ --book-shadow:1; --grain:.035; --book-soften:.35px;
   --book-saturate:.68; /* the whole closed book's colour strength (1 = as rendered) */
-  --bg:#F6ECEA; --surface:#FFFFFF; --ink:#6B625B; --muted:#726660; --line:#E9DFD7; --soft:#F1E8E1;
+  --bg:#F6F0E5; /* the plain warm ivory (Kim, 11/29); was #F6ECEA, a pinker paper that flashed on load */ --surface:#FFFFFF; --ink:#6B625B; --muted:#726660; --line:#E9DFD7; --soft:#F1E8E1;
   --accent:#D8A8B2; --btn:#39322F; --on-btn:#FFFFFF;
   --dot:#D2CBC6; --dot-now:#2B2523; --dot-future:#EFEAE5; color-scheme:light;
   --sans:"Newsreader","Noto Serif KR",Georgia,"AppleMyungjo",serif;
@@ -379,7 +379,9 @@ body:has(.hero-desk.is-open) #view-home .hero-foot{opacity:0}
    it never stretches; the book and the logo stay their own layers above it, moving as before. The yarn photo
    backdrop of the home (.hero-bg) gave way to it. Phones keep theirs (components/mobile/mobile.css). ==== */
 @media (min-width:768px){
-  html body,html body:has(.gl){background:#F2EAE0 url(/pic/bg-stars-web.webp) center center / cover no-repeat fixed}
+  /* (Kim, 11/29: 민자 - 이전 홈 배경의 잔상 처리) the plain warm ivory, as every other screen - the starry linen
+     (url(/pic/bg-stars-web.webp)) was still behind 도안 만들기 and the other web pages */
+  html body,html body:has(.gl){background:#F6F0E5}
   .hero-bg{display:none}
   /* the home stage lets the linen through (not when it dims another page under the risen book) */
   .hero-desk:not(.is-overlay){background:transparent}

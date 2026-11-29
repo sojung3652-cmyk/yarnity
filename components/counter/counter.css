@@ -163,3 +163,5 @@ html body .qc-pop .qc-tap b{font-size:14px}
 html body .qc-pop .qc-tap span{font-size:10px}
 /* 한 단 끝 smaller still, its hint gone (Kim, 11/29: 더 줄여) */
 html body .qc-pop .qc-tap{min-height:52px;padding:6px}
+/* 한 단 끝 narrower (Kim, 11/29: 가로로 줄여 - 이렇게 길 이유가 있나): a press-sized box in the middle, not the window's width */
+html body .qc-pop .qc-tap{align-self:center;width:180px;max-width:100%}
