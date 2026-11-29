@@ -98,9 +98,9 @@
 /* the tool row on top of the paper (PDF 따라가기 시안 A): 줄 표시 / 형광펜 / 메모 as cloth patches, the page and the zoom beside */
 .iv-mid{display:flex;flex-direction:column;gap:14px;min-width:0}
 .iv-mhead{display:none}
-.iv-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}
+/* the groups apart by space only: a dividing line was left alone at a line's start when the row wrapped */
+.iv-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 30px}
 .iv-tgroup{display:inline-flex;align-items:center;gap:8px}
-.iv-tgroup+.iv-tgroup{padding-left:18px;border-left:1px solid rgba(141,131,122,.3)}
 .iv-tool{display:inline-grid;place-items:center;box-sizing:border-box;height:38px;padding:0 6px;border-style:solid;border-width:10px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 10px stretch;
   background:none;font:600 12.5px/1 "Noto Serif KR",serif;color:#3E3532;white-space:nowrap;cursor:pointer;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16))}
 .iv-tool.is-on{border-image-source:url(/mobile/diary/patch_pink.webp)}
@@ -175,7 +175,6 @@
   .iv-title.is-m span{font-size:12px}
   .iv-tools{gap:6px 12px;padding:0 10px}
   .iv-tgroup{gap:5px}
-  .iv-tgroup+.iv-tgroup{padding-left:0;border-left:0}
   .iv-tool{height:34px;border-width:9px;font-size:12px}
   .iv-mini{width:32px;height:30px}
   .iv-tnum{min-width:38px;font-size:12px}
