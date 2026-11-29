@@ -40,12 +40,17 @@ body:has(.oh.home) .ai-badge{animation:aib-in .4s ease both}
 /* the 3D work screen has its own Yarni (Kim, 11/25): the round badge stays off it, phones and web */
 body:has(.yw) .ai-badge{display:none}
 
-/* 단 카운터 (web, beside Yarni - Kim 11/29): the same round linen badge without the star - the linen, a thin gold ring
-   inside the edge - and tally marks stitched in gold thread; 14px left of Yarni's */
-.ct-badge{right:calc(36px + 64px + 14px);background:radial-gradient(circle at 62% 32%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%,rgba(120,90,55,.08) 100%),url(/brand/ai_linen.jpg) center/140px}
-.ct-badge::before{content:"";position:absolute;inset:7%;border-radius:50%;border:1px solid rgba(195,160,102,.9);pointer-events:none}
-.ct-badge__mark{position:absolute;left:50%;top:50%;width:42%;height:42%;transform:translate(-50%,-50%);fill:none;stroke:#B8995A;stroke-width:1.7;stroke-linecap:round;
-  filter:drop-shadow(-.4px .7px .5px rgba(88,64,27,.45))}
-@media (max-width:767px){.ct-badge{display:none}}
-/* 나의 도안집's own 단 세기 label is for phones; the web has this badge */
-@media (min-width:768px){.mine-count-btn{display:none!important}}
+/* 단 카운터 (beside Yarni - Kim 11/29): Kim's embroidered patch (public/brand/counter_badge.webp: ivory linen, stitched
+   edge, gold ring, tally marks in gold thread) as the whole button, as Yarni's is; 14px left of Yarni's on the web */
+.ct-badge{right:calc(36px + 64px + 14px);background:url(/brand/counter_badge.webp) center / 100% 100% no-repeat}
+/* a badge under the pointer comes to the front, so its name (Yarni에게 물어보기) is not hidden behind the other badge */
+.ai-badge:hover,.ai-badge:focus-visible{z-index:66}
+/* phones (Kim: 앱에서는 좌측 하단에): 52px at the lower left, just above the tab bar; it opens 단 세기 over the screen */
+@media (max-width:767px){
+  html body .ai-badge.ct-badge{left:16px;right:auto;width:52px;height:52px;bottom:calc(var(--ptab,68px) + 12px + env(safe-area-inset-bottom,0px))}
+  /* (the tab bar hides the round Yarni badge on phones - it has Yarni; this one stays) */
+  html body:has(.ptab) .ai-badge.ct-badge{display:block}
+  html body:has(.yw, .glf, .mg, .qc-pop-dim) .ai-badge.ct-badge,html body:not(:has(.ptab)) .ai-badge.ct-badge{display:none}
+}
+/* 나의 도안집's own 단 세기 label: the badge does it now, web and phones */
+.mine-count-btn{display:none!important}

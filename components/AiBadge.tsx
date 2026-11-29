@@ -52,15 +52,11 @@ export function AiBadge() {
         onClick={() => setChat(c => ({ ...c, open: true }))}>
         <span className="ai-badge__label" aria-hidden="true">Yarni에게 물어보기</span>
       </button>
-      {/* 단 카운터 (Kim, 11/29: 웹에서 단 세기 버튼을 야니 옆으로, 로고만 - 커서를 올리면 단 카운터): the web only, a round
-          linen badge like Yarni's with tally marks in gold thread, just left of it; it opens 단 세기's window (CounterHost).
-          Phones count from 나의 도안집 (its tab bar has Yarni) */}
-      {!ph && (
-        <button type="button" className="ai-badge ct-badge" aria-label="단 카운터" onClick={() => openCounter()}>
-          <svg className="ct-badge__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6v12M10.2 6v12M13.8 6v12M17.5 6v12M4 15.2 20 8.8" /></svg>
-          <span className="ai-badge__label" aria-hidden="true">단 카운터</span>
-        </button>
-      )}
+      {/* 단 카운터 (Kim, 11/29): Kim's embroidered patch with tally marks, as Yarni's badge - beside it on the web (its name
+          on hover), at the lower left above the tab bar on phones; it opens 단 세기's window over the screen (CounterHost) */}
+      <button type="button" className="ai-badge ct-badge" aria-label="단 카운터" onClick={() => openCounter()}>
+        <span className="ai-badge__label" aria-hidden="true">단 카운터</span>
+      </button>
     </>
   );
 }

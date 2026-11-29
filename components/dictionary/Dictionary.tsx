@@ -24,7 +24,7 @@ import { GoldX } from "@/components/GoldX";
 import { usePhone } from "@/components/mobile/useMobile";
 
 export const DICT_MENU = [
-  { href: "/glossary", label: "뜨개 상식", n: KNOWHOW.length },
+  { href: "/glossary/knowhow", label: "뜨개 상식", n: KNOWHOW.length },
   { href: "/glossary/yarns", label: "실 도감", n: YARNS.length },
   { href: "/glossary/trouble", label: "FAQ", n: TROUBLES.length },
   { href: "/glossary/tables", label: "기타", n: TABLES.length },
@@ -33,7 +33,8 @@ export const DICT_MENU = [
 /** the frame (wide screens) */
 export function DictLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const onTerms = path === "/glossary/terms" || path.startsWith("/glossary/terms/");
+  // 용어집 is the dictionary's first screen (/glossary, Kim 11/29) as well as /glossary/terms
+  const onTerms = path === "/glossary" || path === "/glossary/terms" || path.startsWith("/glossary/terms/");
   const item = (href: string, label: string, n: number, on: boolean) => (
     <Link key={href} href={href} className={"my-mi" + (on ? " is-on" : "")} aria-current={on ? "page" : undefined}><span>{label}</span><em>{n}</em></Link>
   );

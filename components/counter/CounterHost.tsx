@@ -1,23 +1,20 @@
 "use client";
 // 단 세기's window (Kim, 11/29: 웹 단 세기에 창닫기가 없어 - 팝업으로): opened from 나의 도안집 (lib/counter openCounter) -
-// on the web a window over the page with a 닫기 X (Escape and a press outside close it too); on phones its own screen
-// (/count), as the tab bar's pages are.
-import { useRouter } from "next/navigation";
+// a window over the screen with a 닫기 X (Escape and a press outside close it too) - phones too (Kim, 11/29: 다른 창
+// 전환되기 전에): the screen under it stays as it is. /count is still its own screen when opened by its address.
 import { useEffect, useState } from "react";
-import { MOBILE_QUERY } from "@/components/mobile/useMobile";
 import { QuickCounter } from "./QuickCounter";
 
 export function CounterHost() {
-  const router = useRouter(), [open, setOpen] = useState<{ work: string | null } | null>(null);
+  const [open, setOpen] = useState<{ work: string | null } | null>(null);
   useEffect(() => {
     const on = (e: Event) => {
       const work = (e as CustomEvent<{ work: string | null }>).detail?.work ?? null;
-      if (matchMedia(MOBILE_QUERY).matches) router.push(work ? `/count?work=${encodeURIComponent(work)}` : "/count");
-      else setOpen({ work });
+      setOpen({ work });
     };
     window.addEventListener("yarnity:counter", on);
     return () => window.removeEventListener("yarnity:counter", on);
-  }, [router]);
+  }, []);
   // Escape closes the window - unless one of its own sheets (초기화, 도안 연결) is up: that one closes first
   useEffect(() => {
     if (!open) return;

@@ -1,11 +1,12 @@
 "use client";
-// 뜨개 사전's first screen. Wide screens: 뜨개 상식 (components/dictionary). Phones: the glossary list as before.
+// 뜨개 사전's first screen: 용어집 (Kim, 11/29: 핸드북 처음 들어가면 용어집이 맨 먼저), inside the dictionary's frame, as
+// /glossary/terms shows it. 뜨개 상식 moved to /glossary/knowhow.
 import { GlossaryScreen } from "@/components/glossary/Glossary";
-import { KnowhowScreen } from "@/components/dictionary/Dictionary";
+import { MyHead } from "@/components/my/MyLayout";
 import { useMobile } from "@/components/mobile/useMobile";
 
 export default function GlossaryPage() {
   const m = useMobile();
   if (m === null) return null;
-  return m ? <GlossaryScreen /> : <KnowhowScreen />;
+  return <><MyHead title="용어집" /><GlossaryScreen inDict /></>;
 }

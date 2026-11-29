@@ -13,8 +13,9 @@ export function ScrollTop() {
   useEffect(() => {
     const place = () => {
       const t = target.current; if (!t) { setAt(null); return; }
-      // phones: above the tab bar (mobile/PhoneTabBar), when it is shown
-      const foot = (document.querySelector<HTMLElement>(".ptab")?.offsetHeight ?? 0);
+      // phones: above the tab bar (mobile/PhoneTabBar), and above the 단 카운터 badge at the lower left when it is there
+      const bar = document.querySelector<HTMLElement>(".ptab")?.offsetHeight ?? 0, ct = document.querySelector<HTMLElement>(".ct-badge");
+      const foot = bar + (bar && ct && ct.offsetHeight ? ct.offsetHeight + 12 : 0);
       if (t === window) { setAt(window.scrollY > MIN ? { left: 14, top: window.innerHeight - 50 - foot } : null); return; }
       const el = t as HTMLElement;
       // the box gone or hidden (Kim: an arrow left over the bag once the 3D screen closed): no arrow
