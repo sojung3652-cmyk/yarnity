@@ -1,8 +1,8 @@
 "use client";
 // The phone's tab bar: fixed at the bottom of every phone screen (767px and narrower; the web is untouched), drawn
 // as Kim's picture (11/29): 홈 · Handbook · 도안집 (My Page's 나의 도안집) · 새 도안 · Yarni (opens Yarni, as the web's
-// round badge does) - thin gold line icons with small words under them, spread across the width, on the screen's
-// own plain ivory with no line or shadow; the tab you are on a deeper gold. 단 세기 is inside 나의 도안집 (lib/counter).
+// round badge does) - thin gold line icons only (the words are read out), spread across the width, on the screen's
+// own plain ivory with no line or shadow; the tab you are on a deeper gold, floating up with a soft shadow under it. 단 세기 is inside 나의 도안집 (lib/counter).
 // Screens that take the whole screen (the 3D work screen, the glossary over a page, the opening) cover it - they sit
 // above it (z-index) and phone-tabbar.css hides it under them.
 import Link from "next/link";
@@ -35,13 +35,14 @@ export function PhoneTabBar() {
   const mine = path === "/my" || path.startsWith("/my/") || path === "/mine" || path === "/library" || path === "/count" || path === "/pattern" || path === "/track";
   return (
     <nav className="ptab" aria-label="주 메뉴">
-      {/* Kim's picture (11/29): 홈 · Handbook · 도안집 · 새 도안 · Yarni, gold line icons with small words under them */}
-      <Link className="ptab-t" href="/" aria-current={at(path === "/")}>{ICONS.home}<span>홈</span></Link>
-      <Link className="ptab-t" href="/glossary" aria-current={at(path === "/glossary" || path.startsWith("/glossary/"))}>{ICONS.book}<span lang="en">Handbook</span></Link>
-      <Link className="ptab-t" href="/my" aria-current={at(mine)}>{ICONS.handbook}<span>도안집</span></Link>
-      <button type="button" className="ptab-t" aria-current={at(path === "/new")} onClick={book.newPattern}>{ICONS.pen}<span>새 도안</span></button>
+      {/* Kim's picture (11/29): 홈 · Handbook · 도안집 · 새 도안 · Yarni, gold line icons - the words only read out (Kim: 문구는
+          삭제하고 아이콘만), the icons floating up (Kim: 플로팅으로 떠오르게) */}
+      <Link className="ptab-t" href="/" aria-current={at(path === "/")}>{ICONS.home}<span className="sr">홈</span></Link>
+      <Link className="ptab-t" href="/glossary" aria-current={at(path === "/glossary" || path.startsWith("/glossary/"))}>{ICONS.book}<span className="sr" lang="en">Handbook</span></Link>
+      <Link className="ptab-t" href="/my" aria-current={at(mine)}>{ICONS.handbook}<span className="sr">도안집</span></Link>
+      <button type="button" className="ptab-t" aria-current={at(path === "/new")} onClick={book.newPattern}>{ICONS.pen}<span className="sr">새 도안</span></button>
       <button type="button" className="ptab-t" aria-current={yarni ? "page" : undefined} aria-label="Yarni에게 물어보기"
-        onClick={() => setChat(c => ({ ...c, open: true }))}>{ICONS.star}<span lang="en">Yarni</span></button>
+        onClick={() => setChat(c => ({ ...c, open: true }))}>{ICONS.star}<span className="sr" lang="en">Yarni</span></button>
     </nav>
   );
 }
