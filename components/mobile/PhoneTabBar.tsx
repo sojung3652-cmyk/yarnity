@@ -2,8 +2,10 @@
 // The phone's tab bar: fixed at the bottom of every phone screen (767px and narrower; the web is untouched). It follows
 // the web's NavBar (Kim, 11/29: 웹의 형식을 따라가도록) - Home · My Page · Handbook · New Pattern, in its words and
 // letters - and Yarni at the end (the web's round Yarni badge). 단 세기 is inside My Page's 나의 도안집 (lib/counter).
-// No band and no line (Kim: 언더바 디자인 너무 구려): the screen's own paper fading in, thin line icons; the tab you
-// are on dark with one small gold dot under its word, the rest soft grey; Yarni's icon the gold star.
+// An ivory paper card floating just off the screen's edges (Kim: 앱 언더바 좀 fancy하게): a gold thread round it, a
+// hairline inside, a soft shadow; icons only (Kim: 차라리 글자를 없애봐 - the words are still read out); the tab
+// you are on dark, a soft gold glow behind its icon and a
+// small gold star glinting over it, the rest soft grey; Yarni's icon the gold star.
 // Screens that take the whole screen (the 3D work screen, the glossary over a page, the opening) cover it - they sit
 // above it (z-index) and phone-tabbar.css hides it under them.
 import Link from "next/link";
@@ -37,12 +39,12 @@ export function PhoneTabBar() {
   const mark = <i className="ptab-mark" aria-hidden="true" />;
   return (
     <nav className="ptab" aria-label="주 메뉴" lang="en">
-      <Link className="ptab-t" href="/" aria-current={at(path === "/")}>{mark}{ICONS.home}<span>Home</span></Link>
-      <Link className="ptab-t" href="/my" aria-current={at(mine)}>{mark}{ICONS.book}<span>My Page</span></Link>
-      <Link className="ptab-t" href="/glossary" aria-current={at(path === "/glossary" || path.startsWith("/glossary/"))}>{mark}{ICONS.handbook}<span>Handbook</span></Link>
-      <button type="button" className="ptab-t" aria-current={at(path === "/new")} onClick={book.newPattern}>{mark}{ICONS.pen}<span>New Pattern</span></button>
+      <Link className="ptab-t" href="/" aria-current={at(path === "/")}>{mark}{ICONS.home}<span className="sr">Home</span></Link>
+      <Link className="ptab-t" href="/my" aria-current={at(mine)}>{mark}{ICONS.book}<span className="sr">My Page</span></Link>
+      <Link className="ptab-t" href="/glossary" aria-current={at(path === "/glossary" || path.startsWith("/glossary/"))}>{mark}{ICONS.handbook}<span className="sr">Handbook</span></Link>
+      <button type="button" className="ptab-t" aria-current={at(path === "/new")} onClick={book.newPattern}>{mark}{ICONS.pen}<span className="sr">New Pattern</span></button>
       <button type="button" className="ptab-t ptab-yarni" aria-current={yarni ? "page" : undefined} aria-label="Yarni에게 물어보기"
-        onClick={() => setChat(c => ({ ...c, open: true }))}>{mark}{ICONS.star}<span>Yarni</span></button>
+        onClick={() => setChat(c => ({ ...c, open: true }))}>{mark}{ICONS.star}<span className="sr">Yarni</span></button>
     </nav>
   );
 }

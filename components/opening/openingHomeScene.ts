@@ -35,7 +35,9 @@ function flare(c: CanvasRenderingContext2D, x: number, y: number, r: number, a: 
  *  draws the scene over the app home's own starry linen (Kim), so it passes that picture's stars. */
 /** `lite` (the phone, Kim): the sentence is drawn straight onto the stage, revealed by a clip, with no offscreen
  *  compositing and no glow over it - phone GPUs (a Galaxy) broke it into specks; the web keeps the full effect. */
-export function makeOpeningHomeScene(cv: HTMLCanvasElement, sv: HTMLCanvasElement, img: OHImages, stars: number[][] = DATA.stars as number[][], lite = false) {
+/** `plain`: on a plain background (Kim, 11/29: 민자) - no breathing light behind the sentence; it lit the linen, and on
+ *  the plain ivory it only showed as a pale patch */
+export function makeOpeningHomeScene(cv: HTMLCanvasElement, sv: HTMLCanvasElement, img: OHImages, stars: number[][] = DATA.stars as number[][], lite = false, plain = false) {
   const ctx = cv.getContext("2d")!, sx = sv.getContext("2d")!;
   const mk = () => document.createElement("canvas"), lc = mk(), lx = lc.getContext("2d")!, gl = mk(), gx = gl.getContext("2d")!, tc = mk(), tx = tc.getContext("2d")!, g2 = mk(), g2x = g2.getContext("2d")!;
   let VW = 1, VH = 1, DPR = 1, SC = 1, OX = 0, OY = 0, PX = 1, LW = 1920, LH = 1080, L = {} as Lay, SP: Path[] = [], STOT = 0, lastP = -1;
@@ -104,7 +106,7 @@ export function makeOpeningHomeScene(cv: HTMLCanvasElement, sv: HTMLCanvasElemen
     };
     if (ta >= 1) {
       if (!lite) { tb((t - 3.75) / .9, .4); if (t > OH_END) tb(((t - OH_END + 1.9) % 3.8) / 1.2, .32); }
-      if (t > OH_END && !lite) {
+      if (t > OH_END && !lite && !plain) {
         const br = .5 + .5 * Math.sin((t - OH_END) * Math.PI * 2 / 2.6 - Math.PI / 2), cx = L.tx + L.tw * .5, cy = L.ty + L.th * .36, rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, L.tw * .56);
         rg.addColorStop(0, `rgba(255,246,222,${.30 + .22 * br})`); rg.addColorStop(1, "rgba(255,246,222,0)"); ctx.save(); ctx.globalCompositeOperation = "soft-light"; ctx.fillStyle = rg; ctx.fillRect(cx - L.tw * .6, cy - L.th * .5, L.tw * 1.2, L.th); ctx.restore();
         ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = .10 + .12 * br; ctx.drawImage(tc, L.tx, L.ty, L.tw, L.th); ctx.restore();

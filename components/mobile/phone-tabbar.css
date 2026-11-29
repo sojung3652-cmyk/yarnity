@@ -1,23 +1,29 @@
 /* The phone's tab bar (PhoneTabBar.tsx). Phones only (767px and narrower): the web never sees it.
-   --ptab: the bar's own height (the iPhone's home-bar room is added under it). */
-:root{--ptab:58px}
+   --ptab: the room it takes at the bottom of a screen - the 54px card and the 10px under it (the iPhone's home-bar
+   room is added under that). */
+:root{--ptab:66px}
 .ptab{display:none}
 @media (max-width:767.98px){
-  /* no band and no line (Kim, 11/29: 언더바 디자인 너무 구려): the screen's own paper fading in from nothing, so the bar
-     melts into whatever screen it is on; nearly solid at the words, so nothing scrolling under it shows through */
-  .ptab{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:stretch;box-sizing:content-box;height:var(--ptab);
-    padding:0 max(4px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-right,0px));
-    background:linear-gradient(rgba(247,241,234,0),rgba(247,241,234,.97) 12px,rgba(247,241,234,.98));font-family:"Noto Serif KR",serif}
-  .ptab-t{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 0 4px;
+  /* (Kim, 11/29: 앱 언더바 좀 fancy하게) an ivory paper card floating just off the screen's edges: a gold thread round it
+     and a second hairline inside, as the 단 세기 sheet's paper, and a soft shadow under it */
+  .ptab{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    z-index:60;display:flex;align-items:stretch;box-sizing:border-box;height:54px;padding:0 4px;border-radius:16px;
+    background:rgba(251,247,240,.97);box-shadow:0 0 0 1px rgba(184,153,90,.38),0 10px 26px -10px rgba(69,50,41,.32),0 2px 6px -2px rgba(69,50,41,.12);
+    font-family:"Noto Serif KR",serif}
+  .ptab::before{content:"";position:absolute;inset:4px;border:1px solid rgba(184,153,90,.18);border-radius:12px;pointer-events:none}
+  .ptab-t{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;
     border:0;background:none;color:#9A8B83;font:inherit;text-decoration:none;cursor:pointer;
     -webkit-tap-highlight-color:transparent;touch-action:manipulation;translate:none}
-  .ptab-t svg{width:21px;height:21px;flex:none;stroke-width:1.3}
-  /* the NavBar's letters: Cormorant Garamond 600, a little tracking */
-  .ptab-t span{font:600 12px/1.15 var(--font-cormorant),"Cormorant Garamond",Georgia,serif;letter-spacing:.03em;white-space:nowrap}
-  /* the tab you are on: dark, and one small gold dot under its word */
-  .ptab-mark{position:absolute;left:50%;bottom:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#B8995A;opacity:0}
+  .ptab-t svg{position:relative;width:24px;height:24px;flex:none;stroke-width:1.3}
+  /* icons only (Kim: 차라리 글자를 없애봐): the words stay for screen readers (.sr) */
+  /* the tab you are on: dark, a soft gold glow behind its icon and a small gold four-point star glinting over it */
+  .ptab-t::before{content:"";position:absolute;left:50%;top:50%;width:46px;height:38px;margin:-19px 0 0 -23px;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(226,198,128,.42),rgba(226,198,128,0));opacity:0}
+  .ptab-mark{position:absolute;left:50%;top:7px;width:9px;height:9px;margin-left:9px;background:#B8995A;opacity:0;transform:scale(.4);
+    clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
   .ptab-t[aria-current="page"]{color:#3A322D}
-  .ptab-t[aria-current="page"] .ptab-mark{opacity:1}
+  .ptab-t[aria-current="page"]::before{opacity:1}
+  .ptab-t[aria-current="page"] .ptab-mark{opacity:1;transform:none}
   /* Yarni: always the gold star */
   .ptab-yarni svg{color:#B8995A}
   .ptab-t:focus-visible{outline:2px solid #8D837A;outline-offset:-4px}
@@ -33,12 +39,13 @@
   /* Yarni is in the bar: no second round Yarni badge floating over the screens */
   body:has(.ptab) .ai-badge{display:none}
   /* a screen's own fixed button at the bottom (도안 보기's 이어서 뜨기, 도안 만들기's 다음) sits just above the bar */
-  body:has(.ptab) .cloth-next{bottom:calc(var(--ptab) + 12px + env(safe-area-inset-bottom,0px))}
+  body:has(.ptab) .cloth-next{bottom:calc(var(--ptab) + 8px + env(safe-area-inset-bottom,0px))}
   /* 단 세기: its buttons no longer need room for the badge */
   body:has(.ptab) .qc{padding-bottom:16px}
   body:has(.ptab) .qc-sheet{min-height:calc(100dvh - 96px - var(--ptab) - env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:767.98px) and (prefers-reduced-motion:no-preference){
   .ptab-t{transition:color .15s ease}
-  .ptab-mark{transition:opacity .18s ease}
+  .ptab-t::before{transition:opacity .25s ease}
+  .ptab-mark{transition:opacity .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1)}
 }
