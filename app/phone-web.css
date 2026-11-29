@@ -217,3 +217,16 @@
   html body .iy-rows thead th:nth-child(1),html body .iy-rows tbody th{width:52px}
   html body .iy-rows thead th:nth-child(3),html body .iy-rows thead th:nth-child(4),html body .iy-rows td:nth-child(3),html body .iy-rows td:nth-child(4){width:36px}
 }
+
+/* ---- 모바일 최적화 (Kim, 11/29: 웹 바탕으로 모바일 버전 최적화, 전체적으로 깔끔하게) ----
+   Measured at 390px on every inner page: nothing spilled sideways, so only what was too small to press or read
+   changes - each control's press area at least 36px tall (its look as it was: the room is padding, not a bigger
+   label), and no lettering under 10px (decorative capitals stay the smallest, as Kim's phone spec has them). */
+@media (max-width:767.98px){
+  html body :is(.mine-sort, .mine-link, .my-textbtn, .tk-back, .tk-more, .ps-style button, .nb-seg button){min-height:36px;display:inline-flex;align-items:center}
+  html body .mine-link{min-width:36px;justify-content:center}
+  html body .mine-find{min-height:36px;box-sizing:border-box}
+  html body .nb-ribbon{min-width:36px;min-height:36px}
+  html body .foot-cap{font-size:10px}
+  html body .nb-page .tp-label .tp-label-top{font-size:10px}
+}
