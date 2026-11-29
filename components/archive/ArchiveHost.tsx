@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePhone } from "@/components/mobile/useMobile";
 import {
   applyArchive, archiveName, archiveSummary, currentSummary, lastSavedAt, makeArchive, markSaved, readArchive, reminderDue,
-  savedLine, snoozeReminder, type Archive, type Mode, type Summary,
+  savedLine, snoozeReminder, type Loaded, type Mode, type Summary,
 } from "@/lib/archive";
 import "./archive.css";
 
@@ -71,10 +71,17 @@ function ArchiveDialog({ onClose }: { onClose: () => void }) {
   const [last, setLast] = useState<number | null>(null);
   const [busy, setBusy] = useState<"" | "save" | "load">("");
   const [saved, setSaved] = useState("");
-  const [file, setFile] = useState<{ name: string; a: Archive; sum: Summary } | null>(null);
+  const [file, setFile] = useState<{ name: string; a: Loaded; sum: Summary } | null>(null);
   const [bad, setBad] = useState(""), [over, setOver] = useState(false);
   const [mode, setMode] = useState<Mode>("add"), [ask, setAsk] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  // drawn in two steps (Kim: 렉만 없게): the sheet and its left half first, the right half a frame later - the first
+  // opening lays out a page of new Korean text at once (~60ms in one go, measured), in two it stays under 50ms each
+  const [both, setBoth] = useState(false);
+  useEffect(() => {
+    let t = 0; const f = requestAnimationFrame(() => { t = window.setTimeout(() => setBoth(true), 0); });
+    return () => { cancelAnimationFrame(f); clearTimeout(t); };
+  }, []);
 
   useEffect(() => {
     setLast(lastSavedAt());
@@ -103,9 +110,9 @@ function ArchiveDialog({ onClose }: { onClose: () => void }) {
     if (input.current) input.current.value = "";
     if (!f) return;
     setBad(""); setFile(null); setAsk(false);
-    const a = await readArchive(f);
-    if (!a) { setBad("Yarnity 보관 파일이 아닙니다. 지금 작업은 그대로입니다."); return; }
-    setFile({ name: f.name, a, sum: archiveSummary(a) });
+    const r = await readArchive(f);
+    if (!r.ok) { setBad(r.why === "broken" ? "파일이 손상되어 읽을 수 없습니다. 지금 작업은 그대로입니다." : "Yarnity 보관 파일이 아닙니다. 지금 작업은 그대로입니다."); return; }
+    setFile({ name: f.name, a: r.loaded, sum: archiveSummary(r.loaded) });
   };
   const load = async () => {
     if (!file) return;
@@ -144,7 +151,7 @@ function ArchiveDialog({ onClose }: { onClose: () => void }) {
               <span className="yarc-file" role="status">{saved || archiveName()}</span>
             </div>
           </section>
-          <section className="yarc-col" aria-labelledby="yarcLoad">
+          {both ? <section className="yarc-col" aria-labelledby="yarcLoad">
             <h3 id="yarcLoad" className="yarc-h">파일에서 불러오기</h3>
             <p className="yarc-p">보관해 둔 .yarn 파일을 이 브라우저로 가져옵니다.</p>
             <div
@@ -197,7 +204,7 @@ function ArchiveDialog({ onClose }: { onClose: () => void }) {
                 <button type="button" className="yarc-btn" disabled={!file || !!busy} onClick={load}>{busy === "load" ? "불러오는 중" : "불러오기"}</button>
               </div>
             )}
-          </section>
+          </section> : <section className="yarc-col" aria-hidden="true" />}
         </div>
       </div>
     </div>
