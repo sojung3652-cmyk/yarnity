@@ -3,7 +3,7 @@
 // (cream when none was picked), a spine at the left, page edges at the right, the item drawn in gold lines
 // (the wizard's item art, ItemArt line + the gold gradient of <GoldDefs />) with a paper name plate, and the
 // state as a small tag. Sizes and shadows come from the page's stylesheet (mine-mobile.css / app/mine/mine.css).
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ItemArt } from "@/components/newbook/ItemArt";
 import { ITEM, itemIdOf } from "@/lib/items";
 import { partKo, plan } from "@/lib/pattern";
@@ -36,7 +36,8 @@ export const GoldDefs = () => (
   </svg>
 );
 
-export function BookCover({ p, w }: { p: Project; w?: number }) {
+/** `over`: laid on the cover in its own shape (나의 도안집: the 3D's front view, components/mine/ShotOver) */
+export function BookCover({ p, w, over }: { p: Project; w?: number; over?: ReactNode }) {
   const it = ITEM[itemIdOf(p)], going = statusOf(p) === "knitting" && (p.current || 0) > 0;
   // a Girl's Diary cover picked for this work (lib/covers.ts): the picture, the work's name on its plate
   const dc = coverOf(p.cover);
@@ -56,6 +57,7 @@ export function BookCover({ p, w }: { p: Project; w?: number }) {
         <span className="dc-plate" style={{ left: `${l}%`, top: `${t}%`, width: `${pw}%`, height: `${ph}%` }}>
           <svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet"><text x="50" y="15" dominantBaseline="central" textAnchor="middle" fontSize={fs}>{p.name}</text></svg>
         </span>
+        {over}
       </span>
     );
   }
@@ -65,6 +67,7 @@ export function BookCover({ p, w }: { p: Project; w?: number }) {
       <span className={"mm-tag" + (going ? " is-going" : "")}>{tagOf(p)}</span>
       <span className="mm-icon"><ItemArt id={it.id} line stroke="url(#mmGold)" /></span>
       <span className="mm-plate">{it.name}</span>
+      {over}
     </span>
   );
 }

@@ -27,6 +27,10 @@ import { importedLine, removeImported, useImported, type Imported } from "@/lib/
 import { ImportedCover } from "@/components/my/ImportedCover";
 import "@/app/mine/mine.css";
 import { GoldX } from "@/components/GoldX";
+import { ShotOver } from "@/components/mine/ShotOver";
+import { useShot } from "@/lib/useShot";
+import { shots } from "@/lib/shots";
+import { shownPlan } from "@/lib/knit";
 
 // 가져온 도안 (Kim): Yarnity's patterns and the imported ones on the same shelves; tabs 전체 / Yarnity 도안 /
 // 가져온 도안 / 뜨는 중 / 완성 (an imported one not started counts as 뜨는 중, as a Yarnity one does)
@@ -83,6 +87,15 @@ function Detail({ p, onClose, act, photos }: { p: Project; onClose: () => void; 
   const menu: [string, string][] = [["edit", "도안 고치기"], st === "paused" ? ["unpause", "다시 시작하기"] : ["pause", "중단으로 옮기기"], ...(st !== "done" ? [["done", "완성으로 표시"] as [string, string]] : []), ["rename", "이름 바꾸기"], ["cover", "표지 바꾸기"], ["copy", "복제"]];
   const commit = () => { const n = name.trim().slice(0, 30); if (n && n !== p.name) act("rename-save", n); setRenaming(false); };
   const [picking, setPicking] = useState(false);
+  // 완성 모양 (Kim: 팝업에서도 확인 가능하게): the 3D's front view, on the cover's place, by 표지 · 완성 모양 under it.
+  // A kept picture is there at once; a work without one has its 3D built once off the screen (lib/useShot) - one
+  // popup, one build - and only after the popup has opened, so its opening never waits on it.
+  const after = p.updatedAt ?? 0, kept = useMemo(() => !!shots.get(p.id, after), [p.id, after]);
+  const [go, setGo] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setGo(true), 400); return () => clearTimeout(t); }, []);
+  const make = kept || go, pp = useMemo(() => (make ? shownPlan(p) : null), [make, p]);
+  const shot = useShot(make ? p.id : undefined, p, pp, after);
+  const [face, setFace] = useState<"cover" | "shot">("cover");
   return (
     <div className="bk-dim" onClick={onClose}>
       <div ref={box} className="bk-pop" role="dialog" aria-modal="true" aria-labelledby="bkName" onClick={e => { e.stopPropagation(); setMore(false); }}>
@@ -99,7 +112,16 @@ function Detail({ p, onClose, act, photos }: { p: Project; onClose: () => void; 
         </div>
         <button type="button" className="bk-x" aria-label="닫기" onClick={onClose}><GoldX /></button>
         <div className="bk-pop-top">
-          <BookCover p={p} w={170} />
+          <div className="bk-pop-cover">
+            <BookCover p={p} w={170} over={face === "shot" && shot ? <span className="bk-shot is-shown">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={shot} alt="" /></span> : undefined} />
+            {/* the room is kept while the picture is being made, so nothing below moves when the two appear */}
+            <div className="bk-face" role="group" aria-label="표지와 완성 모양">
+              {shot && <>
+                <button type="button" aria-pressed={face === "cover"} onClick={() => setFace("cover")}>표지</button>
+                <button type="button" aria-pressed={face === "shot"} onClick={() => setFace("shot")}>완성 모양</button>
+              </>}
+            </div>
+          </div>
           <div className="bk-pop-text">
             <p className="bk-pop-kind">{it.name} · <span className={"bk-pop-tag" + (tagOf(p) === "뜨는 중" ? " is-going" : "")}>{tagOf(p)}</span></p>
             {renaming ? (
@@ -311,7 +333,7 @@ export function MineList({ query, onNew, onImport }: { query?: string; onNew?: (
                     <button type="button" className={"bk-book" + (open === p.id ? " is-open" : "") + (on ? " is-picked" : "")}
                       aria-pressed={picking ? on : undefined} aria-haspopup={picking ? undefined : "dialog"}
                       onClick={() => (picking ? setPicked(x => (x.includes(p.id) ? x.filter(i => i !== p.id) : [...x, p.id])) : setOpen(p.id))}>
-                      <span className="bk-cover-wrap"><BookCover p={p} />{picking && <span className="bk-check" aria-hidden="true">{on ? "✓" : ""}</span>}</span>
+                      <span className="bk-cover-wrap"><BookCover p={p} over={<ShotOver id={p.id} after={p.updatedAt ?? 0} />} />{picking && <span className="bk-check" aria-hidden="true">{on ? "✓" : ""}</span>}</span>
                       <span className="bk-name">{p.name}</span>
                       <span className="bk-where">{w.short}</span>
                       <ProgressBar pct={w.pct} />
