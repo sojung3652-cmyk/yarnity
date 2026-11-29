@@ -10,6 +10,8 @@
 // by Claude only after the user agrees on screen (app/api/pattern-read).
 import { chartFromSteps, isKorean, readKorean } from "./stitchGrammar";
 import type { Chart } from "./crochetChart";
+import type { Plan, Row, Shape } from "./pattern";
+import type { YarnShape } from "@/src/features/yarn3d/engine";
 
 export interface ReadRow {
   /** the rows it covers ("4~6단": 4 and 6) */
@@ -32,8 +34,10 @@ export interface PatternRead {
   craft: "crochet" | "knit" | "unknown";
   /** worked in rounds (from a ring or joined): no chart is drawn for it */
   round: boolean;
-  /** the starting chain of a flat piece, when the pattern says it */
+  /** the starting chain (a flat piece's, or the chain an oval bottom is worked round), when the pattern says it */
   base: number | null;
+  /** the hook the pattern names (mm), for the 3D's size; unset in reads made before it was kept */
+  hookMm?: number | null;
   rows: ReadRow[];
 }
 
@@ -160,7 +164,7 @@ export function readPattern(pages: string[][], how: PatternRead["how"] = "text")
   });
   const craft = CROCHET.test(all) ? "crochet" : KNIT.test(all) ? "knit" : "unknown";
   const bm = all.match(/기초\s*사슬\s*(\d+)|사슬\s*(\d+)\s*코?\s*(?:로|을|를)?\s*(?:시작|만들|떠)|\bch(?:ain)?\s*(\d+)\b/i);
-  return { at: Date.now(), how, craft, round: ROUND.test(all), base: bm ? Number(bm[1] ?? bm[2] ?? bm[3]) : null, rows };
+  return { at: Date.now(), how, craft, round: ROUND.test(all), base: bm ? Number(bm[1] ?? bm[2] ?? bm[3]) : null, hookMm: hookOf(all), rows };
 }
 
 /** a row whose written count and its sum differ (shown as written, with the sum beside it) */
@@ -191,4 +195,67 @@ export function readAiRows(x: unknown): { lines: string[]; chartOnly: boolean } 
     if (labelOf(line)) lines.push(line);
   }
   return { lines, chartOnly: o.chartOnly === true && !lines.some(l => labelOf(l)) };
+}
+
+/** the hook a text names: "4mm 코바늘", "코바늘 5/0호 (3.0mm)", "hook 3.5 mm" (between 1.5 and 15mm) */
+export function hookOf(text: string): number | null {
+  const m = text.match(/(?:코바늘|대바늘|바늘|hook|needle)[^\n\d]{0,12}(\d{1,2}(?:\.\d)?)\s*mm|(\d{1,2}(?:\.\d)?)\s*mm[^\n]{0,6}(?:코바늘|대바늘|바늘|hook|needle)/i)
+    ?? text.match(/(\d{1,2}(?:\.\d)?)\s*mm/i);
+  const v = m ? Number(m[1] ?? m[2]) : NaN;
+  return v >= 1.5 && v <= 15 ? v : null;
+}
+
+// ---------------------------------------------------------------- 원형 기호도안 and 3D (Kim: 둘 다 해)
+// Both take the pattern's own counts as they are - every round or row as many stitches as it writes (or, when it
+// writes none, as it adds up to) - and hand them to what draws Yarnity's own patterns: lib/drawMap for a round
+// chart, the yarn engine's shapes for the 3D. Nothing here is computed by plan(); a size in cm is only the 3D's
+// guess from the hook (shown as such).
+export type Course = { n: number; type: "sc" | "hdc" | "dc" | "tr" };
+const typeIn = (t: string): Course["type"] => (/두길|세길/.test(t) ? "tr" : /한길/.test(t) ? "dc" : /긴뜨기/.test(t.replace(/한길긴뜨기|두길긴뜨기|세길긴뜨기/g, "")) ? "hdc" : "sc");
+/** every round or row in order ("4~6단" three of them), its count and its main stitch; null when the first has none */
+export function coursesOf(p: PatternRead, max = 200): Course[] | null {
+  const out: Course[] = [];
+  for (const r of [...p.rows].sort((a, b) => a.from - b.from)) {
+    const n = r.written ?? r.counted ?? out[out.length - 1]?.n;
+    if (!n || n < 1) return out.length ? out : null;
+    for (let k = r.from; k <= r.to && out.length < max; k++) if (k > out.length) out.push({ n, type: typeIn(r.text) });
+  }
+  return out.length ? out : null;
+}
+/** a piece worked in the round: from a magic ring ("circle"), round a starting chain ("oval"), or a ring of chain
+ *  with no bottom ("tube"); null for a flat piece */
+export function roundKind(p: PatternRead, cs: Course[]): "circle" | "oval" | "tube" | null {
+  if (!p.round || p.craft === "knit") return cs.length && p.craft === "knit" && p.round ? "tube" : null;
+  const grows = cs.some((c, i) => i > 0 && c.n > cs[i - 1].n);
+  if (p.base && grows) return "oval";
+  return grows || cs[0].n <= 12 ? "circle" : "tube";
+}
+/** how many rounds lie flat: up to the last one that grows (the bottom); the rest stand (a wall) */
+export const flatOf = (cs: Course[]) => { let f = 1; cs.forEach((c, i) => { if (i > 0 && c.n > cs[i - 1].n) f = i + 1; }); return f; };
+
+/** the bottom's rounds as a plan lib/drawMap draws (the pattern's counts; increases = what a round adds) */
+export function roundChartPlan(p: PatternRead): { plan: Plan; shape: Shape; rest: number } | null {
+  if (p.craft !== "crochet") return null;
+  const cs = coursesOf(p); if (!cs) return null;
+  const kind = roundKind(p, cs); if (kind !== "circle" && kind !== "oval") return null;
+  const f = flatOf(cs), bottom = cs.slice(0, Math.min(f, 40));
+  const rows: Row[] = bottom.map((c, i) => ({ part: "bottom", n: c.n, inc: i ? Math.max(0, c.n - bottom[i - 1].n) : 0, idx: i, label: `${i + 1}단`, how: "", why: "", ...(c.type !== "sc" ? { pt: [c.type] } : {}) } as Row));
+  return { plan: { g: { w: .95, h: 1, measured: false }, c: kind === "oval" ? p.base! : 1, rows, bottomRounds: rows.length, bodyRows: 0, last: rows[rows.length - 1].n }, shape: kind, rest: cs.length - bottom.length };
+}
+
+const HT: Record<Course["type"], number> = { sc: 1, hdc: 1.45, dc: 2.1, tr: 2.8 };
+/** the piece for the yarn engine; `hookMm` sets the guessed size (the pattern's, else 5mm) */
+export function yarnShapeOf(p: PatternRead, hookMm?: number | null): { shape: YarnShape; hookMm: number; parts: [string, string][] } | null {
+  const cs = coursesOf(p); if (!cs) return null;
+  const hook = hookMm ?? p.hookMm ?? 5, h = hook * .2, w = h * .95;
+  const kind = roundKind(p, cs), counts = cs.map(c => c.n), f = flatOf(cs);
+  const hCm = (xs: Course[]) => Math.round(xs.reduce((a, c) => a + HT[c.type] * h, 0) * 10) / 10;
+  const say = (a: number, b: number) => `${a}단${b ? ` · ${b}단` : ""}`;
+  if (kind === "circle") return { shape: { kind: "round", counts, flat: f }, hookMm: hook, parts: [["바닥", `${f}단`], ...(cs.length > f ? [["옆면", `${cs.length - f}단`] as [string, string]] : [])] };
+  if (kind === "oval") return { shape: { kind: "oval", chain: p.base!, bottom: counts.slice(0, f), body: counts.slice(f) }, hookMm: hook, parts: [["시작 사슬", `${p.base}코`], ["바닥", say(f, 0)], ...(cs.length > f ? [["옆면", `${cs.length - f}단`] as [string, string]] : [])] };
+  if (kind === "tube") { const W = Math.max(...counts); return { shape: { kind: "tube", W, H: cs.length, circCm: Math.round(W * w * 10) / 10, hCm: hCm(cs) }, hookMm: hook, parts: [["원통", `${cs.length}단`]] }; }
+  // flat: stitch by stitch when the chart reads, else rows of the widest count
+  const chart = chartOf(p, 40), W = p.base ?? Math.max(...counts), wCm = Math.round(W * w * 10) / 10;
+  if (chart) return { shape: { kind: "chart", chart, wCm, hCm: hCm(cs.slice(0, 40)) }, hookMm: hook, parts: [["시작 사슬", `${W}코`], ["몸판", `${Math.min(40, cs.length)}단`]] };
+  return { shape: { kind: "rows", W: Math.max(...counts), H: cs.length, wCm: Math.round(Math.max(...counts) * w * 10) / 10, hCm: hCm(cs), knit: p.craft === "knit" }, hookMm: hook, parts: [["몸판", `${cs.length}단`]] };
 }

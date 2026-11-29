@@ -148,3 +148,7 @@
 .iy-chart{display:block;width:100%;height:auto;background:#FFFDF8;border-radius:4px;box-shadow:inset 0 0 0 1px #E6DACB}
 .iy-fill{fill:#5E4744}
 @media (max-width:1180px){.iy{grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px}}
+.iy-3d{display:flex}
+.iy-round{display:block;width:100%;max-width:420px;aspect-ratio:1;background:#FFFDF8;border-radius:4px;box-shadow:inset 0 0 0 1px #E6DACB}
+/* the book's 다음 label floats at the corner on narrow screens (newbook.css); here it stays under the read line */
+@media (max-width:899px){.iy-3d .cloth-next{position:static}}

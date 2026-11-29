@@ -83,3 +83,31 @@ describe("two-digit counts", () => {
     expect(toKorean("sc 18 (18)").text).toBe("짧은뜨기 18코 (18코)");
   });
 });
+
+describe("round chart and 3D from the pattern's own counts", async () => {
+  const m = await import("@/lib/importRead");
+  const cup = m.readPattern([["코바늘 4mm", "1단: 매직링에 짧은뜨기 6코 (6코)", "2단: [한 코에 짧은뜨기 2코] 6회 반복 (12코)", "3단: [짧은뜨기 1코 - 한 코에 짧은뜨기 2코] 6회 반복 (18코)", "4~6단: 짧은뜨기 18코 (18코)"]]);
+  it("expands ranges and finds the bottom", () => {
+    const cs = m.coursesOf(cup)!;
+    expect(cs.map(c => c.n)).toEqual([6, 12, 18, 18, 18, 18]);
+    expect(m.flatOf(cs)).toBe(3);
+    expect(cup.hookMm).toBe(4);
+  });
+  it("hands the bottom's rounds to the round chart", () => {
+    const r = m.roundChartPlan(cup)!;
+    expect(r.shape).toBe("circle"); expect(r.rest).toBe(3);
+    expect(r.plan.rows.map(x => [x.n, x.inc])).toEqual([[6, 0], [12, 6], [18, 6]]);
+  });
+  it("gives the 3D a round piece with the same counts", () => {
+    const y = m.yarnShapeOf(cup)!;
+    expect(y.shape).toEqual({ kind: "round", counts: [6, 12, 18, 18, 18, 18], flat: 3 });
+    expect(y.hookMm).toBe(4);
+  });
+  it("gives a flat piece its chart, an oval its chain", () => {
+    const flat = m.readPattern([["기초사슬 12코로 시작합니다.", "1단: 사슬 1, 짧은뜨기 12 (12코)", "2단: 사슬 3, 한길긴뜨기 12 (12코)"]]);
+    expect(m.yarnShapeOf(flat)!.shape.kind).toBe("chart");
+    expect(m.roundChartPlan(flat)).toBeNull();
+    const oval = m.readPattern([["사슬 10코로 시작해 원형으로 뜹니다.", "1단: 짧은뜨기 22코 (22코)", "2단: 짧은뜨기 28코 (28코)", "3단: 짧은뜨기 28코 (28코)"]]);
+    expect(m.yarnShapeOf(oval)!.shape).toEqual({ kind: "oval", chain: 10, bottom: [22, 28], body: [28] });
+  });
+});

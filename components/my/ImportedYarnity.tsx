@@ -1,7 +1,8 @@
 "use client";
 // 가져온 도안 · Yarnity 방식으로 보기 (/my/imported/[id]/yarnity, web, Kim: mockup A). Left: the pattern's page as
 // it is (the row picked on the right shows its page); right: the rows read into Yarnity's way of writing them -
-// 단 | 한국식 표기 | 적힌 코 수 | 셈한 코 수 - and under them the chart of a flat crochet piece (lib/importRead).
+// 단 | 한국식 표기 | 적힌 코 수 | 셈한 코 수 - and under them the chart (a flat crochet piece's in symbols, a round
+// bottom's as lib/drawMap draws Yarnity's own), and 3D로 보기: the yarn engine with the pattern's own counts (lib/importRead).
 // A row whose sum differs from what is written stays as written, with the sum beside it in red (Kim: 원본 그대로 +
 // 표시). A PDF with its own text is read here on the device; a photo or a scan has no text, and is read by Claude
 // only after the user agrees for this pattern (Kim: 매번 물어본 뒤 보냄) - the box says the pages go to Anthropic.
@@ -9,8 +10,16 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { pdfjs, updateImported, useImported, type Imported } from "@/lib/imported";
-import { chartOf, differs, labelOf, pdfText, readAiRows, readPattern, rowLabel, type PatternRead } from "@/lib/importRead";
+import { chartOf, differs, hookOf, labelOf, pdfText, readAiRows, readPattern, roundChartPlan, rowLabel, yarnShapeOf, type PatternRead } from "@/lib/importRead";
 import type { Chart } from "@/lib/crochetChart";
+import type { Plan, Shape } from "@/lib/pattern";
+import { drawMap } from "@/lib/drawMap";
+import dynamic from "next/dynamic";
+import { ClothLabel } from "@/components/newbook/ClothLabel";
+import { DEFAULT_COLOR } from "@/src/features/yarn3d/fromPattern";
+import type { YarnPattern } from "@/src/features/yarn3d/engine";
+// the 3D (Kim: 그럼 3D는? · 둘 다 해): the same work screen as everywhere, loaded when it is pressed
+const YarnWorkspace = dynamic(() => import("@/src/features/yarn3d/YarnWorkspace"), { ssr: false });
 import { drawPage, type PdfDoc } from "./ImportedViewer";
 import "./imported.css";
 
@@ -55,6 +64,18 @@ function ChartSymbols({ c }: { c: Chart }) {
       <g fill="none" stroke="#5E4744" strokeWidth={1.3} strokeLinecap="round">{parts}</g>
     </svg>
   );
+}
+
+/** 원형 기호도안 (Kim: 둘 다 해): the bottom's rounds drawn as Yarnity draws its own (lib/drawMap) - a magic
+ *  ring or the starting chain in the middle, + and V growing outward - with the pattern's own counts */
+function RoundChart({ plan, shape }: { plan: Plan; shape: Shape }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current; if (!cv) return;
+    const draw = () => drawMap(cv, plan, shape, plan.rows.length, () => "done", "#6E5350");
+    draw(); const ro = new ResizeObserver(draw); ro.observe(cv); return () => ro.disconnect();
+  }, [plan, shape]);
+  return <canvas ref={ref} className="iy-round" role="img" aria-label={`원형 기호도안 ${plan.rows.length}단`} />;
 }
 
 export function ImportedYarnity({ id }: { id: string }) {
@@ -125,10 +146,18 @@ export function ImportedYarnity({ id }: { id: string }) {
   const again = async () => { if (!p) return; await updateImported(p.id, { read: undefined }).catch(() => {}); setNote(""); setPhase(p.kind === "photo" || !doc ? "ask" : "reading"); };
 
   const chart = useMemo(() => (read ? chartOf(read) : null), [read]);
+  const ring = useMemo(() => (read && !chart ? roundChartPlan(read) : null), [read, chart]);
+  // the 3D: the pattern's own counts in the engine's shapes; the size is a guess from the hook (said on screen)
+  const [y3, setY3] = useState(false);
+  const yarn = useMemo(() => {
+    const y = read ? yarnShapeOf(read, hookOf(p?.yarn ?? "")) : null; if (!y) return null;
+    const pattern: YarnPattern = { shape: y.shape, colors: [DEFAULT_COLOR], yarnMm: Math.round(y.hookMm * .85 * 10) / 10 /* hook ÷ yarn ≈ 1.2: the engine calls that a good match */, hookMm: y.hookMm, strap: "none", strapCm: 0, material: "cotton" };
+    return { pattern, parts: y.parts };
+  }, [read, p?.yarn]);
   if (!ready) return null;
   if (!p) return <div className="iv-missing"><p>이 도안을 찾지 못했습니다.</p><Link href="/my" className="my-btn is-sub">나의 도안집으로</Link></div>;
   const off = read ? read.rows.filter(differs).length : 0;
-  const why = !read || chart ? "" : read.craft === "knit" ? "대바늘 도안은 단별 표로만 보여 드립니다."
+  const why = !read || chart || ring ? "" : read.craft === "knit" ? "대바늘 도안은 단별 표로만 보여 드립니다."
     : read.round ? "원형으로 뜨는 도안이라 기호도안은 그리지 않았습니다." : !read.base ? "시작 사슬 수가 적혀 있지 않아 기호도안을 그리지 못했습니다." : "이 도안의 단은 기호도안으로 그리지 못했습니다.";
 
   return (
@@ -163,6 +192,7 @@ export function ImportedYarnity({ id }: { id: string }) {
 
         {phase === "done" && read && <>
           <p className="iy-meta">{read.how === "text" ? "PDF의 글자를 이 기기에서 읽었습니다" : "Claude가 사진에서 옮겨 적은 글을 셈했습니다"} · {read.rows.length}줄{off ? <> · <b className="iy-off">코 수가 다른 단 {off}개</b></> : null}</p>
+          {yarn && <div className="iy-3d"><ClothLabel side="next" type="button" onClick={() => setY3(true)}>3D로 보기</ClothLabel></div>}
           {note && <p className="iy-say is-sub">{note}</p>}
           <table className="iy-rows">
             <thead><tr><th scope="col">단</th><th scope="col">한국식 표기</th><th scope="col">적힌</th><th scope="col">셈</th></tr></thead>
@@ -183,9 +213,11 @@ export function ImportedYarnity({ id }: { id: string }) {
           </table>
           <section className="iy-chart-box" aria-label="기호도안">
             <p className="iv-label">기호도안</p>
-            {chart ? <><ChartSymbols c={chart} /><p className="iy-say is-sub">시작 사슬 {read.base}코에서 {Math.min(16, read.rows.reduce((a, r) => a + r.to - r.from + 1, 0))}단까지 그렸습니다.</p></> : <p className="iy-say is-sub">{why}</p>}
+            {ring ? <><RoundChart plan={ring.plan} shape={ring.shape} /><p className="iy-say is-sub">{ring.shape === "oval" ? `시작 사슬 ${read.base}코를 돌아 ` : "매직링에서 "}바닥 {ring.plan.rows.length}단까지 그렸습니다.{ring.rest ? ` 그다음 ${ring.rest}단은 코 수를 늘리지 않고 올라가는 옆면입니다.` : ""}</p></> : null}
+            {ring ? null : chart ? <><ChartSymbols c={chart} /><p className="iy-say is-sub">시작 사슬 {read.base}코에서 {Math.min(16, read.rows.reduce((a, r) => a + r.to - r.from + 1, 0))}단까지 그렸습니다.</p></> : <p className="iy-say is-sub">{why}</p>}
           </section>
           <p className="iv-links is-sub"><button type="button" onClick={again}>다시 읽기</button></p>
+          {y3 && yarn && <YarnWorkspace pattern={yarn.pattern} onClose={() => setY3(false)} extra={{ title: p.title, parts: yarn.parts, caption: `원본 도안의 코 수 그대로 · 크기는 ${yarn.pattern.hookMm}mm 바늘로 어림한 것입니다` }} />}
         </>}
       </div>
     </div>
