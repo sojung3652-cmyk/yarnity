@@ -2,7 +2,7 @@
 // The phone's opening, made the web's way (Kim): the same layered scene as the web's first screen
 // (openingHomeScene.ts, its portrait layout) - the medallion, the gold logo stitched in writing order, the sentence
 // and the flower rule, the starry linen with its twinkles. Once done, the sentence is the Start button. Start: the
-// sentence fades, the medallion and the logo shrink a little and rise onto the home's own (0.75s, easing to rest)
+// sentence stays (Kim, 11/29), the medallion, the logo and the sentence shrink a little and rise onto the home's own (0.75s, easing to rest)
 // while the linen gives way to the home and its menu cards come up from below - as the web's NavBar comes down;
 // then the home's medallion and logo take over. No home under it (the 도안 만들기 address) or reduced motion: a fade.
 import { useEffect, useRef, useState } from "react";
@@ -17,11 +17,11 @@ import "./phoneOpening.css";
 
 
 // mode "home" (Kim: the opening's medallion and logo ARE the home's - no second home logo): the scene at its end,
-// still glinting, sat on the home's lace slot without the opening (no linen, no sentence, no Start)
+// still glinting, sat on the home's lace slot without the opening (no linen, no Start; the sentence stays, a picture)
 export function PhoneOpening({ onDone, onKept, mode = "intro" }: { onDone?: () => void; onKept?: () => void; mode?: "intro" | "home" }) {
   const home = mode === "home";
   const root = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), sv = useRef<HTMLCanvasElement>(null), btn = useRef<HTMLButtonElement>(null);
-  const sceneRef = useRef<ReturnType<typeof makeOpeningHomeScene> | null>(null), fadeFrom = useRef(0), placed = useRef(false);
+  const sceneRef = useRef<ReturnType<typeof makeOpeningHomeScene> | null>(null), placed = useRef(false);
   const t0Ref = useRef(0);
   const [loaded, setLoaded] = useState(false), [shown, setShown] = useState(false), [phase, setPhase] = useState<"" | "rise" | "kept" | "out">(home ? "kept" : "");
 
@@ -40,8 +40,8 @@ export function PhoneOpening({ onDone, onKept, mode = "intro" }: { onDone?: () =
     const tick = (now: number) => {
       const sc = sceneRef.current; if (!alive || !sc) return;
       t0 = t0Ref.current; const t = (now - t0) / 1000;
-      // Start pressed: the sentence fades out in 0.3s
-      if (fadeFrom.current) sc.setText(1 - (now - fadeFrom.current) / 300);
+      // Start no longer fades the sentence (Kim, 11/29: 없애지 말고 두라고): it rises with the medallion and the logo
+      // onto the home and stays there
       sc.frame(t);
       if (t >= OH_END && !done && !home) { done = true; setShown(true); }
       if (document.visibilityState === "visible") raf = requestAnimationFrame(tick);
@@ -66,7 +66,9 @@ export function PhoneOpening({ onDone, onKept, mode = "intro" }: { onDone?: () =
       // no twinkles while the background is plain (Kim, 11/29: 민자 테스트) - they sat on the linen's embroidered stars
       // (PHONE_STARS); put PHONE_STARS back with the starry linen
       sceneRef.current = makeOpeningHomeScene(cv.current, sv.current, img, PLAIN_BG ? [] : PHONE_STARS, true); size();
-      if (home) sceneRef.current.setText(0); else setLoaded(true);
+      // the home shows the sentence too (Kim, 11/29: start 문구도 홈에 - 버튼이 아니라 화면의 요소로): drawn under the logo,
+      // not pressable (the layer takes no presses on the home)
+      if (home) sceneRef.current.setText(1); else setLoaded(true);
       t0 = performance.now() - (rm || home ? OH_END * 1000 : 0); t0Ref.current = t0;
       attach();
       raf = requestAnimationFrame(tick);
@@ -100,7 +102,6 @@ export function PhoneOpening({ onDone, onKept, mode = "intro" }: { onDone?: () =
     const sc = sceneRef.current, st = stage.current, lace = document.querySelector<HTMLElement>(".mfh-lace");
     const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (rm || !sc || !st || !lace) { setPhase("out"); setTimeout(() => onDone?.(), rm ? 0 : 700); return; }
-    fadeFrom.current = performance.now();
     document.body.classList.add("m-intro-cards");
     setPhase("rise");
     requestAnimationFrame(() => requestAnimationFrame(() => { place(); placed.current = true; }));

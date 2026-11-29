@@ -46,8 +46,11 @@ export function PhoneTabBar() {
       <Link className="ptab-t" href="/glossary" aria-current={at(path === "/glossary" || path.startsWith("/glossary/"))}>{ICONS.book}<span className="sr" lang="en">Handbook</span></Link>
       <Link className="ptab-t" href="/my" aria-current={at(mine)}>{ICONS.handbook}<span className="sr">도안집</span></Link>
       <button type="button" className="ptab-t" aria-current={at(path === "/new")} onClick={book.newPattern}>{ICONS.pen}<span className="sr">새 도안</span></button>
-      <button type="button" className="ptab-t" aria-current={yarni ? "page" : undefined} aria-label="Yarni에게 물어보기"
-        onClick={() => setChat(c => ({ ...c, open: true }))}>{ICONS.star}<span className="sr" lang="en">Yarni</span></button>
+      <button type="button" className="ptab-t ptab-yarni" aria-current={yarni ? "page" : undefined} aria-label="Yarni에게 물어보기"
+        onClick={() => setChat(c => ({ ...c, open: true }))}>
+        {/* Yarni: Kim's embroidered gold star (public/mobile/star_square.webp - diary/star.webp set on a square, not stretched) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="ptab-star" src="/mobile/star_square.webp" alt="" width={26} height={26} /><span className="sr" lang="en">Yarni</span></button>
     </nav>
   );
 }

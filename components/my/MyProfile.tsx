@@ -66,7 +66,7 @@ export function MyProfile() {
           <div className="my-prof-top">
             <Avatar size={76} />
             <div className="my-prof-who">
-              <b className={prof.nickname ? "" : "is-empty"}>{prof.nickname || "닉네임을 정해 주십시오"}</b>
+              <b className={prof.nickname ? "" : "is-empty"}>{prof.nickname || "닉네임 정하기"}</b>
               <button type="button" className="my-textbtn" onClick={() => pic.current?.click()}>프로필 사진 바꾸기</button>
               {prof.avatar && <button type="button" className="my-textbtn is-quiet" onClick={() => { removePhoto(prof.avatar!).catch(() => {}); saveProfile({ ...prof, avatar: undefined }); }}>사진 빼기</button>}
               <input ref={pic} type="file" accept="image/*" hidden onChange={e => setPic(e.target.files?.[0])} />

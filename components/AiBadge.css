@@ -39,3 +39,13 @@ body:has(.oh.home) .ai-badge{animation:aib-in .4s ease both}
 @media (prefers-reduced-motion:reduce){body:has(.oh.home) .ai-badge{animation:none}}
 /* the 3D work screen has its own Yarni (Kim, 11/25): the round badge stays off it, phones and web */
 body:has(.yw) .ai-badge{display:none}
+
+/* 단 카운터 (web, beside Yarni - Kim 11/29): the same round linen badge without the star - the linen, a thin gold ring
+   inside the edge - and tally marks stitched in gold thread; 14px left of Yarni's */
+.ct-badge{right:calc(36px + 64px + 14px);background:radial-gradient(circle at 62% 32%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%,rgba(120,90,55,.08) 100%),url(/brand/ai_linen.jpg) center/140px}
+.ct-badge::before{content:"";position:absolute;inset:7%;border-radius:50%;border:1px solid rgba(195,160,102,.9);pointer-events:none}
+.ct-badge__mark{position:absolute;left:50%;top:50%;width:42%;height:42%;transform:translate(-50%,-50%);fill:none;stroke:#B8995A;stroke-width:1.7;stroke-linecap:round;
+  filter:drop-shadow(-.4px .7px .5px rgba(88,64,27,.45))}
+@media (max-width:767px){.ct-badge{display:none}}
+/* 나의 도안집's own 단 세기 label is for phones; the web has this badge */
+@media (min-width:768px){.mine-count-btn{display:none!important}}

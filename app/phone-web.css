@@ -230,3 +230,52 @@
   html body .foot-cap{font-size:10px}
   html body .nb-page .tp-label .tp-label-top{font-size:10px}
 }
+
+/* 새 도안's first page on phones (Kim, 11/29: 이거 사이즈 대폭 줄여): 새로 시작 · 이어서 하기 · 도안 올리기 as small
+   cloth labels - about two thirds as wide, half as tall, smaller words, closer together; each still an easy press (56px+) */
+@media (max-width:767.98px){
+  html body .tp-start .st-big .st-kicker{margin-bottom:14px}
+  html body .st-big .st-labels{gap:10px}
+  html body .nb-page .st-big .tp-label.st-label{--pw:10px;width:min(100%,236px);max-width:236px;padding:8px 22px 7px;gap:1px}
+  html body .st-big .st-label .tp-label-top{font-size:8.5px;letter-spacing:.32em;padding-left:.32em}
+  html body .st-big .st-label b{font-size:14.5px;line-height:1.35}
+  html body .st-big .st-label .st-desc{font-size:11.5px;line-height:1.4}
+  html body .st-big .st-label::before,html body .st-big .st-label::after{top:7px;bottom:7px;width:8px}
+  html body .st-big .st-label::before{left:10px}
+  html body .st-big .st-label::after{right:10px}
+}
+
+/* the foot of every phone screen (Kim, 11/29: 여백이 이렇게 있을 필요가 있나 - 모든 화면, 로고 크기도): the wordmark closer
+   under the page and smaller; a little room under INTELLIGENT CROCHET before the tab bar */
+@media (max-width:767.98px){
+  html body .wrap>footer{padding-block:24px 16px}
+  html body .foot-logo{width:104px}
+  html body .foot-cap{margin-top:5px;font-size:8.5px}
+}
+@media (max-width:767.98px){
+  /* the page's own room above that foot: My Page and the glossary no longer stretch to a whole screen (their short
+     pages left a screen's worth of empty paper), 도안 만들기 keeps room only for a fixed 다음 when it has one */
+  html body main.my{min-height:0;padding-bottom:24px}
+  html body main.nb-main{padding-bottom:24px}
+  html body:has(.cloth-next) main.nb-main{padding-bottom:80px}
+}
+
+/* 마이페이지 and 핸드북's top on phones (Kim, 11/29): the medallion in the middle, a size up; 닉네임 정하기 on the ivory
+   cloth label under it, as the web; the menu as binder index tabs on the sheet's top edge (the 3D work screen's
+   tabs: linen, the picked one dusty rose, a rose line under the row) */
+@media (max-width:767.98px){
+  html body .my-left{align-items:center;gap:16px}
+  html body .my-me{align-self:center;flex-direction:column;gap:0}
+  html body .my-me .my-avatar{width:84px!important;height:110px!important}
+  html body .my-me b{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:120px;height:40px;margin-top:8px;padding:0 24px;
+    background:url(/brand/label_title.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.16));
+    font:700 14px/1 "Noto Serif KR",serif;color:#6B625B;white-space:nowrap}
+  html body .my-me b.is-empty{font-size:13px;font-weight:600;color:#8B807B}
+  html body .my-menu{align-self:stretch;align-items:flex-end;gap:4px;padding:6px 6px 0;border-bottom:2px solid #C69CA0}
+  html body .my-mi{min-height:34px;padding:0 14px;border:0;border-image:none;border-radius:9px 9px 0 0;filter:none;font:500 13px "Noto Serif KR",serif;color:#7A7068;
+    background:repeating-linear-gradient(0deg,rgba(148,120,93,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,120,93,.045) 0 1px,transparent 1px 3px),#F5EFE3;
+    box-shadow:inset 0 0 0 1px rgba(169,150,132,.35),inset 0 -3px 0 rgba(118,90,72,.06)}
+  html body .my-mi.is-on{min-height:40px;color:#6B625B;font-weight:600;border-image:none;
+    background:repeating-linear-gradient(0deg,rgba(105,63,71,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(105,63,71,.06) 0 1px,transparent 1px 3px),#D6AFB2;
+    box-shadow:inset 0 0 0 1px rgba(147,101,105,.45)}
+}
