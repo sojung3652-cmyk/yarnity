@@ -12,14 +12,14 @@
 /* the cloth tag: ivory, a dashed running stitch inside, the shadow to the lower left */
 .im-tag{position:absolute;top:calc(2.25% + 8px);right:calc(4% - 2px);padding:3px 10px 2px;border-radius:1px;background:#FBF6ED;
   outline:1px dashed rgba(148,120,83,.55);outline-offset:-3px;box-shadow:-1.5px 2px 2.5px rgba(69,48,35,.18);
-  font:600 12px/1.2 var(--font-cormorant),"Cormorant Garamond",serif;letter-spacing:.06em;color:#594A3F}
+  font:600 12px/1.2 var(--font-cormorant),"Cormorant Garamond",serif;letter-spacing:.06em;color:#7A7068}
 .im-tag:lang(ko){font:600 11px/1.3 "Noto Serif KR",serif;letter-spacing:0}
 
 /* ---- the dashed + 새 도안 slot: 만들기 · 가져오기 under its word, a small menu beside it */
 .my .my-newslot small{font:400 11px/1.3 "Noto Serif KR",serif;color:#8B807B}
 .my .bk-books li.my-newwrap{position:relative}
 .my .bk-books li.my-newwrap>.my-pop{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;min-width:110px;z-index:40}
-.my .bk-books li.my-newwrap>.my-pop button{padding:8px 12px;border:0;background:none;text-align:left;font-size:13px;color:#3E3532;cursor:pointer}
+.my .bk-books li.my-newwrap>.my-pop button{padding:8px 12px;border:0;background:none;text-align:left;font-size:13px;color:#6B625B;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.im-cover-page{transition:none}}
 
 /* ---- 도안 가져오기: the other dialogs' layout (Kim) - the wish box's ruled memo paper and lace title (myPage.css
@@ -31,7 +31,7 @@
 .im-box{box-sizing:border-box;width:100%;margin:0 0 16px;padding:14px;border:1.5px dashed rgba(173,141,92,.5);border-radius:4px;background:rgba(255,254,250,.55)}
 .im-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:132px;font:500 13px "Noto Serif KR",serif;color:#69605F;cursor:pointer}
 .im-pick svg{width:34px;height:34px;color:#8B807B}
-.im-pick:hover{background:rgba(221,171,175,.16);color:#39322E}
+.im-pick:hover{background:rgba(221,171,175,.16);color:#6B625B}
 .im-pick:focus-visible,.im-add:focus-visible,.im-del:focus-visible,.im-link:focus-visible{outline:2px solid #C6A057;outline-offset:2px}
 .im-pics{display:flex;flex-wrap:wrap;gap:12px;margin:0;padding:0;list-style:none}
 .im-pics li{position:relative;cursor:grab}
@@ -39,7 +39,7 @@
 .im-thumb{position:relative;display:block;flex:none;width:72px;height:94px;overflow:hidden;border-radius:2px;background:#D8CBB6;
   box-shadow:0 0 0 1px rgba(141,131,122,.18),-3px 4px 7px -3px rgba(69,48,35,.35)}
 .im-thumb img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.im-thumb i{position:absolute;left:4px;bottom:4px;padding:1px 6px;border-radius:99px;background:rgba(255,253,248,.92);font:normal 500 11px/1.4 "Noto Serif KR",serif;color:#493D39}
+.im-thumb i{position:absolute;left:4px;bottom:4px;padding:1px 6px;border-radius:99px;background:rgba(255,253,248,.92);font:normal 500 11px/1.4 "Noto Serif KR",serif;color:#6B625B}
 .im-del{position:absolute;top:-7px;right:-7px;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:#FBF6ED;
   box-shadow:0 0 0 1px rgba(141,131,122,.3),-1px 2px 3px rgba(69,48,35,.2);color:#69605F;cursor:pointer;opacity:0;transition:opacity .15s ease}
 .im-del svg{width:11px;height:11px}
@@ -47,10 +47,10 @@
 .im-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:72px;height:94px;padding:0;border:1px dashed rgba(141,131,122,.6);border-radius:2px;
   background:rgba(255,254,250,.6);font:400 11.5px/1.3 "Noto Serif KR",serif;color:#8B807B;cursor:pointer}
 .im-add span{font-size:16px;line-height:1}
-.im-add:hover{background:rgba(221,171,175,.16);color:#39322E}
+.im-add:hover{background:rgba(221,171,175,.16);color:#6B625B}
 .im-pdf{display:flex;align-items:center;gap:14px}
 .im-pdf-text{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
-.im-pdf-text b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13.5px/1.4 "Noto Serif KR",serif;color:#39322E}
+.im-pdf-text b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13.5px/1.4 "Noto Serif KR",serif;color:#6B625B}
 .im-pdf-text small{font-size:12px;color:#69605F}
 .im-link{flex:none;padding:4px 2px;border:0;background:none;font:500 12px "Noto Serif KR",serif;color:#69605F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .im-hint{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:#69605F}
@@ -63,7 +63,7 @@
 .iv{display:grid;grid-template-columns:96px minmax(0,1fr) 330px;gap:28px 36px;align-items:start;max-width:1400px;margin:0 auto}
 .iv-pages{position:sticky;top:76px;display:flex;flex-direction:column;align-items:center;gap:12px;max-height:calc(100vh - 100px)}
 .iv-back{align-self:flex-start;white-space:nowrap;margin-left:-6px;font:500 13px "Noto Serif KR",serif;color:#69605F;text-decoration:none}
-.iv-back:hover{color:#2F2824}
+.iv-back:hover{color:#6B625B}
 .iv-thumbs{display:flex;flex-direction:column;gap:12px;margin:0;padding:4px;list-style:none;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(141,131,122,.35) transparent}
 .iv-thumb{display:block;padding:0;border:2px solid transparent;border-radius:4px;background:#ffffff;cursor:pointer;
   box-shadow:-3px 4px 7px -3px rgba(69,48,35,.3);transition:border-color .15s ease}
@@ -93,7 +93,7 @@
 /* up / down: the band a line up or down (the count stays) */
 .iv-arrows{position:absolute;right:6px;top:50%;display:flex;gap:4px;transform:translateY(-50%)}
 .iv-arrows button{display:grid;place-items:center;box-sizing:border-box;width:32px;height:28px;padding:0;border-style:solid;border-width:8px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 8px stretch;
-  background:none;font:500 12px/1 "Noto Serif KR",serif;color:#493D39;cursor:pointer;filter:drop-shadow(-1px 1.5px 1px rgba(88,62,46,.16))}
+  background:none;font:500 12px/1 "Noto Serif KR",serif;color:#6B625B;cursor:pointer;filter:drop-shadow(-1px 1.5px 1px rgba(88,62,46,.16))}
 .iv-arrows button:focus-visible{outline:2px solid #C6A057;outline-offset:1px}
 /* the tool row on top of the paper (PDF 따라가기 시안 A): 줄 표시 / 형광펜 / 메모 as cloth patches, the page and the zoom beside */
 .iv-mid{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -102,16 +102,16 @@
 .iv-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 30px}
 .iv-tgroup{display:inline-flex;align-items:center;gap:8px}
 .iv-tool{display:inline-grid;place-items:center;box-sizing:border-box;height:38px;padding:0 6px;border-style:solid;border-width:10px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 10px stretch;
-  background:none;font:600 12.5px/1 "Noto Serif KR",serif;color:#3E3532;white-space:nowrap;cursor:pointer;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16))}
+  background:none;font:600 12.5px/1 "Noto Serif KR",serif;color:#6B625B;white-space:nowrap;cursor:pointer;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16))}
 .iv-tool.is-on{border-image-source:url(/mobile/diary/patch_pink.webp)}
 .iv-tool:focus-visible,.iv-mini:focus-visible,.iv-sw:focus-visible{outline:2px solid #C6A057;outline-offset:2px}
 .iv-swatches{display:inline-flex;align-items:center;gap:2px}
 .iv-sw{position:relative;width:28px;height:28px;padding:0;border:0;border-radius:50%;cursor:pointer;background-clip:content-box !important;padding:5px;box-shadow:inset 0 0 0 5px #F6F0E4,inset 0 0 0 6px rgba(141,131,122,.35)}
 .iv-sw.is-on{box-shadow:0 0 0 1.5px #C6A057,inset 0 0 0 3px #F6F0E4}
 .iv-mini{display:grid;place-items:center;box-sizing:border-box;width:34px;height:32px;padding:0;border-style:solid;border-width:8px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 8px stretch;
-  background:none;font:500 13px/1 "Noto Serif KR",serif;color:#493D39;cursor:pointer;filter:drop-shadow(-1px 1.5px 1px rgba(88,62,46,.16))}
+  background:none;font:500 13px/1 "Noto Serif KR",serif;color:#6B625B;cursor:pointer;filter:drop-shadow(-1px 1.5px 1px rgba(88,62,46,.16))}
 .iv-mini:disabled{opacity:.4;cursor:default}
-.iv-tnum{min-width:44px;text-align:center;font:500 12.5px "Noto Serif KR",serif;color:#5D554F;white-space:nowrap}
+.iv-tnum{min-width:44px;text-align:center;font:500 12.5px "Noto Serif KR",serif;color:#7A7068;white-space:nowrap}
 .iv-penhint{margin:-6px 0 0;text-align:center;font-size:11.5px;color:#69605F}
 .iv-bad,.iv-missing{padding:60px 0;text-align:center;font-size:14px;color:#69605F}
 .iv-missing{display:flex;flex-direction:column;align-items:center;gap:16px}
@@ -119,27 +119,27 @@
 .iv-side{position:sticky;top:76px;display:flex;flex-direction:column;gap:18px}
 .iv-title{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:196px;aspect-ratio:480 / 197;margin:0;padding:0 26px;
   background:url(/brand/label_title.webp) center / 100% 100% no-repeat;filter:drop-shadow(-2px 3px 3px rgba(88,62,46,.18))}
-.iv-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14.5px/1.2 "Noto Serif KR",serif;color:#2F2824}
+.iv-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14.5px/1.2 "Noto Serif KR",serif;color:#6B625B}
 .iv-card{box-sizing:border-box;padding:20px 22px;border-radius:4px;background:#FBF7F0;
   box-shadow:0 0 0 1px rgba(141,131,122,.12),-10px 14px 26px -16px rgba(59,42,35,.3),-2px 3px 6px -3px rgba(59,42,35,.08)}
 .iv-label{display:block;margin:0;font:500 12.5px "Noto Serif KR",serif;color:#69605F}
 .iv-count-row{display:flex;align-items:center;gap:8px;margin-top:12px}
 /* the counter's presses: at least 48px, as 바로 세기 */
 .iv-step{display:grid;place-items:center;box-sizing:border-box;width:56px;height:48px;padding:0;border-style:solid;border-width:11px;border-image-source:url(/mobile/diary/patch_cream.webp);border-image-slice:62 fill;
-  border-image-repeat:stretch;background:none;font:500 15px/1 "Noto Serif KR",serif;color:#493D39;white-space:nowrap;cursor:pointer;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16))}
-.iv-step.is-plus{flex:1;width:auto;border-image-source:url(/mobile/diary/patch_pink.webp);font-weight:600;font-size:14px;color:#3E3532}
+  border-image-repeat:stretch;background:none;font:500 15px/1 "Noto Serif KR",serif;color:#6B625B;white-space:nowrap;cursor:pointer;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16))}
+.iv-step.is-plus{flex:1;width:auto;border-image-source:url(/mobile/diary/patch_pink.webp);font-weight:600;font-size:14px;color:#6B625B}
 .iv-step:disabled{opacity:.4;cursor:default}
 .iv-step:focus-visible{outline:2px solid #C6A057;outline-offset:2px}
 .iv-num{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0}
-.iv-num b{font:500 56px/1 var(--font-cormorant),"Cormorant Garamond",serif;color:#2F2824}
+.iv-num b{font:500 56px/1 var(--font-cormorant),"Cormorant Garamond",serif;color:#6B625B}
 .iv-num span{font:500 12.5px "Noto Serif KR",serif;color:#69605F}
 .iv-help{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 0;font-size:11.5px;color:#69605F}
-.iv-help button,.iv-bar-stop button{padding:4px 0;border:0;background:none;font:500 12px "Noto Serif KR",serif;color:#5D554F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.iv-help button,.iv-bar-stop button{padding:4px 0;border:0;background:none;font:500 12px "Noto Serif KR",serif;color:#7A7068;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .iv-help button:disabled{opacity:.4;cursor:default}
-.iv-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:2px 4px 2px 12px;border-radius:3px;background:#FFFDF8;box-shadow:inset 0 0 0 1px rgba(141,131,122,.22);font-size:12.5px;color:#3E3532}
+.iv-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:2px 4px 2px 12px;border-radius:3px;background:#FFFDF8;box-shadow:inset 0 0 0 1px rgba(141,131,122,.22);font-size:12.5px;color:#6B625B}
 .iv-undo button{min-height:40px;padding:0 10px;border:0;background:none;font:600 12.5px "Noto Serif KR",serif;color:#9B575F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .iv-stop{margin:-6px 0 0;font-size:12.5px;line-height:1.5;color:#69605F}
-.iv-stop b{font-weight:600;color:#3E3532}
+.iv-stop b{font-weight:600;color:#6B625B}
 .iv-memo-head{display:flex;align-items:center;justify-content:space-between}
 .iv-memo-close{display:none}
 .iv-memo textarea::placeholder{color:#B1A69E}
@@ -151,10 +151,10 @@
 /* the lines are the textarea's own, so they scroll with its words and sit under them */
 .iv-memo textarea{display:block;box-sizing:border-box;width:100%;min-height:150px;margin-top:6px;padding:0;border:0;resize:vertical;
   background:repeating-linear-gradient(to bottom,transparent 0 29px,rgba(173,141,92,.22) 29px 30px) local;
-  font:400 14px/30px "Noto Serif KR",serif;color:#2F2824;outline:0}
+  font:400 14px/30px "Noto Serif KR",serif;color:#6B625B;outline:0}
 .iv-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;font-size:12.5px;color:#8B807B}
-.iv-links button{padding:2px 0;border:0;background:none;font:500 12.5px "Noto Serif KR",serif;color:#5D554F;cursor:pointer}
-.iv-links button:hover{color:#2F2824;text-decoration:underline;text-underline-offset:3px}
+.iv-links button{padding:2px 0;border:0;background:none;font:500 12.5px "Noto Serif KR",serif;color:#7A7068;cursor:pointer}
+.iv-links button:hover{color:#6B625B;text-decoration:underline;text-underline-offset:3px}
 .iv-links button:disabled{opacity:.4;cursor:default;text-decoration:none}
 .iv-links.is-sub button{color:#8B807B}
 .iv-zoom{font-size:11.5px;color:#8B807B}
@@ -190,17 +190,17 @@
   .iv.is-memo .iv-memo{position:fixed;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));z-index:61;display:block;border-radius:6px 6px 0 0;
     box-shadow:0 -1px 0 rgba(141,131,122,.2),0 -10px 24px -12px rgba(59,42,35,.35)}
   .iv.is-memo .iv-memo textarea{min-height:120px;max-height:30vh}
-  .iv-memo-close{display:block;min-height:36px;padding:0 4px;border:0;background:none;font:500 12px "Noto Serif KR",serif;color:#5D554F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .iv-memo-close{display:block;min-height:36px;padding:0 4px;border:0;background:none;font:500 12px "Noto Serif KR",serif;color:#7A7068;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   .iv-bar{position:fixed;left:0;right:0;bottom:0;z-index:62;display:block;padding:6px 12px calc(10px + env(safe-area-inset-bottom));background:#FBF7F0;
     box-shadow:0 -1px 0 rgba(141,131,122,.2),0 -8px 18px -12px rgba(59,42,35,.3)}
   .iv-bar-stop{display:flex;align-items:center;justify-content:center;gap:10px;min-height:28px;margin:0;font-size:11.5px;color:#69605F;white-space:nowrap}
   .iv-bar-stop>span{overflow:hidden;text-overflow:ellipsis}
-  .iv-bar-stop b{font-weight:600;color:#3E3532}
+  .iv-bar-stop b{font-weight:600;color:#6B625B}
   .iv-bar .iv-undo{margin:0 0 4px}
   .iv-bar-row{display:flex;align-items:center;gap:8px}
   .iv-bar-num{display:flex;align-items:baseline;justify-content:center;gap:2px;min-width:58px;margin:0}
-  .iv-bar-num b{font:500 32px/1 var(--font-cormorant),"Cormorant Garamond",serif;color:#2F2824}
-  .iv-bar-num span{font:500 12px "Noto Serif KR",serif;color:#5D554F}
+  .iv-bar-num b{font:500 32px/1 var(--font-cormorant),"Cormorant Garamond",serif;color:#6B625B}
+  .iv-bar-num span{font:500 12px "Noto Serif KR",serif;color:#7A7068}
   .iv-step.is-memo{width:60px;font-size:12px}
   .iv-step.is-memo.is-on{border-image-source:url(/mobile/diary/patch_pink.webp)}
 }
@@ -214,19 +214,19 @@
 .iy-turn{justify-content:center}
 .iy-side{display:flex;flex-direction:column;gap:14px;min-width:0}
 .iy-kicker{margin:-6px 0 0;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#998779}
-.iy-say{margin:0;font-size:13.5px;line-height:1.7;color:#4F4642}
+.iy-say{margin:0;font-size:13.5px;line-height:1.7;color:#7A7068}
 .iy-say.is-sub{font-size:12.5px;color:#8B807B}
 .iy-ask{display:flex;flex-direction:column;gap:10px}
-.iy-ask-h{margin:0;font:500 15px "Noto Serif KR",serif;color:#2F2824}
+.iy-ask-h{margin:0;font:500 15px "Noto Serif KR",serif;color:#6B625B}
 .iy-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 .iy-meta{margin:0;font-size:12.5px;color:#69605F}
 .iy-off{font-weight:500;color:#A3474F}
-.iy-rows{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px;line-height:1.6;color:#3D3430}
+.iy-rows{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px;line-height:1.6;color:#6B625B}
 .iy-rows th,.iy-rows td{padding:8px 6px;border-bottom:1px dashed #E1D3BC;text-align:left;vertical-align:top}
 .iy-rows thead th{padding-top:0;font:500 12px "Noto Serif KR",serif;color:#8B807B;border-bottom:1px solid #D9C7A8}
 .iy-rows thead th:nth-child(1),.iy-rows tbody th{width:64px;white-space:nowrap}
 .iy-rows thead th:nth-child(3),.iy-rows thead th:nth-child(4),.iy-rows td:nth-child(3),.iy-rows td:nth-child(4){width:44px;text-align:right;white-space:nowrap}
-.iy-rows tbody th{font:500 13px "Noto Serif KR",serif;color:#5D554F}
+.iy-rows tbody th{font:500 13px "Noto Serif KR",serif;color:#7A7068}
 .iy-rows tbody tr{cursor:pointer}
 .iy-rows tbody tr:hover td,.iy-rows tbody tr:hover th{background:rgba(246,227,230,.35)}
 .iy-rows tbody tr.is-page th{box-shadow:inset 2px 0 0 #C9A55A}
@@ -235,7 +235,7 @@
 .iy-rows tr.is-off .iy-sum{color:#A3474F;font-weight:500}
 .iy-chart-box{display:flex;flex-direction:column;gap:8px;padding:18px 0 0}
 .iy-chart{display:block;width:100%;height:auto;background:#FFFDF8;border-radius:4px;box-shadow:inset 0 0 0 1px #E6DACB}
-.iy-fill{fill:#5E4744}
+.iy-fill{fill:#7A7068}
 @media (max-width:1180px){.iy{grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px}}
 .iy-3d{display:flex}
 .iy-round{display:block;width:100%;max-width:420px;aspect-ratio:1;background:#FFFDF8;border-radius:4px;box-shadow:inset 0 0 0 1px #E6DACB}

@@ -61,7 +61,7 @@ function ChartSymbols({ c }: { c: Chart }) {
   });
   return (
     <svg className="iy-chart" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W * 1.4 }} role="img" aria-label="기호도안">
-      <g fill="none" stroke="#5E4744" strokeWidth={1.3} strokeLinecap="round">{parts}</g>
+      <g fill="none" stroke="#7A7068" strokeWidth={1.3} strokeLinecap="round">{parts}</g>
     </svg>
   );
 }

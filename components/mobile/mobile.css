@@ -1,7 +1,7 @@
 /* Yarnity on phones (767px and narrower): the spring notebook. Nothing here applies at 768px and wider;
    every rule sits inside the one media query below, except the tokens and the keyframes. */
 :root{
-  --m-ink:#4A3F3B; --m-soft:#796C65; --m-line:#E5DCD0;
+  --m-ink:#6B625B; --m-soft:#796C65; --m-line:#E5DCD0;
   --m-lav:#EBBFC7; --m-deep:#824E59; --m-deep2:#BD6A7B; --m-gold:#A58240;
   --m-bar:80px; --m-bottom:calc(var(--m-bar) + env(safe-area-inset-bottom, 0px));
   --m-paper:#FBF7F1 url(/mobile/paper.png) 0 0/320px;
@@ -116,20 +116,20 @@
   .m1-close{position:absolute;right:14px;top:20px;z-index:4;display:grid;place-items:center;width:44px;height:44px;padding:12px;border:0;border-radius:50%;background:none;cursor:pointer;filter:drop-shadow(0 1px 1px rgba(69,50,32,.25))}
   .m1-close .gold-x{display:block;width:100%;height:100%}
   .m1-close:focus-visible{outline:2px solid var(--m-deep);outline-offset:-4px}
-  .m1-brand{text-align:center;padding:18px 0 0;color:#493D39}
+  .m1-brand{text-align:center;padding:18px 0 0;color:#6B625B}
   .m1-logo{margin:0;line-height:0}
   .m1-foil{display:inline-block;width:150px;height:auto;overflow:visible}
   .m1-cap{margin:12px 0 0;padding-left:.34em;font:500 10px/1 var(--m-latin);letter-spacing:.34em;text-transform:uppercase;color:#8B7B73}
   .m1-rule{display:block;width:28px;height:0;margin:20px auto 0;border-top:1px solid rgba(110,94,88,.45)}
   .m1-tag{margin:18px 0 0;font:italic 500 15px/1.3 var(--m-latin);color:#6E5E58}
-  .m1-ko{margin:10px 0 0;font:400 13.5px/1.8 var(--m-serif);color:#594A45}
+  .m1-ko{margin:10px 0 0;font:400 13.5px/1.8 var(--m-serif);color:#7A7068}
   .m1-acts{display:flex;flex-direction:column;gap:16px;margin-top:36px}
   .m1-act .m-label-in{padding:14px 18px}
   .m1-act-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
   .m1-act-text b{font:500 16px/1.3 var(--m-serif)}
   .m1-act-text small{font:400 12px/1.45 var(--m-serif);color:#6E5E66;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .m-label.is-ivory .m1-act-text small{color:#8B7B73}
-  .m1-act-end{flex:none;font:italic 500 15px/1 var(--m-latin);color:#6C5351}
+  .m1-act-end{flex:none;font:italic 500 15px/1 var(--m-latin);color:#7A7068}
   .m1-choose{display:flex;flex-direction:column;gap:10px;margin:-4px 0 0 20px;animation:m-up .25s ease}
   .m1-sub .m-label-in{padding:10px 16px}
   .m1-sub b{font-size:15px}
@@ -176,7 +176,7 @@
   .mw-note-text{min-width:0}
   .mw-note-group{margin:0;font-size:11.5px;color:var(--m-soft)}
   .mw-note h3{margin:2px 0 4px;font-size:16px}
-  .mw-note p{margin:0 0 4px;font-size:12.5px;line-height:1.55;color:#594D47}
+  .mw-note p{margin:0 0 4px;font-size:12.5px;line-height:1.55;color:#7A7068}
   .mw-note .mw-note-facts{color:var(--m-soft)}
   /* steps 3 and 4: the book's two pages one under the other */
   
@@ -232,7 +232,7 @@
   .mt-done{flex:1;height:96px}
   .mt-done .m-label-in{flex-direction:column;justify-content:center;gap:6px}
   .mt-done b{font:600 22px/1 var(--m-serif);letter-spacing:.1em}
-  .mt-done small{font-size:13px;color:#4D424F}
+  .mt-done small{font-size:13px;color:#7A7068}
 }
 @media (max-width:767.98px){
   .mt-measure .measure{padding:0;background:none;border:0;box-shadow:none}
@@ -340,7 +340,7 @@
   .mt-count{font-weight:500}
   .mt-how{margin-top:12px;line-height:1.75}
   .mt-why{margin-top:6px}
-  .mt-flag{margin-top:14px;padding:2px 0 2px 12px;border-left:1px solid #E7C6CC;background:none;color:#594A45;line-height:1.7}
+  .mt-flag{margin-top:14px;padding:2px 0 2px 12px;border-left:1px solid #E7C6CC;background:none;color:#7A7068;line-height:1.7}
   .mt-next{margin-top:10px}
   .mt-acts{gap:12px;margin:0 -22px 0 -56px;padding:14px 18px 18px}
   /* 나의 도안집 */
@@ -376,7 +376,7 @@
   /* the bottom bar's 새 도안: the web nav's yellow label */
   .m-new{background:repeating-linear-gradient(0deg,rgba(118,90,81,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(118,90,81,.045) 0 1px,transparent 1px 3px),#F5EDCE;
     box-shadow:0 1px 2px rgba(69,50,41,.18),0 4px 10px rgba(69,50,41,.1)}
-  .m-new-in{border-color:#D0BC7D;color:#493D39}
+  .m-new-in{border-color:#D0BC7D;color:#6B625B}
 
   /* 도안 만들기: chips as in the book (hairline pills, the picked one dark brown), the cream cloth label for
      다음, the dark ribbon with gold lettering for the last step */
@@ -391,16 +391,16 @@
     font:500 14.5px/1.3 var(--m-serif);letter-spacing:.02em}
   .mw-final[aria-disabled="true"]{opacity:.55}
   /* 완성 · 최종 도안 보기 in pink, as the lace one (Kim) */
-  .mw-final-face{color:#493D39;background:linear-gradient(180deg,#F0CED3,#E3B3BB)}
+  .mw-final-face{color:#6B625B;background:linear-gradient(180deg,#F0CED3,#E3B3BB)}
 
   /* 따라 뜨기: the book's undo (cream, a hairline) and its lavender ribbon with cream stitches */
-  .mt-undo{flex:none;display:flex;align-items:center;justify-content:center;width:66px;height:96px;padding:0;border:1px solid #E5DCD0;border-radius:3px;background:#FFFDF8;color:#493D39;font:inherit;cursor:pointer}
+  .mt-undo{flex:none;display:flex;align-items:center;justify-content:center;width:66px;height:96px;padding:0;border:1px solid #E5DCD0;border-radius:3px;background:#FFFDF8;color:#6B625B;font:inherit;cursor:pointer}
   .mt-undo:disabled{opacity:.45;cursor:default}
   .mt-undo-in{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#6E5E58}
   .mt-undo svg{width:20px;height:20px}
   .mt-done{flex:1;min-width:0;height:96px;padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .mt-done:disabled{opacity:.5;cursor:default}
-  .mt-done-face{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;padding:12px 30px;color:#493D39;
+  .mt-done-face{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;padding:12px 30px;color:#6B625B;
     background:repeating-linear-gradient(0deg,rgba(105,63,71,.06) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(105,63,71,.05) 0 1px,transparent 1px 3px),#F7D9DF;
     clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%)}
   .mt-done-face::before{content:"";position:absolute;inset:7px 22px;border-top:1.5px dashed rgba(250,243,235,.95);border-bottom:1.5px dashed rgba(250,243,235,.95);pointer-events:none}
@@ -504,9 +504,9 @@
 @media (max-width:767.98px){
   /* laid out at screen pixels: the page box is 720 page-px wide, --k page-px per screen px */
   .mbw{position:absolute;left:0;top:0;width:calc(var(--mbw-w,720px) / var(--k,1));height:calc(var(--page-h,1000px) / var(--k,1));zoom:var(--k,1);
-    --paper:#FAF3EB;--ink2:#493D39;--accent:#6C5351;--rule:#CCBFB5;color:#493D39;font-family:"Newsreader","Noto Serif KR",Georgia,serif;font-size:14px;line-height:1.6;text-align:left}
+    --paper:#FAF3EB;--ink2:#6B625B;--accent:#6C5351;--rule:#CCBFB5;color:#6B625B;font-family:"Newsreader","Noto Serif KR",Georgia,serif;font-size:14px;line-height:1.6;text-align:left}
   .mbw-scroll{height:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:28px 26px 22px 26px;-webkit-overflow-scrolling:touch}
-  .mbw .nb-page{display:block;min-width:0;padding:0;border-radius:0;background:none;box-shadow:none;color:#493D39}
+  .mbw .nb-page{display:block;min-width:0;padding:0;border-radius:0;background:none;box-shadow:none;color:#6B625B}
   .mbw .nb-foot,.mbw .nb-progress,.mbw .tp-progress{display:none}
   .mbw .nb-turn{animation:none!important}
   .mbw .nb-page h1{margin:0 0 10px;font-size:21px;font-weight:500;line-height:1.35}
@@ -515,7 +515,7 @@
   .mbw .tp{min-height:0}
   .mbw .tp-cover{padding:8px 0 4px}
   .mbw-step{margin:0 0 16px;font-size:11.5px;letter-spacing:.02em;color:#8B7B73}
-  .mbw-step b{color:#493D39;font-weight:500}
+  .mbw-step b{color:#6B625B;font-weight:500}
   .mbw-split{height:1px;margin:24px 0;background:#E5DCD0}
   .mbw .nb-input{font-size:16px}
   .mbw .nb-drawing svg{max-width:100%;height:auto}
@@ -551,7 +551,7 @@
 }
 @media (max-width:767.98px){
   .mt-head{position:relative}
-  .mt-to-pattern{position:absolute;right:0;top:4px;display:inline-flex;align-items:center;min-height:44px;font-size:12.5px;color:#6C5351;text-decoration:underline;text-underline-offset:3px}
+  .mt-to-pattern{position:absolute;right:0;top:4px;display:inline-flex;align-items:center;min-height:44px;font-size:12.5px;color:#7A7068;text-decoration:underline;text-underline-offset:3px}
 }
 /* the closed book lies as on the web's phone layout (62% wide, 46% down); the hint sits under it */
 @media (max-width:767.98px){

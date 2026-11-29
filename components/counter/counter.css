@@ -1,7 +1,7 @@
 /* 단 세기 (components/counter/QuickCounter): the 따라 뜨기 sheet's cream paper and thin warm ink, one column (as wide
    as a phone on the web too - it is a counter in the hand), the lower half one wide place to press. Buttons are the
    site's linen cloth label, square-cornered (no pill shapes), at least 48px. */
-.qc{--qc-ink:#493D39;--qc-soft:#796A64;--qc-hair:#E7DDD3;--qc-paper:#FAF3EB;--qc-rose:rgba(224,170,174,.28);--qc-rose-ink:#C46A7C;
+.qc{--qc-ink:#6B625B;--qc-soft:#796A64;--qc-hair:#E7DDD3;--qc-paper:#FAF3EB;--qc-rose:rgba(224,170,174,.28);--qc-rose-ink:#C46A7C;
   padding:18px 0 56px;color:var(--qc-ink);font-family:"Noto Serif KR",serif}
 .qc-sheet{position:relative;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;max-width:520px;min-height:calc(100dvh - 150px);margin:0 auto;padding:26px 26px 22px;
   background:var(--qc-paper);border-radius:3px;box-shadow:0 1px 1px rgba(69,50,41,.08),0 10px 30px -12px rgba(69,50,41,.25)}

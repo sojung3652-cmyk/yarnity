@@ -34,7 +34,7 @@ export function loadCoverAssets() {
 /** Cloth: a very fine woven grid, drawn faintly (the 3D book adds a matching normal map instead). */
 function weave(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, alpha: number) {
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  ctx.globalAlpha = alpha; ctx.fillStyle = "#3A2E29";
+  ctx.globalAlpha = alpha; ctx.fillStyle = "#6B625B";
   for (let i = 0; i < w; i += 3) ctx.fillRect(x + i, y, 1, h);
   for (let j = 0; j < h; j += 3) ctx.fillRect(x, y + j, w, 1);
   ctx.restore();
@@ -49,7 +49,7 @@ export function drawLabel(cv: HTMLCanvasElement, logo: HTMLImageElement) {
   // wordmark: draw the SVG, then recolour it to #3A2E29 (source-in keeps its shape)
   const lw = w * 0.66, lh = lw * logo.naturalHeight / logo.naturalWidth;
   const t = document.createElement("canvas"); t.width = Math.round(lw); t.height = Math.round(lh);
-  const tc = t.getContext("2d")!; tc.drawImage(logo, 0, 0, t.width, t.height); tc.globalCompositeOperation = "source-in"; tc.fillStyle = "#3A2E29"; tc.fillRect(0, 0, t.width, t.height);
+  const tc = t.getContext("2d")!; tc.drawImage(logo, 0, 0, t.width, t.height); tc.globalCompositeOperation = "source-in"; tc.fillStyle = "#6B625B"; tc.fillRect(0, 0, t.width, t.height);
   ctx.drawImage(t, (w - lw) / 2, (h - lh) / 2);
   // fine edge
   ctx.strokeStyle = "rgba(90,70,55,.18)"; ctx.lineWidth = Math.max(1, w / 400); ctx.strokeRect(0.5, 0.5, w - 1, h - 1);

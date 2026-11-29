@@ -3,7 +3,7 @@
    overridden here only. Shadows fall to the lower left (light from the upper right). */
 @media (max-width:767.98px){
   .ms-screen.msp{
-    --ink:#433B3B;--ink2:#69605F;--rose:#CB9A9C;--rose-l:rgba(221,171,175,.28);--rose-d:#9B656B;--note:rgba(221,171,175,.28);--note-b:#EAD6D5;
+    --ink:#6B625B;--ink2:#69605F;--rose:#CB9A9C;--rose-l:rgba(221,171,175,.28);--rose-d:#9B656B;--note:rgba(221,171,175,.28);--note-b:#EAD6D5;
     --gold:#AD8D5C;--gold-l:#DAC6A1;--paper:#FCFAF5;--card:#FFFEFB;
     position:relative;isolation:isolate;color:var(--ink)}
   /* a veil over the starry linen, so the stars stay quiet even around the title */

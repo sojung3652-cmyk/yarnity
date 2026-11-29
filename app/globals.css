@@ -6,7 +6,7 @@
      softening of the book's rendered edges */
   --book-lav:#EBBEC7; --book-lav-shade:#DBA7B1; /* the 3D book's cloth: baby pink, as the UI's signature (Kim; it was lavender) */ --book-shadow:1; --grain:.035; --book-soften:.35px;
   --book-saturate:.68; /* the whole closed book's colour strength (1 = as rendered) */
-  --bg:#F6ECEA; --surface:#FFFFFF; --ink:#3D3430; --muted:#726660; --line:#E9DFD7; --soft:#F1E8E1;
+  --bg:#F6ECEA; --surface:#FFFFFF; --ink:#6B625B; --muted:#726660; --line:#E9DFD7; --soft:#F1E8E1;
   --accent:#D8A8B2; --btn:#39322F; --on-btn:#FFFFFF;
   --dot:#D2CBC6; --dot-now:#2B2523; --dot-future:#EFEAE5; color-scheme:light;
   --sans:"Newsreader","Noto Serif KR",Georgia,"AppleMyungjo",serif;
@@ -73,7 +73,7 @@ a{color:inherit}
 .shot .cap{position:absolute;left:20px;bottom:16px;font-size:12px;color:var(--muted)}
 .hero-foot{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:22px}
 .down{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
-.tagline{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:normal;font-size:13px;font-weight:500;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:#3E3531} /* same type as the "INTELLIGENT CROCHET" captions */
+.tagline{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:normal;font-size:13px;font-weight:500;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:#6B625B} /* same type as the "INTELLIGENT CROCHET" captions */
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-block:40px 0}
 .trio div{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:18px}
 .trio .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -217,7 +217,7 @@ body:has(.hero-desk.is-overlay){overflow:hidden}
 .nav-links{gap:10px}
 .nav-label{--tilt:-1deg;--lb:#F5EDCE;--ls:#D0BC7D;display:inline-flex;padding:3px 2px;border:0;background:none;font:inherit;text-decoration:none;cursor:pointer}
 .nav-label+.nav-label{--tilt:.8deg;--lb:#F4E2E0;--ls:#D6B0AB}
-.nav-label>span{position:relative;display:inline-flex;align-items:center;height:34px;padding:0 20px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13px;font-weight:500;color:#493D39;white-space:nowrap;
+.nav-label>span{position:relative;display:inline-flex;align-items:center;height:34px;padding:0 20px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13px;font-weight:500;color:#6B625B;white-space:nowrap;
   background:repeating-linear-gradient(0deg,rgba(118,90,81,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(118,90,81,.045) 0 1px,transparent 1px 3px),var(--lb);
   box-shadow:0 1px 2px rgba(69,50,41,.14),0 5px 12px rgba(69,50,41,.07);transform:rotate(var(--tilt));transition:transform .18s ease}
 .nav-label>span::before,.nav-label>span::after{content:"";position:absolute;top:6px;bottom:6px;border-left:1.5px dashed var(--ls)}
@@ -234,7 +234,7 @@ body:has(#view-new .book-stage-space) .wrap > footer{display:none}
 .nav{position:relative;z-index:5}
 /* "만들던 도안을 저장할까요?" (BookProvider): a small paper card over a dimmed desk */
 .leave-bg{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:16px;background:rgba(57,46,42,.28)}
-.leave{width:min(100%,380px);box-sizing:border-box;padding:28px 28px 18px;border-radius:6px;background:#FAF3EB;color:#493D39;font-family:"Noto Serif KR",serif;text-align:center;
+.leave{width:min(100%,380px);box-sizing:border-box;padding:28px 28px 18px;border-radius:6px;background:#FAF3EB;color:#6B625B;font-family:"Noto Serif KR",serif;text-align:center;
   box-shadow:0 20px 50px -20px rgba(49,35,26,.5),0 0 0 1px rgba(220,187,193,.6)}
 .leave h2{margin:0 0 10px;font-size:18px;font-weight:600}
 .leave p{margin:0 0 22px;font-size:13.5px;line-height:1.6;color:#6A5C56}
@@ -268,9 +268,9 @@ body:has(#view-new .book-stage-space) .wrap > footer{display:none}
 .hero-desk.is-open .hero-copy-desk > *{pointer-events:none}
 .hero-logo{position:absolute;margin:0;line-height:0;left:12.1%;width:17.2%;top:calc(46% - 17.2cqw * 579 / 1170 / 2)}
 .hero-logo img,.hero-logo .hero-foil{width:100%;height:auto;display:block;overflow:visible}
-.hero-caption{position:absolute;left:12.1%;width:17.2%;top:calc(46% + 17.2cqw * 579 / 1170 / 2 + 8px);margin:0;text-align:center;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:normal;font-size:max(11px,.6cqw);font-weight:500;line-height:1;letter-spacing:.3em;text-transform:uppercase;color:#3E3531;padding-left:.3em;white-space:nowrap} /* centred on the logo, 8px under it; padding-left balances the trailing letter-spacing */
+.hero-caption{position:absolute;left:12.1%;width:17.2%;top:calc(46% + 17.2cqw * 579 / 1170 / 2 + 8px);margin:0;text-align:center;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:normal;font-size:max(11px,.6cqw);font-weight:500;line-height:1;letter-spacing:.3em;text-transform:uppercase;color:#6B625B;padding-left:.3em;white-space:nowrap} /* centred on the logo, 8px under it; padding-left balances the trailing letter-spacing */
 .hero-start{position:absolute;left:12.1%;width:max-content;min-width:17.2%;box-sizing:border-box;top:63%;transform:translateY(-50%);margin:0;background:none;border:0;padding:0;border:0;color:#796C67;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:italic;font-weight:500;letter-spacing:0;font-size:max(18px,1cqw);line-height:1.1;cursor:pointer;white-space:nowrap;display:flex;align-items:baseline;justify-content:space-between;gap:.6em;transition:color .2s,border-color .2s}
-.hero-start:hover{color:#3D3430} /* soft by default, darkens on hover; no underline. At least the logo's width, grows to fit the label (Kim's call) */
+.hero-start:hover{color:#6B625B} /* soft by default, darkens on hover; no underline. At least the logo's width, grows to fit the label (Kim's call) */
 .hero-start .arrow{display:inline-block;flex:none;width:1.05em;height:.53em;align-self:baseline;transition:transform .2s ease}
 .hero-start:hover .arrow{transform:translateX(4px)}
 .hero-start:focus-visible{outline:2px solid #3D3430;outline-offset:6px;border-radius:2px}
@@ -298,14 +298,14 @@ body:has(#view-new .book-stage-space) .wrap > footer{display:none}
 
 /* 사진 기록 (components/PhotoLog.tsx): a paper dialog over a dimmed desk */
 .pl-bg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(57,46,42,.32)}
-.pl{width:min(100%,640px);max-height:min(88svh,760px);overflow:auto;box-sizing:border-box;padding:22px 24px 18px;border-radius:6px;background:#FAF3EB;color:#493D39;font-family:"Noto Serif KR",serif;
+.pl{width:min(100%,640px);max-height:min(88svh,760px);overflow:auto;box-sizing:border-box;padding:22px 24px 18px;border-radius:6px;background:#FAF3EB;color:#6B625B;font-family:"Noto Serif KR",serif;
   box-shadow:0 20px 50px -20px rgba(49,35,26,.5),0 0 0 1px rgba(220,187,193,.6)}
 .pl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
 .pl-head h2{display:flex;flex-direction:column;gap:2px;margin:0;font-size:18px;font-weight:600}
 .pl-head h2 span{font-size:12.5px;font-weight:400;color:#796A64}
 .pl-x{width:36px;height:36px;border:0;border-radius:50%;background:none;font-size:22px;line-height:1;color:#6A5C56;cursor:pointer}
 .pl-x:hover{background:rgba(220,187,193,.25)}
-.pl-add{position:relative;display:flex;align-items:center;justify-content:center;height:52px;border:1.5px dashed #DCA7B1;border-radius:4px;background:#FFFBF6;font-size:14px;color:#493D39;cursor:pointer}
+.pl-add{position:relative;display:flex;align-items:center;justify-content:center;height:52px;border:1.5px dashed #DCA7B1;border-radius:4px;background:#FFFBF6;font-size:14px;color:#6B625B;cursor:pointer}
 .pl-add:hover,.pl-add:focus-visible{background:#F8EEF0;outline:none}
 .pl-add input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .pl-err{margin:8px 0 0;font-size:12.5px;color:#9E4A3F}
@@ -319,7 +319,7 @@ body:has(#view-new .book-stage-space) .wrap > footer{display:none}
 .pl-big{margin:0}
 .pl-big img{display:block;width:100%;max-height:62svh;object-fit:contain;border-radius:3px;background:#F1E8DE}
 .pl-big figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:#6A5C56;flex-wrap:wrap}
-.pl-big button{margin-left:10px;padding:6px 4px;border:0;background:none;font:inherit;font-size:13px;color:#493D39;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pl-big button{margin-left:10px;padding:6px 4px;border:0;background:none;font:inherit;font-size:13px;color:#6B625B;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .pl-big button.danger{color:#9E4A3F}
 
 /* Pages out of the book float in (Kim's pick): the sheet rises 16px into place over 0.45s while its
@@ -398,13 +398,13 @@ body:has(.hero-desk.is-open) #view-home .hero-foot{opacity:0}
 /* 완성 도안 / 따라 뜨기 on wide screens (Kim): only a ··· at the right; its menu is a small sheet of paper */
 .nav.is-sheet{display:flex;justify-content:flex-end}
 .nav-more{position:relative}
-.nav-more-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#493E3B;cursor:pointer}
+.nav-more-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#6B625B;cursor:pointer}
 .nav-more-btn svg{width:22px;height:22px}
 .nav-more-btn:hover,.nav-more-btn[aria-expanded="true"]{background:rgba(255,254,251,.7)}
 .nav-more-btn:focus-visible{outline:2px solid #493D39;outline-offset:2px}
 .nav-more-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:170px;padding:6px;border-radius:10px;background:#FFFEFB;
   box-shadow:-5px 8px 22px -10px rgba(69,56,41,.32),0 0 0 1px rgba(173,141,92,.22);animation:float-in-soft .22s var(--float-ease) both}
-.nav-more-menu button{display:block;width:100%;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:none;text-align:left;font:500 13.5px/1 "Noto Serif KR",serif;color:#433B3B;cursor:pointer}
+.nav-more-menu button{display:block;width:100%;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:none;text-align:left;font:500 13.5px/1 "Noto Serif KR",serif;color:#6B625B;cursor:pointer}
 .nav-more-menu button:hover,.nav-more-menu button:focus-visible{background:#F5E8E7;outline:none}
 /* the footer wordmark waits a moment on a fresh load: a page drawn in the browser (the glossary) is still empty at
    first, which left the footer just under the nav for an instant - read as an after-image of the logo (Kim) */
@@ -430,7 +430,7 @@ body:has(.hero-desk.is-overlay) .wrap > footer{display:none}
 /* popups (Kim: the site's own labels): a plain linen card; its choices are the book's cloth labels */
 .leave{background:repeating-linear-gradient(0deg,rgba(148,120,93,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,120,93,.04) 0 1px,transparent 1px 3px),#F5EFE3;
   border:1px solid #E5DAC8;border-radius:3px;box-shadow:-4px 10px 26px -10px rgba(59,42,35,.4)}
-.leave h2{color:#3D3430}
+.leave h2{color:#6B625B}
 .leave-btns{align-items:center;gap:4px}
 .leave-btns .cloth-label{width:100%}.leave-btns .cloth-face{width:100%;justify-content:center;font-size:14px}
 /* 고치기 straight into the 3D: the book underneath stays out of sight (lib/edit3d) */

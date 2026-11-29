@@ -46,14 +46,14 @@
    Each page box is a size container: positions in % of the page, type in cqw (page width). --k converts
    screen px to page px (the WebGL book lays a 720px-wide box on a page that may be ~540px on screen), so
    max(..., 13px * --k) keeps body text at least 13 screen px. */
-.pg-page{position:relative;width:100%;height:100%;container-type:size;color:#493D39;font-family:"Newsreader","Noto Serif KR",Georgia,serif;text-align:center;overflow:hidden} /* the motif is cut by the page edge */
+.pg-page{position:relative;width:100%;height:100%;container-type:size;color:#6B625B;font-family:"Newsreader","Noto Serif KR",Georgia,serif;text-align:center;overflow:hidden} /* the motif is cut by the page edge */
 .pg-page p{margin:0}
 .pg-logo{position:absolute;left:28%;width:44%;top:21%;margin:0;line-height:0}
 .pg-logo .pg-foil{width:100%;height:auto;display:block;overflow:visible}
-.pg-cap{position:absolute;left:0;right:0;top:calc(21% + 44cqw * 579 / 1170 + 12px * var(--k,1));font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:normal;font-size:max(1.65cqw,calc(9.5px * var(--k,1)));font-weight:500;line-height:1;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:#3E3531}
+.pg-cap{position:absolute;left:0;right:0;top:calc(21% + 44cqw * 579 / 1170 + 12px * var(--k,1));font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:normal;font-size:max(1.65cqw,calc(9.5px * var(--k,1)));font-weight:500;line-height:1;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:#6B625B}
 .pg-rule{position:absolute;left:calc(50% - 3.5cqw);width:7cqw;top:50.5%;border-top:1px solid rgba(110,94,88,.45)}
 .pg-tag{position:absolute;left:0;right:0;top:57%;transform:translateY(-50%);font-style:italic;font-size:max(2.9cqw,calc(14px * var(--k,1)));color:#6E5E58}
-.pg-ko{position:absolute;left:0;right:0;top:64.6%;transform:translateY(-50%);font-family:"Noto Serif KR",serif;font-size:max(2.35cqw,calc(13.5px * var(--k,1)));line-height:1.8;color:#594A45}
+.pg-ko{position:absolute;left:0;right:0;top:64.6%;transform:translateY(-50%);font-family:"Noto Serif KR",serif;font-size:max(2.35cqw,calc(13.5px * var(--k,1)));line-height:1.8;color:#7A7068}
 /* ornament: the logo's yarn ball (mask of logo-mark.svg: ball centre (1081, 489), radius 87 in its 1170 x 579
    units) between two hairlines; centred, ~11% from the bottom */
 .pg-orn{position:absolute;left:0;right:0;bottom:11%;display:flex;align-items:center;justify-content:center;gap:calc(12px * var(--k,1))}
@@ -64,12 +64,12 @@
 /* right page */
 /* right page: two text links between three hairlines, where the buttons were */
 .pg-actions{position:absolute;left:14%;width:72%;top:33%;display:flex;flex-direction:column;gap:calc(22px * var(--k,1))}
-.pg-link{display:flex;align-items:center;justify-content:space-between;gap:calc(14px * var(--k,1));min-height:calc(56px * var(--k,1));box-sizing:border-box;padding:calc(20px * var(--k,1)) 0;border-top:1px solid #DCCFC4;text-decoration:none;color:#493D39;text-align:left}
+.pg-link{display:flex;align-items:center;justify-content:space-between;gap:calc(14px * var(--k,1));min-height:calc(56px * var(--k,1));box-sizing:border-box;padding:calc(20px * var(--k,1)) 0;border-top:1px solid #DCCFC4;text-decoration:none;color:#6B625B;text-align:left}
 .pg-link-text{display:flex;flex-direction:column;gap:calc(5px * var(--k,1));min-width:0}
 .pg-link-title{align-self:flex-start;font-family:"Noto Serif KR",serif;font-weight:500;font-size:max(3cqw,calc(16px * var(--k,1)));line-height:1.3;
   background:linear-gradient(currentColor,currentColor) 0 100% / 0 1px no-repeat;transition:background-size .3s ease}
 .pg-link-desc{font-family:"Noto Serif KR",serif;font-size:calc(12px * var(--k,1));color:#9F8F87;line-height:1.45} /* the book pages' help-text size (newbook.css --nb-help) */
-.pg-link-end{flex:none;font-family:var(--font-cormorant),"Cormorant Garamond","Noto Serif KR",serif;font-style:italic;font-weight:500;font-size:calc(15px * var(--k,1));color:#6C5351;transition:transform .2s ease}
+.pg-link-end{flex:none;font-family:var(--font-cormorant),"Cormorant Garamond","Noto Serif KR",serif;font-style:italic;font-weight:500;font-size:calc(15px * var(--k,1));color:#7A7068;transition:transform .2s ease}
 .pg-link:hover .pg-link-title,.pg-link:focus-visible .pg-link-title{background-size:100% 1px}
 .pg-link:hover .pg-link-end,.pg-link:focus-visible .pg-link-end{transform:translateX(3px)}
 .pg-link:focus-visible{outline:2px solid #493D39;outline-offset:4px;border-radius:2px}

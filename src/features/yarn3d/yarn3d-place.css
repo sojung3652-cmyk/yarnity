@@ -21,7 +21,7 @@ html body .mbz-3d .cloth-label{min-height:36px;position:relative;inset:auto;marg
 /* no fade at the 3D's edges (Kim: 모서리 페이드 없애) */
 /* three small tools on the page's left edge (nearer, further, the first angle): square tiles as on the right page */
 .y3-page-tools{position:absolute;left:-8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
-.y3-page-tools button{width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;border-radius:5px;background:#FFFDF8;color:#5D534E;cursor:pointer;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5}
+.y3-page-tools button{width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;border-radius:5px;background:#FFFDF8;color:#7A7068;cursor:pointer;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #CCBFB5}
 .y3-page-tools button:hover{box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1px #B3A398}
 .y3-page-tools button:focus-visible{outline:2px solid #493D39;outline-offset:2px}
 /* the pattern's size in one line under the 3D */
@@ -34,7 +34,7 @@ html body .mbz-3d .cloth-label{min-height:36px;position:relative;inset:auto;marg
 .y3-page-nogl{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;font-size:13px;line-height:1.6;color:#8B7D77;text-align:center}
 
 /* 생성 중: a quiet note while a shape is made (Kim) - on the woven label, a thread turning beside it */
-.yw-busy,.y3-busy{position:absolute;left:50%;top:50%;z-index:4;display:flex;align-items:center;gap:9px;margin:0;padding:8px 18px;translate:-50% -50%;border-radius:2px;background:var(--weave,none),#F5EFE3;box-shadow:0 1px 2px rgba(69,50,41,.16),0 4px 10px rgba(69,50,41,.1);font:500 13px "Noto Serif KR",serif;color:#493D39;pointer-events:none;animation:y-busy-in .3s ease both}
+.yw-busy,.y3-busy{position:absolute;left:50%;top:50%;z-index:4;display:flex;align-items:center;gap:9px;margin:0;padding:8px 18px;translate:-50% -50%;border-radius:2px;background:var(--weave,none),#F5EFE3;box-shadow:0 1px 2px rgba(69,50,41,.16),0 4px 10px rgba(69,50,41,.1);font:500 13px "Noto Serif KR",serif;color:#6B625B;pointer-events:none;animation:y-busy-in .3s ease both}
 .yw-busy i,.y3-busy i{width:14px;height:14px;border-radius:50%;border:2px solid #CCBFB5;border-top-color:#8B827A;animation:y-busy-spin 1s linear infinite}
 @keyframes y-busy-spin{to{transform:rotate(360deg)}}
 @keyframes y-busy-in{from{opacity:0}to{opacity:1}}

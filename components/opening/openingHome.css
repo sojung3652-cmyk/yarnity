@@ -1,5 +1,5 @@
 /* The web's opening + home on one screen (Kim's web-flow reference.html, as given; scoped to .oh). */
-.oh{--ivory:#F6F0E5;--paper:#FCFAF5;--ink:#332C2C;--ink2:#69605F;--gold:#AD8D5C;--gold-l:#DAC6A1;--rose:#CB9A9C;--rose-l:rgba(221,171,175,.28);--rose-d:#9B656B;
+.oh{--ivory:#F6F0E5;--paper:#FCFAF5;--ink:#6B625B;--ink2:#69605F;--gold:#AD8D5C;--gold-l:#DAC6A1;--rose:#CB9A9C;--rose-l:rgba(221,171,175,.28);--rose-d:#9B656B;
   --serif:"Noto Serif KR","Apple SD Gothic Neo",serif;--sans:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;--latin:var(--font-cormorant),"Cormorant Garamond",Georgia,serif;
   position:fixed;inset:0;z-index:120;overflow:hidden;background:var(--ivory);color:var(--ink);font-family:var(--sans)}
 .oh *,.oh *::before,.oh *::after{box-sizing:border-box}

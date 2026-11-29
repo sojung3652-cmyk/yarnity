@@ -7,7 +7,7 @@
 .sc-text h3 small{font-size:12px;font-weight:500;color:#D17486}
 .sc-text p{margin:0;font-size:13.5px;line-height:1.6;color:#6D5F59}
 .sc-go{margin-top:8px;padding:0;border:0;background:none;font:inherit;font-size:12.5px;color:#8B7E78;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.sc-go:hover{color:#493D39}
+.sc-go:hover{color:#6B625B}
 .sc-pic{height:170px;border:1px solid rgba(109,95,89,.2);border-radius:6px;background:rgba(255,255,255,.45);overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
 .sc-pic canvas{width:100%;height:100%;display:block}
 .sc-pic-3d{background:#26221F}
@@ -21,7 +21,7 @@
 /* which of the two views: 단 목록 | 단계 카드 */
 .sc-seg{display:inline-flex;border:1px solid rgba(109,95,89,.35);border-radius:6px;overflow:hidden}
 .sc-seg button{border:0;background:none;font:inherit;font-size:13px;padding:6px 14px;color:#6D5F59;cursor:pointer}
-.sc-seg button[aria-checked="true"]{background:rgba(237,194,202,.45);color:#493D39;font-weight:600}
+.sc-seg button[aria-checked="true"]{background:rgba(237,194,202,.45);color:#6B625B;font-weight:600}
 .sc-credit{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:#8B7E78}
 .sc-tip{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:#6D5F59}
 @media (max-width:767.98px){

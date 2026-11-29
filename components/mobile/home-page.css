@@ -31,7 +31,7 @@
   body .pg-actions .pg-link-text{gap:0;text-align:left}
   body .pg-link-title{font-family:"Noto Serif KR",serif;font-weight:600;font-size:max(calc(10px * var(--k,1)),calc(14 * var(--u)));line-height:1.35}
   body .pg-actions .pg-link-desc{display:block;margin-top:calc(2 * var(--u));font-family:"Noto Sans KR",system-ui,sans-serif;font-size:max(calc(10px * var(--k,1)),calc(10 * var(--u)));line-height:1.45;color:#796C65}
-  body .pg-link-end{flex:none;white-space:nowrap;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:max(calc(10px * var(--k,1)),calc(13 * var(--u)));color:#594A3F}
+  body .pg-link-end{flex:none;white-space:nowrap;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:max(calc(10px * var(--k,1)),calc(13 * var(--u)));color:#7A7068}
   /* the two choices under 도안 만들기, in the same type a little smaller */
   body .pg-choose{gap:calc(10 * var(--u));margin:calc(-4 * var(--u)) 0 0 calc(18 * var(--u))}
   body .pg-actions .pg-link.pg-link-sub{padding:calc((3 + 8) * var(--u)) calc((4 + 12) * var(--u))}

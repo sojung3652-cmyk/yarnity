@@ -73,7 +73,7 @@ export function drawMap(cv: HTMLCanvasElement, pp: Plan, shape: Shape, upto: num
   // 표기 (Kim): the rounds' numbers out along where every round starts, the start marked with the way the work goes
   if (ds.length) {
     const fam = getComputedStyle(document.body).fontFamily || "serif", fs = W < 430 ? 9.5 : 11, step = ds.length > 14 ? 2 : 1;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#5B4B45";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#7A7068";
     ds.forEach((d, i) => { if (i % step && i !== ds.length - 1) return; const [x, y] = at(d.r, 0); ctx.font = `${stateOf(d.r) === "now" ? "600 " : ""}${fs}px ${fam}`; ctx.globalAlpha = stateOf(d.r) === "future" ? .5 : .9; ctx.fillText(String(d.r), cx + x * sc, cy + y * sc); });
     ctx.globalAlpha = 1;
     const last = ds[ds.length - 1], [x0, y0] = at(last.r, 0), [x1, y1] = at(last.r, .03), ox = cx + x0 * sc, oy = cy + y0 * sc, k = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / k, uy = (y1 - y0) / k, o = outward(last.r, 0), nx = Math.sin(o), ny = -Math.cos(o), bx = ox + nx * 20, by = oy + ny * 20;
@@ -456,7 +456,7 @@ function drawCoaster(cv: HTMLCanvasElement, p: Project, pp: Plan) {
   });
   // the rounds' numbers at their first stitch, the one being made in bold; its count under the chart
   const fam = getComputedStyle(document.body).fontFamily || "serif", fs = W < 430 ? 9.5 : 11;
-  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#5B4B45";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#7A7068";
   cp.rounds.forEach((r, i) => { if (r.rows || (cp.rounds.length > 12 && i % 2 && i !== cur)) return; const q = r.pts[0], k = Math.hypot(q.x, q.y) || 1, o = 9 / sc; ctx.font = `${i === cur ? "600 " : ""}${fs}px ${fam}`; ctx.globalAlpha = i > cur ? .5 : .9; ctx.fillText(String(r.no), X(q.x + q.x / k * o), Y(q.y + q.y / k * o)); });
   ctx.globalAlpha = .9; ctx.textAlign = "left"; ctx.font = `${fs}px ${fam}`;
   const now = cp.rounds[cur]; ctx.fillText(`${now.label ?? `${now.no}단`} (총 ${now.n}코)`, 10, H - 14); ctx.globalAlpha = 1;

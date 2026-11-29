@@ -18,5 +18,5 @@
   .mfh-prog{display:block;width:150px;height:2px;margin:3px 0 4px;background:rgba(176,114,127,.16)}
   .mfh-prog i{display:block;height:100%;background:#B0727F}
   .mfh-line:focus-visible{outline:2px solid #8D837A;outline-offset:2px}
-  .mfh-line:active b{color:#5D554F}
+  .mfh-line:active b{color:#7A7068}
 }

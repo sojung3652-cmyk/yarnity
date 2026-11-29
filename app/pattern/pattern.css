@@ -1,7 +1,7 @@
 /* 도안 as a printed pattern sheet: one sheet of cream paper on the desk, drafted in thin warm-brown ink.
    Type: Noto Serif KR for the text, Cormorant for the small English lines and the numbers that are
    ornaments (section numbers, the gauge). Printing (@media print) leaves the sheet alone on white. */
-.ps-main{--ps-ink:#493D39;--ps-soft:#796A64;--ps-rule:#D8CBBF;--ps-hair:#E7DDD3;--ps-paper:#FAF3EB;--ps-lav:#EDC2CA;padding-bottom:64px}
+.ps-main{--ps-ink:#6B625B;--ps-soft:#796A64;--ps-rule:#D8CBBF;--ps-hair:#E7DDD3;--ps-paper:#FAF3EB;--ps-lav:#EDC2CA;padding-bottom:64px}
 .ps-actions{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;max-width:860px;margin:28px auto 16px}
 .ps-btns{display:flex;gap:8px;flex-wrap:wrap}
 
@@ -50,8 +50,8 @@
 /* the rows' words either way (Kim: 한국식 표기로도 보기): a joined choice at the right, and what the marks mean */
 .ps-style{display:flex;justify-content:flex-end;margin:0 0 10px}
 .ps-seg{display:inline-flex;border-radius:6px;box-shadow:inset 0 0 0 1px #CCBFB5;overflow:hidden}
-.ps-seg button{height:28px;padding:0 12px;border:0;background:#FFFDF8;font:inherit;font-size:13px;color:#5D554F;cursor:pointer}
-.ps-seg button[aria-checked="true"]{background:rgba(221,171,175,.35);color:#39322E;font-weight:600}
+.ps-seg button{height:28px;padding:0 12px;border:0;background:#FFFDF8;font:inherit;font-size:13px;color:#7A7068;cursor:pointer}
+.ps-seg button[aria-checked="true"]{background:rgba(221,171,175,.35);color:#6B625B;font-weight:600}
 .ps-seg button:focus-visible{outline:2px solid #493D39;outline-offset:-2px}
 .ps-legend{margin:0 0 16px;font-size:12.5px;line-height:1.65;color:var(--ps-soft)}
 .ps-part+.ps-part{margin-top:30px}
@@ -106,7 +106,7 @@
 .ps-btns{align-items:center;gap:14px}
 .ps-label{--tilt:-1deg;display:inline-flex;padding:3px 2px;border:0;background:none;font:inherit;text-decoration:none;cursor:pointer}
 .ps-label:nth-child(2){--tilt:.8deg}
-.ps-label>span{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 22px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13px;font-weight:500;color:#493D39;white-space:nowrap;
+.ps-label>span{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 22px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13px;font-weight:500;color:#6B625B;white-space:nowrap;
   background:repeating-linear-gradient(0deg,rgba(148,120,93,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,120,93,.045) 0 1px,transparent 1px 3px),#F5EFE3;
   box-shadow:0 1px 2px rgba(69,50,41,.16),0 4px 10px rgba(69,50,41,.08);transform:rotate(var(--tilt));transition:transform .18s ease}
 .ps-label>span::before,.ps-label>span::after{content:"";position:absolute;top:6px;bottom:6px;border-left:1.5px dashed #EBBFC7}
@@ -121,7 +121,7 @@
 /* 완성 도안 보기 on wide screens (Kim): rose pink, ivory and gold, readability first - this page only (printing
    keeps the sheet on white). A veil over the starry linen; the sheet is the paper, its shadow to the lower left. */
 @media screen and (min-width:768px){
-  .ps-main{--ink:#433B3B;--ink2:#69605F;--rose:#CB9A9C;--rose-l:rgba(221,171,175,.28);--rose-d:#9B656B;--note:rgba(221,171,175,.28);--note-b:#EAD6D5;--gold:#AD8D5C;--gold-l:#DAC6A1;--card:#FFFEFB;
+  .ps-main{--ink:#6B625B;--ink2:#69605F;--rose:#CB9A9C;--rose-l:rgba(221,171,175,.28);--rose-d:#9B656B;--note:rgba(221,171,175,.28);--note-b:#EAD6D5;--gold:#AD8D5C;--gold-l:#DAC6A1;--card:#FFFEFB;
     --ps-ink:var(--ink);--ps-soft:var(--ink2);--ps-rule:var(--gold-l);--ps-hair:rgba(173,141,92,.18);--ps-paper:#FCFAF5;--ps-lav:var(--note-b);
     position:relative;isolation:isolate}
   .ps-main::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(247,242,233,.55);pointer-events:none}
@@ -165,5 +165,5 @@
 @keyframes ps-making{from{opacity:.45}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ps-making{animation:none}}
 /* 여러 사이즈 한 번에 (Kim): the size picked in bold, the others lighter */
-.ps-sizes .ps-size{font-weight:700;color:#39322E}
+.ps-sizes .ps-size{font-weight:700;color:#6B625B}
 .ps-sizes .ps-size-other{color:#897A73}

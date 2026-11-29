@@ -1,6 +1,6 @@
 /* 내 작품 (나의 도안집): the book pages' type and spacing (small type, room, hairlines). The works stand as books
    on shelves; a book opens a popup. Light from the upper right: every shadow falls to the lower left. */
-.mine{--m-label:#8B7B73;--m-help:#9F8F87;--m-line:#E5DAD0;--m-ink:#493D39;--m-accent:#6C5351;color:var(--m-ink);padding-bottom:80px}
+.mine{--m-label:#8B7B73;--m-help:#9F8F87;--m-line:#E5DAD0;--m-ink:#6B625B;--m-accent:#7A7068;color:var(--m-ink);padding-bottom:80px}
 .mine-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 26px}
 .mine-head h1{margin:0;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-weight:500;font-size:28px;letter-spacing:0}
 .mine-link{border:0;background:none;padding:6px 0;font:inherit;font-size:13px;color:var(--m-accent);text-decoration:none;cursor:pointer}
@@ -50,8 +50,8 @@
   .mine .mm-icon{display:block;width:58px;height:58px;line-height:0}
   .mine .mm-icon svg{width:100%;height:100%;stroke-width:1.4;filter:drop-shadow(-.5px .8px 0 rgba(255,250,236,.55))}
   .mine .mm-plate{max-width:100%;box-sizing:border-box;padding:3px 10px;border:1px solid rgba(165,130,64,.65);border-radius:1px;background:#FBF6ED;
-    font-family:"Noto Serif KR",serif;font-weight:600;font-size:12.5px;line-height:1.3;color:#4A3F3B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:-1px 1px 2px rgba(69,48,35,.15)}
-  .mine .mm-tag{position:absolute;left:16px;top:10px;padding:2px 8px;border-radius:99px;background:#FBF6ED;font-size:11.5px;line-height:1.4;color:#594A3F;box-shadow:0 0 0 1px rgba(165,130,64,.25)}
+    font-family:"Noto Serif KR",serif;font-weight:600;font-size:12.5px;line-height:1.3;color:#6B625B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:-1px 1px 2px rgba(69,48,35,.15)}
+  .mine .mm-tag{position:absolute;left:16px;top:10px;padding:2px 8px;border-radius:99px;background:#FBF6ED;font-size:11.5px;line-height:1.4;color:#7A7068;box-shadow:0 0 0 1px rgba(165,130,64,.25)}
   .mine .mm-tag.is-going{background:#F4EEE0;color:#785F3D;box-shadow:0 0 0 1px rgba(173,141,92,.38)} /* 뜨는 중: ivory and gold, with the cloth (Kim) */
   .mine .mm-bar{display:block;height:3px;border-radius:2px;background:rgba(173,141,92,.18);overflow:hidden}
   .mine .mm-bar i{display:block;height:100%;border-radius:2px;background:#CB9A9C}
@@ -74,7 +74,7 @@
   .bk-empty .bk-shelf{align-self:stretch;margin:0 -14px 30px}
   .bk-empty p{margin:0 0 16px;font-size:15px;color:#6A5D56}
   .bk-new{display:inline-flex;padding:3px 2px;border:0;background:none;font:inherit;cursor:pointer}
-  .bk-new>span{position:relative;display:inline-flex;align-items:center;height:40px;padding:0 26px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13.5px;font-weight:500;color:#493D39;
+  .bk-new>span{position:relative;display:inline-flex;align-items:center;height:40px;padding:0 26px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13.5px;font-weight:500;color:#6B625B;
     background:repeating-linear-gradient(0deg,rgba(118,90,81,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(118,90,81,.045) 0 1px,transparent 1px 3px),#F5EDCE;
     box-shadow:0 1px 2px rgba(109,90,53,.25),-3px 5px 10px -4px rgba(69,48,35,.35);transform:rotate(-1deg)}
   .bk-new>span::before,.bk-new>span::after{content:"";position:absolute;top:7px;bottom:7px;border-left:1.5px dashed #D0BC7D}
@@ -82,7 +82,7 @@
 
   /* the popup */
   .bk-dim{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(59,42,35,.3);animation:bk-fade .18s ease}
-  .bk-pop{position:relative;width:min(620px,100%);max-height:calc(100vh - 48px);overflow-y:auto;box-sizing:border-box;padding:30px 34px 28px;border-radius:6px;background:#FBF6F0;color:#493D39;
+  .bk-pop{position:relative;width:min(620px,100%);max-height:calc(100vh - 48px);overflow-y:auto;box-sizing:border-box;padding:30px 34px 28px;border-radius:6px;background:#FBF6F0;color:#6B625B;
     box-shadow:-18px 24px 50px -10px rgba(59,42,35,.45),0 0 0 1px rgba(165,130,64,.18);animation:bk-in .18s ease}
   .bk-x{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:#6A5D56;cursor:pointer}
   .bk-x svg{width:14px;height:14px}
@@ -98,11 +98,11 @@
   .bk-face button:focus-visible{outline:2px solid #493D39;outline-offset:2px}
   .bk-pop-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-right:20px}
   .bk-pop-kind{margin:0;font-size:12.5px;color:#6A5D56}
-  .bk-pop-tag{display:inline-block;padding:1px 8px;border-radius:99px;background:#FBF6ED;box-shadow:0 0 0 1px rgba(165,130,64,.25);font-size:11.5px;color:#594A3F}
+  .bk-pop-tag{display:inline-block;padding:1px 8px;border-radius:99px;background:#FBF6ED;box-shadow:0 0 0 1px rgba(165,130,64,.25);font-size:11.5px;color:#7A7068}
   .bk-pop-tag.is-going{background:#FBE8EC;color:#76414C;box-shadow:none}
   .bk-pop-text h2{margin:2px 0 0;font-family:"Noto Serif KR",serif;font-weight:700;font-size:24px;line-height:1.3;overflow-wrap:anywhere}
-  .bk-rename{height:40px;border:0;border-bottom:1.5px solid var(--m-accent);background:none;font:700 22px "Noto Serif KR",serif;color:#493D39;outline:none;padding:0 2px}
-  .bk-pop-where{margin:0;font-size:14.5px;color:#594A45}
+  .bk-rename{height:40px;border:0;border-bottom:1.5px solid var(--m-accent);background:none;font:700 22px "Noto Serif KR",serif;color:#6B625B;outline:none;padding:0 2px}
+  .bk-pop-where{margin:0;font-size:14.5px;color:#7A7068}
   .bk-pop-text .mm-bar{margin:4px 0 6px}
   .bk-info{margin:8px 0 0;padding:0}
   .bk-info div{display:flex;gap:14px;align-items:baseline;padding:9px 0;border-top:1px solid #ECE2DB;font-size:13.5px}
@@ -114,7 +114,7 @@
   /* Girl's Diary: the two patches, then the lace tag in the room left (up to 300px) */
   .bk-pop-btns .dpatch{flex:none}
   .bk-pop-btns .bk-lace{flex:1 1 0;width:auto;min-width:0;max-width:300px}  .bk-label{display:inline-flex;flex:none;padding:0;border:0;background:none;font:inherit;text-decoration:none;cursor:pointer}
-  .bk-label>span{position:relative;display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13.5px;font-weight:500;color:#493D39;white-space:nowrap;
+  .bk-label>span{position:relative;display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:2px;font-family:"Noto Serif KR",serif;font-size:13.5px;font-weight:500;color:#6B625B;white-space:nowrap;
     background:repeating-linear-gradient(0deg,rgba(118,90,81,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(118,90,81,.045) 0 1px,transparent 1px 3px),var(--lb);
     box-shadow:0 1px 2px rgba(109,90,53,.25),-3px 4px 8px -4px rgba(69,48,35,.35)}
   .bk-label>span::before,.bk-label>span::after{content:"";position:absolute;top:8px;bottom:8px;border-left:1.5px dashed var(--ls)}
@@ -124,7 +124,7 @@
   .bk-label:hover>span{transform:translateY(-1px)}
   .bk-label:focus-visible{outline:none}.bk-label:focus-visible>span{outline:2px solid #493D39;outline-offset:3px}
   .bk-ribbon{flex:1;min-width:0;display:flex;padding:0;border:0;background:none;font:inherit;cursor:pointer;filter:drop-shadow(-3px 4px 4px rgba(69,48,35,.28))}
-  .bk-ribbon>span{position:relative;flex:1;display:flex;align-items:center;justify-content:center;height:44px;padding:0 22px;font-family:"Noto Serif KR",serif;font-weight:700;font-size:15.5px;color:#493D39;white-space:nowrap;
+  .bk-ribbon>span{position:relative;flex:1;display:flex;align-items:center;justify-content:center;height:44px;padding:0 22px;font-family:"Noto Serif KR",serif;font-weight:700;font-size:15.5px;color:#6B625B;white-space:nowrap;
     background:repeating-linear-gradient(0deg,rgba(105,63,71,.06) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(105,63,71,.05) 0 1px,transparent 1px 3px),#F7D9DF;
     clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%)}
   .bk-ribbon>span::before{content:"";position:absolute;inset:6px 20px;border-top:1.5px dashed rgba(250,243,235,.95);border-bottom:1.5px dashed rgba(250,243,235,.95)}
@@ -137,12 +137,12 @@
   .bk-more-btn:hover,.bk-more-btn[aria-expanded="true"]{background:rgba(108,83,81,.08)}
   .bk-more-btn:focus-visible{outline:2px solid #493D39;outline-offset:2px}
   .bk-more-menu{position:absolute;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;min-width:168px;padding:6px;border-radius:10px;background:#FFFDF8;box-shadow:-4px 8px 22px rgba(59,42,35,.2)}
-  .bk-more-menu button{min-height:40px;padding:0 12px;border:0;border-radius:6px;background:none;font:inherit;font-size:13.5px;color:#493D39;text-align:left;cursor:pointer}
+  .bk-more-menu button{min-height:40px;padding:0 12px;border:0;border-radius:6px;background:none;font:inherit;font-size:13.5px;color:#6B625B;text-align:left;cursor:pointer}
   .bk-more-menu button:hover,.bk-more-menu button:focus-visible{background:#F5EEE7;outline:none}
   .bk-more-menu .danger{color:#9E4E43}
   .bk-menu{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:20px;padding-top:14px;border-top:1px solid #ECE2DB}
   .bk-menu button,.bk-ask button{padding:4px 0;border:0;background:none;font:inherit;font-size:12.5px;color:#6A5D56;text-decoration:underline;text-decoration-color:rgba(106,93,86,.4);text-underline-offset:3px;cursor:pointer}
-  .bk-menu button:hover,.bk-ask button:hover{color:#493D39;text-decoration-color:currentColor}
+  .bk-menu button:hover,.bk-ask button:hover{color:#6B625B;text-decoration-color:currentColor}
   .bk-menu .danger,.bk-ask .danger{color:#9E4E43}
   .bk-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:20px 0 0;padding-top:14px;border-top:1px solid #ECE2DB;font-size:13.5px}
   .bk-ask span{font-size:12px;color:#6A5D56}
@@ -184,8 +184,8 @@ html body .mine-title{line-height:0}
 html body .mine-logo{display:block;width:auto;height:52px}
 /* wide screens (Kim: the small grey words were hard to read on the linen): darker ink, a size up */
 @media (min-width:768px){
-  .mine{--m-label:#594E49;--m-help:#6D625D;--m-accent:#583F3D}
-  html body .mine-count{font-size:13.5px;color:#594E49}
+  .mine{--m-label:#7A7068;--m-help:#6D625D;--m-accent:#7A7068}
+  html body .mine-count{font-size:13.5px;color:#7A7068}
   .mine-tab,.mine-sort,.mine-link{font-size:14px}
   .mine-tab span{font-size:12px}
   .mine-find{border-color:#CCBBAD;color:#6D625D}

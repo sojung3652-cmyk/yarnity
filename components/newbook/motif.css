@@ -1,6 +1,6 @@
 /* 칸으로 그리기 (Kim's 시안 - 웹): the site's own look - ivory paper, dusty rose, gold, serif; shadows fall to the
    lower left; square-cornered buttons (no pills), no emoji. Over the whole work screen while it is open. */
-.mg{position:fixed;inset:0;z-index:455;display:grid;grid-template-rows:auto 1fr auto;background:#FBF6EF;color:#39322E;font-family:var(--serif);
+.mg{position:fixed;inset:0;z-index:455;display:grid;grid-template-rows:auto 1fr auto;background:#FBF6EF;color:#6B625B;font-family:var(--serif);
   background-image:linear-gradient(rgba(255,253,248,.5),rgba(255,253,248,.5))}
 .mg button{font:inherit;color:inherit}
 .mg-top{display:flex;align-items:center;gap:12px;padding:12px 22px;border-bottom:1px solid #E5DACF;background:#FFFDF8}
@@ -24,7 +24,7 @@
 
 .mg-body{display:grid;grid-template-columns:78px minmax(0,1fr) 312px;min-height:0}
 .mg-tools{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:14px 8px;border-right:1px solid #E5DACF;background:#FFFDF8}
-.mg-tools > button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border:0;border-radius:4px;background:none;font-size:11.5px;color:#493D39;cursor:pointer}
+.mg-tools > button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border:0;border-radius:4px;background:none;font-size:11.5px;color:#6B625B;cursor:pointer}
 .mg-tools > button:hover{background:rgba(221,171,175,.14)}
 .mg-tools > button[aria-pressed="true"]{background:#F5E3E2;box-shadow:-2px 3px 6px -5px rgba(69,50,32,.45),inset 0 0 0 1.5px #A29A93;font-weight:600}
 .mg-sep{display:block;height:1px;margin:6px 4px;background:#E0D5CA}
@@ -52,16 +52,16 @@
 .mg-dot[aria-checked="true"]{box-shadow:0 0 0 2px #FFFDF8,0 0 0 3.5px #8B6064}
 .mg-colname{display:flex;flex-direction:column;min-width:0;line-height:1.2}
 .mg-colname small{font-size:10.5px;color:#8A7D76}
-.mg-colname input{width:100%;min-width:0;padding:1px 0;border:0;border-bottom:1px dashed transparent;background:none;font:inherit;font-size:13.5px;color:#39322E}
+.mg-colname input{width:100%;min-width:0;padding:1px 0;border:0;border-bottom:1px dashed transparent;background:none;font:inherit;font-size:13.5px;color:#6B625B}
 .mg-colname input:hover,.mg-colname input:focus{border-bottom-color:#CCBFB5;outline:none}
 .mg-n{display:flex;flex-direction:column;align-items:flex-end;font-size:12.5px;line-height:1.2;white-space:nowrap}
 .mg-n small{font-size:10.5px;color:#8A7D76}
 .mg-change{position:relative;font-size:11.5px;color:#6A5C56;text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap}
 .mg-change input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .mg-del{display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:3px;background:none;color:#8A7D76;cursor:pointer}
-.mg-del:hover{background:rgba(221,171,175,.2);color:#39322E}
+.mg-del:hover{background:rgba(221,171,175,.2);color:#6B625B}
 .mg-add{width:100%;margin-top:6px;min-height:34px;border:1px dashed #C8B8A9;border-radius:4px;background:none;font-size:13px;color:#6A5C56;cursor:pointer}
-.mg-add:hover{border-color:#A29A93;color:#39322E}
+.mg-add:hover{border-color:#A29A93;color:#6B625B}
 .mg-segrow{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px;margin:6px 0}
 .mg-segrow > span{font-size:12.5px;color:#6A5C56}
 .mg-seg{display:flex;flex-wrap:wrap}
@@ -80,7 +80,7 @@
 .mg-seq em{font-style:normal;font-weight:600;white-space:nowrap}
 .mg-chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border-radius:3px;background:#FBF6EF;box-shadow:inset 0 0 0 1px #E0D5CA;font-size:12.5px;white-space:nowrap}
 .mg-chip i{width:10px;height:10px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(59,40,31,.2)}
-.mg-sum{font-size:12.5px;color:#493D39;white-space:nowrap}
+.mg-sum{font-size:12.5px;color:#6B625B;white-space:nowrap}
 .mg-sum i{margin:0 8px;font-style:normal;color:#CCBFB5}
 
 /* 무늬 탭: the two ways, side by side over the tiles */
@@ -117,7 +117,7 @@
 .mgp-ink small{font-size:11px;color:#8A7D76}
 .mgp-tabs{display:flex;margin:0 10px;border-bottom:1px solid #E5DACF;flex:none}
 .mgp-tabs button{flex:1;padding:8px 0 7px;border:0;background:none;font-size:12.5px;color:#6A5C56;cursor:pointer}
-.mgp-tabs button[aria-selected="true"]{color:#39322E;font-weight:600;box-shadow:inset 0 -2px 0 #8B6064}
+.mgp-tabs button[aria-selected="true"]{color:#6B625B;font-weight:600;box-shadow:inset 0 -2px 0 #8B6064}
 .mgp-pane{overflow:auto;padding:10px 12px 12px;min-height:0}
 .mgp-pane h3{margin:0 0 6px;font-family:"Newsreader",Georgia,serif;font-size:10.5px;font-weight:600;letter-spacing:.16em;color:#B6944D}
 .mgp-pane .mgp-h{margin-top:12px}
@@ -129,15 +129,15 @@
 .mg-phone .mg-segrow{grid-template-columns:30px minmax(0,1fr)}
 .mg-phone .mg-seg button{min-width:40px;height:30px;padding:0 6px;font-size:12px}
 /* 샘플: pictures and repeats as small tiles, then the engine's charts as a list */
-.mg-libh{margin:10px 0 4px;font-size:12px;font-weight:600;color:#39322E}
+.mg-libh{margin:10px 0 4px;font-size:12px;font-weight:600;color:#6B625B}
 .mg-libh:first-child{margin-top:0}
 .mg-libh small{margin-left:6px;font-weight:400;color:#8A7D76}
 .mg-libgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .mg .mg-libgrid button{flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:12px;text-align:center}
 /* 반복 단위 크기: square steppers */
-.mg-unit{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#39322E}
+.mg-unit{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#6B625B}
 .mg-step{display:inline-flex;align-items:center;box-shadow:inset 0 0 0 1px #CCBFB5;border-radius:3px;background:#FFFDF8}
-.mg-step button{width:26px;height:28px;border:0;background:none;font-size:15px;color:#5A4B46;cursor:pointer}
+.mg-step button{width:26px;height:28px;border:0;background:none;font-size:15px;color:#7A7068;cursor:pointer}
 .mg-step button:hover{background:#F7EEEA}
 .mg-step b{min-width:22px;text-align:center;font-weight:600}
 /* phone, 그림: every colour under the tools */
@@ -145,4 +145,4 @@
 .mgp-inks .mg-dot{flex:none}
 .mgp-add{flex:none;height:26px;padding:0 9px;border:1px dashed #C8B8A9;border-radius:3px;background:none;font-size:11.5px;color:#6A5C56;white-space:nowrap}
 /* (Kim: 반복 단위 크기를 직접) the unit's size typed between its − and + */
-.mg-stepin{width:2.6em;height:24px;padding:0 2px;border:0;border-radius:3px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #CCBFB5;text-align:center;font:600 13px inherit;color:#39322E}
+.mg-stepin{width:2.6em;height:24px;padding:0 2px;border:0;border-radius:3px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #CCBFB5;text-align:center;font:600 13px inherit;color:#6B625B}

@@ -15,10 +15,10 @@
      one on the pink patch, as the work screen's tiles and tabs */
   html body .my-menu{flex-wrap:nowrap;align-items:center;overflow-x:auto;gap:6px;margin:0;padding:2px 2px 4px;scrollbar-width:none;border:0}
   html body .my-menu::-webkit-scrollbar{display:none}
-  html body .my-mi{flex:none;min-height:0;height:auto;padding:4px 10px;border-radius:0;font-size:13px;color:#5D554F;background:none;box-shadow:none;
+  html body .my-mi{flex:none;min-height:0;height:auto;padding:4px 10px;border-radius:0;font-size:13px;color:#7A7068;background:none;box-shadow:none;
     border-style:solid;border-width:8px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 8px stretch;filter:drop-shadow(-1px 1.5px 1px rgba(88,62,46,.12))}
   html body .my-mi::before,html body .my-mi span::before{display:none!important}
-  html body .my-mi.is-on{min-height:0;color:#493F3B;font-weight:600;background:none;box-shadow:none;border-image:url(/mobile/diary/patch_pink.webp) 62 fill / 8px stretch}
+  html body .my-mi.is-on{min-height:0;color:#6B625B;font-weight:600;background:none;box-shadow:none;border-image:url(/mobile/diary/patch_pink.webp) 62 fill / 8px stretch}
   html body .my-mi em{margin-left:5px;font-style:normal;font-size:11px;opacity:.75}
   /* 나의 도안집 */
   html body .mine-head{flex-direction:column;align-items:stretch;gap:12px}
@@ -125,11 +125,11 @@
   html body .yw-mkr.is-folded .yw-mkbody,html body .yw-mkr.is-folded .yw-mkfoot{display:none}
   html body .yw-index{flex:none;display:flex;align-items:flex-end;gap:4px;margin:0;padding:8px 10px 0;border-bottom:2px solid #C69CA0;background:none}
   html body .yw-index a.yw-tab{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 16px;border:0;border-radius:9px 9px 0 0;
-    font:500 13px "Noto Serif KR",serif;color:#5D554F;text-decoration:none;transform:none;
+    font:500 13px "Noto Serif KR",serif;color:#7A7068;text-decoration:none;transform:none;
     background:repeating-linear-gradient(0deg,rgba(148,120,93,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,120,93,.045) 0 1px,transparent 1px 3px),#F5EFE3;
     box-shadow:inset 0 0 0 1px rgba(169,150,132,.35),inset 0 -3px 0 rgba(118,90,72,.06)}
   html body .yw-index a.yw-tab b{font-weight:500;opacity:.7}
-  html body .yw-index a.yw-tab[aria-current="step"]{min-height:40px;color:#482F33;font-weight:600;
+  html body .yw-index a.yw-tab[aria-current="step"]{min-height:40px;color:#6B625B;font-weight:600;
     background:repeating-linear-gradient(0deg,rgba(105,63,71,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(105,63,71,.06) 0 1px,transparent 1px 3px),#D6AFB2;
     box-shadow:inset 0 0 0 1px rgba(147,101,105,.45)}
   /* the grab bar (as Yarni's sheet): a short pill on the sheet's top edge, over the tabs; a wide target to pull or tap */
@@ -153,7 +153,7 @@
   html body .yw-subtabs::-webkit-scrollbar{display:none}
   html body .yw-subtab{flex:none;min-height:30px;padding:0 12px;border:0;border-radius:7px 7px 0 0;font:500 12.5px "Noto Serif KR",serif;color:#69605B;cursor:pointer;
     background:repeating-linear-gradient(0deg,rgba(148,120,93,.05) 0 1px,transparent 1px 3px),#FBF6ED;box-shadow:inset 0 0 0 1px rgba(169,150,132,.3)}
-  html body .yw-subtab[aria-current="true"]{min-height:34px;color:#482F33;font-weight:600;background:repeating-linear-gradient(0deg,rgba(105,63,71,.06) 0 1px,transparent 1px 3px),#E9CFD1;box-shadow:inset 0 0 0 1px rgba(147,101,105,.4)}
+  html body .yw-subtab[aria-current="true"]{min-height:34px;color:#6B625B;font-weight:600;background:repeating-linear-gradient(0deg,rgba(105,63,71,.06) 0 1px,transparent 1px 3px),#E9CFD1;box-shadow:inset 0 0 0 1px rgba(147,101,105,.4)}
   html body .yw-mkr .yw-sec:not(.is-cur){display:none}
   html body .yw-mkr:has(.yw-subtabs) .yw-sec>h2{display:none} /* the tab says it already */
   html body .yw-mkr.is-folded .yw-subtabs{display:none}
@@ -170,7 +170,7 @@
   html body .yw-index a.yw-tab[aria-current="step"]{min-height:40px;border-image:url(/mobile/diary/patch_pink.webp) 62 fill / 8px stretch}
   html body .yw-subtab,html body .yw-subtab[aria-current="true"]{min-height:30px;padding:0 6px;background:none;box-shadow:none;border-radius:0;
     border-style:solid;border-width:6px;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 6px stretch;color:#69605B}
-  html body .yw-subtab[aria-current="true"]{min-height:33px;color:#482F33;font-weight:600;border-image:url(/mobile/diary/patch_babypink.webp) 62 fill / 6px stretch}
+  html body .yw-subtab[aria-current="true"]{min-height:33px;color:#6B625B;font-weight:600;border-image:url(/mobile/diary/patch_babypink.webp) 62 fill / 6px stretch}
   html body .yw-mkr{position:relative}
   html body .yw-mkfoot{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4;height:auto;padding:0;border:0;background:none!important;box-shadow:none!important}
   html body .yw-mkbody{padding-bottom:72px}
@@ -200,7 +200,7 @@
    one open underlined in rose - no pink patch pictures */
 @media (max-width:767.98px){
   html body .yw-index a.yw-tab,html body .yw-index a.yw-tab[aria-current="step"],html body .yw-subtab,html body .yw-subtab[aria-current="true"]{border:0;border-image:none;background:none;box-shadow:none;border-radius:0;transform:none}
-  html body .yw-index a.yw-tab[aria-current="step"],html body .yw-subtab[aria-current="true"]{box-shadow:inset 0 -2px 0 #8B6064;color:#39322E;font-weight:600}
+  html body .yw-index a.yw-tab[aria-current="step"],html body .yw-subtab[aria-current="true"]{box-shadow:inset 0 -2px 0 #8B6064;color:#6B625B;font-weight:600}
   html body .yw-subtabs{border-bottom:1px solid #E5DACF}
 }
 

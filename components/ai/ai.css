@@ -2,7 +2,7 @@
    page #F7EDEB, ivory #FFFDF8, words #3F3532 / #6B5D55, baby pink #E2A9B3 for what is chosen (Kim: no lavender left), mocha #4A3830 for
    the send button, the gold-thread star, cloth patches; Noto Serif KR / Noto Sans KR. Light from the upper
    right: shadows fall to the lower left. Type never under 11px; touch areas 44 x 44 on phones; the box 16px. */
-.aic-root{--ink:#3E3532;--ink2:#6A5D56;--ink3:#8B7E75;--ivory:#FFFDF8;--blush:#F6EDEB;--lav:#DEAAB3;--mocha:#493831;--line:rgba(136,114,90,.3);
+.aic-root{--ink:#6B625B;--ink2:#6A5D56;--ink3:#8B7E75;--ivory:#FFFDF8;--blush:#F6EDEB;--lav:#DEAAB3;--mocha:#493831;--line:rgba(136,114,90,.3);
   position:fixed;inset:0;z-index:140;font-family:"Noto Serif KR",serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 .aic-root button{font:inherit;color:inherit}
 .aic-root .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -321,7 +321,7 @@
 /* 보내기 (Kim): a small round pink cloth label - the pink patch's weave, a running stitch ring inside, the arrow in
    ink; 멈추기 the same in ivory */
 .aic-send{position:relative;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;
-  background:url(/mobile/diary/patch_pink.webp) center / 260% auto;color:#493D39;
+  background:url(/mobile/diary/patch_pink.webp) center / 260% auto;color:#6B625B;
   box-shadow:0 0 0 1px rgba(155,101,107,.25),-1.5px 2px 3px -1px rgba(88,62,46,.3)}
 .aic-send::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px dashed rgba(155,101,107,.55);pointer-events:none}
 .aic-send svg{position:relative;width:16px;height:16px}

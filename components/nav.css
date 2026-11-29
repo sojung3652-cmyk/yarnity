@@ -13,18 +13,18 @@
 .ynav-mid{position:relative;justify-self:center}
 .ynav-links{display:flex;align-items:center;gap:40px}
 .ynav-link{padding:0 0 2px;border:0;border-bottom:1.5px solid transparent;background:none;cursor:pointer;
-  font:600 15px/1.2 var(--font-cormorant),"Cormorant Garamond",Georgia,serif;letter-spacing:.04em;color:#39322E;transition:color .2s ease}
+  font:600 15px/1.2 var(--font-cormorant),"Cormorant Garamond",Georgia,serif;letter-spacing:.04em;color:#6B625B;transition:color .2s ease}
 .ynav-link:hover{color:#8D837A}
-.ynav-link.is-on{color:#5D554F;border-bottom-color:#8D837A}
+.ynav-link.is-on{color:#7A7068;border-bottom-color:#8D837A}
 .ynav-link:focus-visible,.ynav-burger:focus-visible,.ynav-plink:focus-visible{outline:2px solid #8D837A;outline-offset:4px;border-radius:2px}
-.ynav-burger{display:none;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:#39322E;cursor:pointer}
+.ynav-burger{display:none;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:#6B625B;cursor:pointer}
 .ynav-burger svg{width:24px;height:24px}
 .ynav-panel{position:absolute;left:50%;top:calc(100% + 14px);transform:translateX(-50%);min-width:220px;padding:8px;border-radius:10px;
   background:#FBF8F2;box-shadow:-5px 8px 22px -10px rgba(59,52,47,.3),0 0 0 1px rgba(141,131,122,.28);display:flex;flex-direction:column}
 .ynav-plink{min-height:44px;padding:0 16px;border:0;border-radius:6px;background:none;text-align:left;cursor:pointer;
-  font:600 16px/1 var(--font-cormorant),"Cormorant Garamond",Georgia,serif;letter-spacing:.04em;color:#39322E}
+  font:600 16px/1 var(--font-cormorant),"Cormorant Garamond",Georgia,serif;letter-spacing:.04em;color:#6B625B}
 .ynav-plink:hover{background:rgba(141,131,122,.1);color:#8D837A}
-.ynav-plink.is-on{color:#5D554F;text-decoration:underline;text-decoration-color:#8D837A;text-decoration-thickness:1.5px;text-underline-offset:5px}
+.ynav-plink.is-on{color:#7A7068;text-decoration:underline;text-decoration-color:#8D837A;text-decoration-thickness:1.5px;text-underline-offset:5px}
 .ynav-right{justify-self:end}
 @media (max-width:999.98px){.ynav-links{gap:22px}.ynav-link{font-size:14px}}
 @media (max-width:759.98px){.ynav{padding:0 20px}.ynav-links{display:none}.ynav-burger{display:grid;place-items:center}}
@@ -47,14 +47,14 @@
 .wmore-btn:focus-visible{outline:2px solid #8D837A;outline-offset:2px}
 .wmore-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:180px;padding:6px;border-radius:10px;background:#FFFEFB;text-align:left;
   box-shadow:-5px 8px 22px -10px rgba(69,56,41,.32),0 0 0 1px rgba(173,141,92,.22)}
-.wmore-menu>button{display:block;width:100%;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:none;text-align:left;font:500 13.5px/1 "Noto Serif KR",serif;color:#433B3B;cursor:pointer}
+.wmore-menu>button{display:block;width:100%;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:none;text-align:left;font:500 13.5px/1 "Noto Serif KR",serif;color:#6B625B;cursor:pointer}
 .wmore-menu>button:hover{background:#F5E8E7}
 .wmore-menu .danger{color:#9A4B51}
 .wmore-rename{display:flex;gap:6px;padding:4px}
 .wmore-rename input{flex:1;min-width:0;height:36px;padding:0 8px;border:1px solid #DAC6A1;border-radius:6px;font:14px "Noto Serif KR",serif}
 .wmore-rename button,.wmore-ask button{min-height:36px;padding:0 10px;border:0;border-radius:6px;background:#F5E8E7;font:500 13px "Noto Serif KR",serif;cursor:pointer}
 .wmore-ask{padding:8px}
-.wmore-ask p{margin:0 0 8px;font:13px/1.5 "Noto Serif KR",serif;color:#433B3B}
+.wmore-ask p{margin:0 0 8px;font:13px/1.5 "Noto Serif KR",serif;color:#6B625B}
 .wmore-ask button+button{margin-left:6px}
 /* room under the NavBar on 나의 도안집 (its title is gone) */
 @media (min-width:768px){ html body .mine-head{margin-top:22px} }

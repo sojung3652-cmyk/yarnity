@@ -6,7 +6,7 @@
   body:has(#view-mine.mm) .m-nav{display:none}
   body:has(#view-mine.mm) .wrap{padding-bottom:0}
   .mm{box-sizing:border-box;margin:0 -20px;padding:calc(env(safe-area-inset-top,0px) + 10px) 20px calc(env(safe-area-inset-bottom,0px) + 40px);min-height:100svh;
-    font-family:"Noto Serif KR",serif;color:#4A3F3B;word-break:keep-all}
+    font-family:"Noto Serif KR",serif;color:#6B625B;word-break:keep-all}
   .mm button{font:inherit;color:inherit}
   .mm .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .mm-small{margin:0;font-size:11.5px;line-height:1.5;color:#6A5D56}
@@ -14,7 +14,7 @@
 
   /* the top bar: ‹ · the gold wordmark · + 새 도안 */
   .mm-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:44px}
-  .mm-back{justify-self:start;display:grid;place-items:center;width:44px;height:44px;margin-left:-12px;padding:0;border:0;background:none;color:#4A3F3B;cursor:pointer}
+  .mm-back{justify-self:start;display:grid;place-items:center;width:44px;height:44px;margin-left:-12px;padding:0;border:0;background:none;color:#6B625B;cursor:pointer}
   .mm-back svg{width:22px;height:22px}
   .mm-brand{display:block;width:96px;line-height:0}
   .mm-foil{display:block;width:96px;height:auto;overflow:visible}
@@ -46,8 +46,8 @@
   .mm-icon{display:block;width:44px;height:44px;line-height:0}
   .mm-icon svg{width:100%;height:100%;stroke-width:1.5;filter:drop-shadow(-.5px .8px 0 rgba(255,250,236,.55))}
   .mm-plate{max-width:100%;box-sizing:border-box;padding:3px 8px;border:1px solid rgba(165,130,64,.65);border-radius:1px;background:#FBF6ED;
-    font-family:"Noto Serif KR",serif;font-weight:600;font-size:11.5px;line-height:1.3;color:#4A3F3B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:-1px 1px 2px rgba(69,48,35,.15)}
-  .mm-tag{position:absolute;left:14px;top:8px;padding:2px 7px;border-radius:99px;background:#FBF6ED;font-family:"Noto Sans KR",system-ui,sans-serif;font-size:10.5px;line-height:1.4;color:#594A3F;
+    font-family:"Noto Serif KR",serif;font-weight:600;font-size:11.5px;line-height:1.3;color:#6B625B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:-1px 1px 2px rgba(69,48,35,.15)}
+  .mm-tag{position:absolute;left:14px;top:8px;padding:2px 7px;border-radius:99px;background:#FBF6ED;font-family:"Noto Sans KR",system-ui,sans-serif;font-size:10.5px;line-height:1.4;color:#7A7068;
     box-shadow:0 0 0 1px rgba(165,130,64,.25)}
   .mm-tag.is-going{background:#F4EEE0;color:#785F3D;box-shadow:0 0 0 1px rgba(173,141,92,.38)} /* 뜨는 중: ivory and gold (Kim) */
   .mm-bar{display:block;height:3px;border-radius:2px;background:rgba(173,141,92,.18);overflow:hidden}
@@ -86,7 +86,7 @@
   .mm-label.is-cream{--lb:#FBF6ED;--ls:#EBBFC7}
   .mm-label.is-rose{--lb:#F2E0DF;--ls:#D6B0AB}
   .mm-ribbon{display:flex;min-height:44px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(-3px 4px 4px rgba(69,48,35,.28));-webkit-tap-highlight-color:transparent}
-  .mm-ribbon>span{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:40px;margin:2px 0;padding:0 18px;font-size:13px;font-weight:600;color:#4A3F3B;white-space:nowrap;
+  .mm-ribbon>span{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:40px;margin:2px 0;padding:0 18px;font-size:13px;font-weight:600;color:#6B625B;white-space:nowrap;
     background:repeating-linear-gradient(0deg,rgba(105,63,71,.06) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(105,63,71,.05) 0 1px,transparent 1px 3px),#F7D9DF;
     clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%,10px 50%)}
   .mm-ribbon>span::before{content:"";position:absolute;inset:5px 16px;border-top:1.5px dashed rgba(250,243,235,.95);border-bottom:1.5px dashed rgba(250,243,235,.95)}
@@ -98,12 +98,12 @@
   .mm-tabs{display:flex;align-items:center;gap:16px;border-bottom:1px solid #E5D6D1}
   .mm-tabs button[role="tab"]{position:relative;min-height:44px;min-width:44px;padding:0;border:0;background:none;font-size:13px;color:#6A5D56;cursor:pointer;white-space:nowrap}
   .mm-tabs button[role="tab"] span{font-size:11.5px}
-  .mm-tabs button[aria-selected="true"]{color:#4A3F3B;font-weight:600}
+  .mm-tabs button[aria-selected="true"]{color:#6B625B;font-weight:600}
   .mm-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1.5px;background:#4A3F3B}
   .mm-find-btn{margin-left:auto;display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:44px;padding:0;border:0;background:none;font-size:12.5px;color:#6A5D56;cursor:pointer}
   .mm-find-btn svg{width:16px;height:16px}
   .mm-find{display:block;margin-top:12px}
-  .mm-find input{width:100%;box-sizing:border-box;height:40px;padding:0 16px;border:1px solid #E5D6D1;border-radius:20px;background:#FFFAF7;font:16px "Noto Sans KR",system-ui,sans-serif;color:#4A3F3B}
+  .mm-find input{width:100%;box-sizing:border-box;height:40px;padding:0 16px;border:1px solid #E5D6D1;border-radius:20px;background:#FFFAF7;font:16px "Noto Sans KR",system-ui,sans-serif;color:#6B625B}
   .mm-sortrow{display:flex;justify-content:flex-end;margin-top:4px}
   .mm-sortrow select{min-height:44px;padding:0 2px;border:0;background:none;font:12.5px "Noto Serif KR",serif;color:#6A5D56}
 
@@ -139,7 +139,7 @@
   .mm-sheet-head .mm-bar{margin-top:4px}
   .mm-rename{display:flex;gap:8px}
   .mm-rename input{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid #E5D6D1;border-radius:6px;background:#ffffff;font-size:16px}
-  .mm-rename button{min-width:44px;min-height:44px;border:0;background:none;font-size:13px;color:#6C5351;cursor:pointer}
+  .mm-rename button{min-width:44px;min-height:44px;border:0;background:none;font-size:13px;color:#7A7068;cursor:pointer}
   .mm-info{margin:18px 0 0;padding:0}
   .mm-info div{display:flex;gap:12px;align-items:baseline;min-height:40px;padding:9px 0;box-sizing:border-box;border-top:1px solid #ECE2DB;font-size:13px}
   .mm-info dt{flex:none;width:40px;color:#6A5D56}
@@ -153,7 +153,7 @@
   .mm-more-btn svg{width:22px;height:22px}
   .mm-more-btn[aria-expanded="true"]{background:rgba(108,83,81,.08)}
   .mm-more-menu{position:absolute;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;min-width:170px;padding:6px;border-radius:12px;background:#FFFDF8;box-shadow:-4px 8px 22px rgba(59,42,35,.22)}
-  .mm-more-menu button{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:none;font-size:14px;color:#493D39;text-align:left;cursor:pointer}
+  .mm-more-menu button{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:none;font-size:14px;color:#6B625B;text-align:left;cursor:pointer}
   .mm-more-menu button:active{background:#F5EEE7}
   .mm-more-menu .danger{color:#9E4E43}
   .mm-menu{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:12px}
