@@ -1453,7 +1453,8 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
         </div>
         <div className={"nb-foot" + (step === 1 && !editId ? " is-menu" : "")}>
           {step > 1 ? <ClothLabel side="back" type="button" onClick={back}>← 이전</ClothLabel> : editId ? <ClothLabel side="back" type="button" onClick={book.close}>← 돌아가기</ClothLabel>
-            : <ClothLabel side="back" type="button" onClick={book.toHome}>←<span className="nb-menu-word">&nbsp;메뉴</span></ClothLabel>}
+            // the first page: no ← 메뉴 (Kim, 11/29: 뒤로가기 버튼 딱히 없어도 될 것 같아) - the X at the top closes the book
+            : null}
           <span className="nb-folio">{folio}</span>
         </div>
       </section>

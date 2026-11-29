@@ -441,3 +441,5 @@ html.y-edit3d #book{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.sink-cover{animation:none}}
 .sink-cover{display:grid;place-items:center;z-index:200} /* over the book: the pattern is coming */
 .sink-making{margin:0;font-family:"Noto Serif KR",serif;font-size:15px;color:#796A64}
+/* the close X (components/GoldX): small and thin everywhere (Kim, 11/29: X 너무 크고 굵지 않게), whatever box it sits in */
+svg.gold-x{width:16px!important;height:16px!important;margin:auto}
