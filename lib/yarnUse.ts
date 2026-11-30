@@ -54,6 +54,7 @@ export function yarnUse(pp: Plan, d: { weight: Weight | string; yarnMm?: number 
   const w = pp.g.w;
   let cm = 0;
   for (const r of pp.rows) {
+    if (r.cordYarn != null) { cm += r.cordYarn; continue; } // 끈 조이기: a cord's own yarn (lib/drawstring cordMake), by the rates above
     if (r.made) cm += r.n * (r.made.chain ? CH : SC) * w * r.made.times; // a handle made apart: one written, the other the same
     else if (r.part === "start") cm += r.n * CH * w;
     else if (r.border) cm += r.n * SC * w; // 가장자리 짧은뜨기: a round of 짧은뜨기 whatever part it edges

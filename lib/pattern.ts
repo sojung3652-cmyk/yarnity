@@ -3,8 +3,9 @@
 // tests/pattern.test.ts checks every output against a verbatim copy of the original,
 // so keep the arithmetic (including rnd()'s toFixed(6) rounding) exactly as is.
 
-import { planKnitFold, planKnitTop } from "./knitwear";
+import { planKnitFold, planKnitPouch, planKnitTop } from "./knitwear";
 import { edgeRows, planHobo, planPanels, planRibbed, planTaper, taperFlap, taperNote } from "./structure";
+import { dsOf, dsRows, type Drawstring } from "./drawstring";
 import { planBalaclava, planBonnet, planBucketHat, planBustier, planEarflap, planHalter, planHoodScarf, planKerchief, planKnotBag, planMotifHat, planMotifScarf, planMoonBag, planBigSocks, planTrapBag, planTwoWay } from "./wear";
 import { CHART_MULT, type ChartKey } from "./crochetChart";
 import { withPatternRows } from "./patternRows";
@@ -56,6 +57,7 @@ export const WEAR_PARTS: Record<string, Partial<Record<Part, string>>> = {
   bigsocks: { bottom: "발끝", body: "발과 목", rim: "접는 단", finish: "한 짝 더" },
   // 대바늘 기본형 (lib/knitwear)
   knitfold: { panel: "판", strap: "끈", rim: "입구 테두리" },
+  knitpouch: { body: "통", rim: "끈 통로", join: "바닥 잇기", finish: "끈" },
   knittop: { panel: "뒤판 · 앞판", body: "몸통", rim: "밑단", strap: "소매", finish: "소매 하나 더" },
 };
 /** a part's name for a piece (its own where it has one) */
@@ -99,6 +101,8 @@ export interface PlanInput {
   handleStyle?: "flat-chain" | "flat-rows" | "tube" | null;
   /** how the top is closed (Draft.closure): a drawstring adds an eyelet round under the rim */
   closure?: string | null;
+  /** 끈 조이기의 설정 (lib/drawstring): none on a work from before - its eyelet round and chain cord as they were */
+  ds?: Drawstring | null;
   /** a shape the reader drew (web: 직접 그리기); when set, the rounds follow it (planFree) */
   free?: FreeShape | null;
   /** a picture painted freely (web: 직접 그리기 · 자유롭게, Kim) - worked flat in rows, the unpainted spots as holes */
@@ -213,7 +217,7 @@ export interface PlanInput {
 /** items that are knitted with needles (the rest is crochet) */
 const KNIT_ITEMS = new Set(["scarf"]);
 /** knitted pieces of their own make (lib/knitwear): knitted whatever they are worked as */
-const KNIT_MADE = new Set(["knitfold", "knittop"]);
+const KNIT_MADE = new Set(["knitfold", "knittop", "knitpouch"]);
 /** knitted: the needle picked (Draft.craft; knitting is worked out for flat pieces in rows), else the item's own */
 export const isKnit = (p: { item?: string; craft?: string | null; object?: string }) => KNIT_MADE.has(p.item ?? "") ||
   p.craft === "knit" ? (p.object == null || p.object === "rows") : p.craft === "crochet" ? false : KNIT_ITEMS.has(p.item ?? "");
@@ -335,6 +339,11 @@ export interface Row {
   step?: number;
   /** a row of a net that comes to a point (홀터 탑): its arches */
   vnet?: number;
+  /** 끈 조이기 (lib/drawstring): the fold line, the channel folded in, the eyelet round ... - the channel lies inside
+   *  (the 3D draws the outside); a cord's own yarn in cm (its row has no stitch of its own); an eyelet round's repeat */
+  ds?: { k: "fold" | "case" | "even" | "eyelet" | "top" | "sew" | "cord" | "thread" };
+  cordYarn?: number;
+  eyeletU?: number;
   /** a row of eyelets in a flat panel (a chain over every other stitch): how many */
   eyelet?: number;
   /** a round that crosses an opening left below it with chains (a balaclava's face): how many */
@@ -787,6 +796,7 @@ function planSc(p: PlanInput): Plan {
   if (p.item === "bigsocks") return planBigSocks(p, gauge(p), planBottom);
   if (p.item === "knitfold") return planKnitFold(p, gauge(p));
   if (p.item === "knittop") return planKnitTop(p, gauge(p));
+  if (p.item === "knitpouch") return planKnitPouch(p, gauge(p));
   if (p.item === "trapbag") return planTrapBag(p, gauge(p));
   if (p.item === "moonbag") return planMoonBag(p, gauge(p));
   if (p.item === "bonnet") return planBonnet(p, gauge(p), planBottom);
@@ -809,6 +819,7 @@ function planSc(p: PlanInput): Plan {
   if (p.item === "bottlebag" && p.bottleD && p.bottleH && bottom[0]) bottom[0].why += ` · 병 지름 ${fmt(p.bottleD)}cm + 여유 ${p.a - p.bottleD > 0 ? fmt(p.a - p.bottleD) : 0}cm = 바닥 지름 ${fmt(p.a)}cm · 몸통은 병 높이 ${fmt(p.bottleH)}cm의 어깨까지 ${fmt((p.h as number) || 0)}cm`;
   const last = bottom[bottom.length - 1].n;
   const rows = bottom.slice() as Row[];
+  let dsSteps: Row[] = [];
   if (p.object === "bag") {
     const prof = p.profile && p.profile.length >= 2 && p.profile[0] > 0 ? p.profile : null;
     // a drawn silhouette: rounds are worked ALONG the wall, one stitch-height of fabric each - where the wall flares
@@ -843,11 +854,17 @@ function planSc(p: PlanInput): Plan {
         why: i === 0 ? "여기서부터 위로 올라갑니다" : inc > 0 ? `${prevN} + 늘림 ${inc} = ${n} · 위로 갈수록 넓어집니다` : inc < 0 ? `${prevN} - 줄임 ${-inc} = ${n} · 위로 갈수록 좁아집니다` : `${n}코 그대로`, inc } as Row);
       prevN = n;
     }
-    const rimN = prevN;
+    let rimN = prevN;
     // 끈으로 조이기 (Kim): an eyelet round under the rim - a chain over every other stitch - and a cord through it,
     // about one and a half times the opening's length. Only when picked: patterns without it are as before.
     const pack = p.item === "backpack";
-    if (p.closure === "drawstring" || pack) {
+    // 끈 조이기 (lib/drawstring): the channel folded in and sewn, or an eyelet round - instead of the edging rounds
+    // (a handle that grows out of the opening, or stands in its rim, leaves no edge to fold: its channel is the eyelets)
+    const DS0 = dsOf(p), stands = p.handle !== "none" && !!p.handle && (p.handleKind === "grown" || p.handleKind === "rim");
+    if (DS0) {
+      const D = dsRows(stands ? { ...DS0, casing: "eyelet" } : DS0, p, g, rimN, false);
+      rows.push(...(stands ? D.cloth.filter(r => r.ds?.k !== "top") : D.cloth)); dsSteps = D.steps; rimN = D.n;
+    } else if (p.closure === "drawstring" || pack) {
       const holes = Math.floor(rimN / 2), cord = Math.round(rimN * g.w * 1.5);
       rows.push({ part: "rim", n: rimN, how: `끈 구멍 단: (사슬 1, 1코 건너뛰고 짧은뜨기 1) × ${holes}${rimN % 2 ? ", 짧은뜨기 1" : ""}`,
         why: pack ? `구멍 ${holes}개 · 조임끈이 이 구멍을 지나 어깨끈이 됩니다` : `구멍 ${holes}개 · 사슬 끈 약 ${cord}cm를 꿰어 조입니다`, inc: 0 } as Row);
@@ -870,7 +887,7 @@ function planSc(p: PlanInput): Plan {
       rows.push({ part: "rim", n: n2, how: `짧은뜨기 ${n2}코 (사슬은 감싸며 사슬 수만큼)`, why: "손잡이와 입구를 한 번 더 단단하게", inc: 0 } as Row);
     }
     // 입구 테두리 무늬 (Kim: 폰 크로스백 - 지금 무늬 엔진에서): a round of 짧은뜨기, then the pattern's own first round as the edge
-    const edging = !grown && !slots && !wall && p.rimChart ? bodyPattern(p.rimChart, rimN, 0, g) : null;
+    const edging = !grown && !slots && !wall && !DS0 && p.rimChart ? bodyPattern(p.rimChart, rimN, 0, g) : null;
     if (edging) {
       rows.push({ part: "rim", n: rimN, how: `짧은뜨기 ${rimN}코`, why: `입구를 단단하게 · 한 바퀴 ${rimN}코 = 무늬 ${edging.m}코 × ${edging.reps}회`, inc: 0 } as Row);
       rows.push({ ...edging.rows[1], part: "rim", why: `테두리 무늬 한 단 · ${edging.rows[1].why}` } as Row);
@@ -878,7 +895,7 @@ function planSc(p: PlanInput): Plan {
     // 링 손잡이백 (Kim: 금속 링에 입구를 감싸 붙이기): after one round of 짧은뜨기, the front's and the back's middle
     // stitches are worked round a ring each (the ring inside the stitch), a few left at each side as a slit
     const ring = p.item === "ringbag" ? ringWrap(p, g, rimN) : null;
-    for (let i = 0; i < (grown || slots || edging ? 0 : ring ? 1 : 2); i++) rows.push({ part: "rim", n: rimN, how: i === 0 ? (wall ? `무늬 위에 짧은뜨기 ${rimN}코 (${wall.rim})` : `짧은뜨기 ${rimN}코`) : `빼뜨기 ${rimN}코로 마무리`, why: i === 0 && wall ? `무늬 ${wall.reps}회 × ${wall.m}코 = ${rimN}코 · 입구를 단단하게` : "입구를 단단하게", inc: 0 } as Row);
+    for (let i = 0; i < (grown || slots || edging || DS0 ? 0 : ring ? 1 : 2); i++) rows.push({ part: "rim", n: rimN, how: i === 0 ? (wall ? `무늬 위에 짧은뜨기 ${rimN}코 (${wall.rim})` : `짧은뜨기 ${rimN}코`) : `빼뜨기 ${rimN}코로 마무리`, why: i === 0 && wall ? `무늬 ${wall.reps}회 × ${wall.m}코 = ${rimN}코 · 입구를 단단하게` : "입구를 단단하게", inc: 0 } as Row);
     // (호보백에는 덮개가 없다 - Kim: a handle grown out of the opening leaves no edge for a flap to fall from)
     if (p.flapCm && p.flapCm > 0 && !grown) {
       // over the top (Kim): it crosses the top's width first (as wide as the bottom is, b), then falls - more rows
@@ -975,9 +992,11 @@ function planSc(p: PlanInput): Plan {
       how: `사슬 ${P.cord}코 (약 ${P.cm}cm), 빼뜨기로 되돌아옵니다. 끈 구멍 단에 한 바퀴 꿰어 양 끝을 아래 고리에 하나씩 묶습니다`,
       why: `입구 둘레 ${fmt(P.rimCm)}cm + 어깨끈 ${fmt(P.strap)}cm × 2 = ${P.cm}cm ÷ 사슬 한 코 ${fmt(g.w * 0.85 * 10)}mm = ${P.cord}코` } as Row);
   }
+  rows.push(...dsSteps);
   let bi = 0, bo = 0, ri = 0, fl = 0, ha = 0;
   rows.forEach((r, i) => {
     r.idx = i;
+    if (r.ds) return; // 끈 조이기: named where it is made
     if (r.part === "bottom") { r.no = ++bi; r.label = `${bi}단`; }
     else if (r.part === "body") r.label = `${bottom.length + (++bo)}단`;
     else if (r.part === "rim") r.label = `테두리 ${++ri}`;

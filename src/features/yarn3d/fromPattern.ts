@@ -9,6 +9,7 @@
 import { isChainRow, pieceLayout, pieceOf } from "@/lib/structure";
 import { CROCHET, NET, RING_CM, grownHandle, netArch, openingN, PACK_STRAP, plan, paintMask, paintSize, pliedMm, pliesOf, type Plan, type PlanInput } from "@/lib/pattern";
 import { isWear } from "@/lib/wear";
+import { CORD_PLUS, cordCm, cordThick, cordY, dsOf, isFlatBag, mouthCm, mouthKeep, pleatsOf } from "@/lib/drawstring";
 import { softOf } from "@/lib/items";
 import { bottleProfile, wornForm } from "./worn";
 import { hookMmOf } from "@/lib/yarn";
@@ -168,7 +169,7 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
     // a stitch pattern's taller rounds (Row.hk ~2 for 한길긴뜨기) drawn as as many rounds, so the body keeps its height
     // (handles left standing in the rim's rounds - a net bag - add their chains to those rounds' counts: the rim is drawn as wide as the body's last round)
     const bodyTop = pp.rows.filter(r => r.part === "body").pop()?.n ?? 0;
-    const bottom = counts("bottom"), body = p.object === "bag" ? drawnRounds(pp.rows.filter(r => r.part === "body" || r.part === "rim")).map(x => (p.handleKind === "rim" && bodyTop ? Math.min(x.n, bodyTop) : x.n)) : [];
+    const bottom = counts("bottom"), body = p.object === "bag" ? drawnRounds(pp.rows.filter(outside)).map(x => (p.handleKind === "rim" && bodyTop ? Math.min(x.n, bodyTop) : x.n)) : [];
     if (!bottom.length) return null;
     shape = p.shape === "circle" ? { kind: "round", counts: [...bottom, ...body], flat: bottom.length }
       : p.shape !== "oval" && p.bottomStart === "ring" && p.b && p.a > p.b
@@ -198,6 +199,10 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
   // 보틀백 (Kim: 병 모양 받침 위에): the bottle it is made for stands in it, drawn to the bag's own width
   if (p.item === "bottlebag" && p.object === "bag" && !p.free) { const d = p.bottleD && p.bottleD > 0 ? p.bottleD : Math.max(2, p.a - 1), h = p.bottleH && p.bottleH > 0 ? p.bottleH : (p.h ?? 16) / .75; stand = { kind: "bottle", prof: bottleProfile(d / 2, h), fitTo: d }; }
   const pack = p.item === "backpack" && p.object === "bag" && !p.free;
+  // 끈 조이기 (lib/drawstring): how the opening is gathered, and the cords
+  const DS = dsOf(p), mouth = DS ? mouthCm(p) : 0;
+  const drawstring: NonNullable<YarnPattern["drawstring"]> | null = DS ? { tight: DS.tight, shoulder: .36, pleats: pleatsOf(mouth), flat: isFlatBag(p), cords: DS.cords, kind: DS.cord, double: !!DS.double, thick: cordThick(DS, p, pp.g), color: DS.color ?? null, end: DS.end,
+    down: (p.h ?? 10) - cordY(DS, p, pp.g, p.h ?? 10), woven: DS.casing === "eyelet" ? Math.max(8, Math.round(mouth / 5)) * 2 : 0, tail: Math.max(CORD_PLUS / 2, (cordCm(p) - mouth * mouthKeep(DS.tight)) / 2) } : null;
   // 칸으로 그리기 (lib/motif): each drawn course's stitches in the colours laid on its row
   const motif = p.motif && !worn ? motifCourses(p, pp, shape) : null;
   // the stitch pattern picked, on a bag's body (the bottom stays plain, as it is worked)
@@ -218,7 +223,7 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
   const stairs = flapRows.filter(r => r.step).length;
   const mm0 = p.yarnMm || LEVEL_MM[p.weight] || 3, yarnMm = pliesOf(p) > 1 ? pliedMm(mm0, pliesOf(p)) : mm0;
   return { shape, colors, yarnMm, hookMm: hookMmOf(p), strap, strapCm: pack ? (p.tieCm && p.tieCm > 0 ? p.tieCm : PACK_STRAP) : GH ? GH.lenCm : handleCm, material,
-    ...(stand ? { stand } : {}),
+    ...(stand ? { stand } : {}), ...(drawstring ? { drawstring } : {}),
     // 링 손잡이백: its two rings, the top drawn together under them; 코인 미니백 / a clutch's chain: a small loop at each side
     ...(p.item === "ringbag" && p.object === "bag" && !p.free ? { rings: { cm: p.ringCm && p.ringCm > 0 ? p.ringCm : RING_CM }, topGap: 1.5 } : {}),
     ...(p.object === "bag" && !p.free && !worn && (p.item === "coinbag" || p.chainLoops) ? { sideLoops: true } : {}),
@@ -227,7 +232,7 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
     ...(br > 0 || (p.fuzzK != null && p.fuzzK !== 1) ? { fuzzK: (p.fuzzK ?? 1) + br * 3 } : {}), ...(br > 0 || (p.hairK != null && p.hairK !== 1) ? { hairK: (p.hairK ?? 1) * (1 + br * 1.5) } : {}),
     // (a bottle's bag is held in shape by its bottle; a tray stands as it is shaped - Kim: 트레이는 탄성 안 줘도 됨)
     ...((p.free && pp.rows.length && pp.rows[pp.rows.length - 1].n <= 10) || (stand?.kind === "bottle") || (p.item === "tray" && !p.free) ? { firm: true } : {}),
-    ...(p.free ? {} : p.item === "pouch" && p.gusset !== "box" && p.flapOver !== "top" ? { top: "pinch" as const } : p.item === "bucket" || pack ? { top: "cinch" as const } : {}),
+    ...(p.free || DS ? {} : p.item === "pouch" && p.gusset !== "box" && p.flapOver !== "top" ? { top: "pinch" as const } : p.item === "bucket" || pack ? { top: "cinch" as const } : {}),
     // with a flap the top closes to the gap asked (2cm when not said)
     // (a pouch starts a little firm - lib/items softOf - on every page that draws it, not only the work screen)
     ...((k => k !== 1 ? { softK: k } : {})(softOf({ item: p.item, softK: p.softK || null }))),
@@ -253,7 +258,7 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
     // (a flat one barely, its front and back meeting along the top as a zipped pouch's do), a box pouch's sections square - so no stitch is left to settle
     // into ripples and a flared foot
     ...(p.object === "bag" && p.item === "pouch" && !p.free && !p.build && !(p.profile && p.profile.length >= 2) && p.h && p.a && p.shape !== "circle"
-      ? { outline: { prof: [1, 1], a: p.a, h: p.h, depth: p.gusset === "flat" ? [.13, .13, .11, .03] : (d => [d, d])(Math.max(.12, Math.min(1, (p.b || 2) / p.a))), bottom: pp.bottomRounds, rounds: pp.bottomRounds + pp.bodyRows, sq: p.shape === "rect" && p.gusset !== "flat" ? 5 : 2 } } : {}),
+      ? { outline: { prof: [1, 1], a: p.a, h: p.h, depth: p.gusset === "flat" ? (DS ? [.13, .18, .16, .1] : [.13, .13, .11, .03]) : (d => [d, d])(Math.max(.12, Math.min(1, (p.b || 2) / p.a))), bottom: pp.bottomRounds, rounds: pp.bottomRounds + pp.bodyRows, sq: p.shape === "rect" && p.gusset !== "flat" ? 5 : 2 } } : {}),
     // a drawn silhouette: pressed to its depth, its opening edged
     ...(p.object === "bag" && p.profile && p.profile.length >= 2 && !p.free ? { depth: p.depthProfile ?? DEPTH_DEFAULT, rim: true,
       ...(p.profile[0] > 0 && p.h ? { outline: { prof: p.profile, a: p.a, h: p.h, depth: p.depthProfile ?? DEPTH_DEFAULT, bottom: pp.bottomRounds, rounds: pp.bottomRounds + pp.bodyRows } } : {}) } : {}) };
@@ -262,6 +267,8 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
 // a stitch pattern on a bag's body (Kim: 모양 만들었을 때 무늬를 표시): each pattern's repeat as the stitch in each
 // cell, bottom row first - read from how each is written (lib/crochetChart CHART_ROWS). A shell's five 한길긴뜨기
 // rise from one stitch, so they are drawn falling off to 긴뜨기 at its edges, the fan's outline
+/** the body's and the opening's rounds seen from outside (끈 조이기: a channel folded in lies behind the wall) */
+const outside = (r: Plan["rows"][number]) => (r.part === "body" || r.part === "rim") && r.ds?.k !== "case" && r.ds?.k !== "fold";
 /** the body's rounds as drawn: a round hk times as tall as a single-crochet round is drawn as that many (the
  *  heights added up, so 2.05-high rounds give 2, 2, 2, ... and now and then a 3rd) */
 function drawnRounds(rows: Plan["rows"]): { n: number; at: number }[] {
@@ -274,7 +281,7 @@ function drawnRounds(rows: Plan["rows"]): { n: number; at: number }[] {
 function wallOfRounds(k: ChartKey, pp: Plan, arch = 5): { W: number; H: number; t: WallStitch[][] } {
   // (a net of 3 or 7 chains - lib/pattern NET: a 짧은뜨기 and chains over its own multiple, the next round half over)
   const cell = k === "net" && arch !== 5 ? [0, Math.floor(NET[arch].m / 2)].map(o => Array.from({ length: NET[arch].m }, (_, i): WallStitch => (i === o ? "sc" : "ch"))) : WALL[k];
-  const rows = pp.rows.filter(r => r.part === "body" || r.part === "rim"), W = cell[0].length, plain = Array<WallStitch>(W).fill("sc");
+  const rows = pp.rows.filter(outside), W = cell[0].length, plain = Array<WallStitch>(W).fill("sc");
   let pi = 0; const pat = rows.map(r => r.hk ? cell[pi++ % cell.length] : plain);
   const t = drawnRounds(rows).map(x => pat[x.at]);
   return { W, H: t.length, t };
@@ -292,7 +299,7 @@ function motifCourses(p: YarnSource, pp: Plan, shape: YarnShape): { rows: (numbe
   const of = (ri: number, flat: boolean) => { const row = placed.rows[ri]; return row ? (flat ? [...row].reverse() : row) : null; };
   let rows: (number[] | null)[];
   if (shape.kind === "round" || shape.kind === "oval" || shape.kind === "rect") {
-    const bottom = idx("bottom"), body = idx("body", "rim");
+    const bottom = idx("bottom"), body = idx("body", "rim").filter(i => outside(pp.rows[i]));
     rows = [...bottom.map(i => of(i, false)), ...(p.object === "bag" ? drawnRounds(body.map(i => pp.rows[i])).map(x => of(body[x.at], false)) : [])];
   } else if (shape.kind === "rows") {
     // a flat piece lies with its rows going away from the viewer (along x when it is long - the engine's swap), so

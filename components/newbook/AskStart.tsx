@@ -32,9 +32,9 @@ function Protos({ onPick }: { onPick: (p: Proto) => void }) {
   // (a family is one card: the chip counts the cards there are, not the starters)
   const cardsIn = (g: string) => new Set(PROTOS.filter(p => p.group === g).map(p => p.family ?? p.id)).size;
   // (a picture that is not there leaves its place empty; the card still works by its name)
-  const pic = (id: string) => <img className="ask-pic" src={`/protos/${id}.webp`} alt="" width={360} height={360} loading="lazy" decoding="async" onError={e => { e.currentTarget.style.visibility = "hidden"; }} />;
+  const pic = (id: string, src?: string) => <img className="ask-pic" src={src ?? `/protos/${id}.webp`} alt="" width={360} height={360} loading="lazy" decoding="async" onError={e => { e.currentTarget.style.visibility = "hidden"; }} />;
   const card = (p: Proto, name: string, note: string, onClick: () => void, expanded?: boolean) => (
-    <button key={p.id + name} type="button" className="ask-card" aria-expanded={expanded} onClick={onClick}>{pic(p.id)}<em className="ask-card-name">{name}</em>{note && <small>{note}</small>}</button>
+    <button key={p.id + name} type="button" className="ask-card" aria-expanded={expanded} onClick={onClick}>{pic(p.id, p.pic)}<em className="ask-card-name">{name}</em>{note && <small>{note}</small>}</button>
   );
   return (
     <div className="ask-protos">

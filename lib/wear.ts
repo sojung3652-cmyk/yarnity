@@ -12,7 +12,8 @@
 // the sizes typed: a round or a width over a stitch's width, a height or a length over a row's height. The 3D
 // (src/features/yarn3d/worn), the words and the symbol chart all read these rows.
 import type { Gauge, Plan, PlanInput, Row } from "./pattern";
-import { knitFold, knitTop } from "./knitwear";
+import { knitFold, knitPouch, knitTop } from "./knitwear";
+import { cordCm, dsLine, dsOf } from "./drawstring";
 import type { Draft } from "./types";
 
 const rnd = (x: number) => Math.round(+x.toFixed(6));
@@ -23,9 +24,9 @@ const mm = (v: number) => fmt(v * 10);
 const pos = (v: number | null | undefined, d: number) => (v != null && v > 0 ? v : d);
 
 export type WearId = "buckethat" | "motifhat" | "hoodscarf" | "earflap" | "kerchief" | "trapbag" | "moonbag" | "bonnet" | "bustier" | "halter"
-  | "knotbag" | "twoway" | "balaclava" | "motifscarf" | "bigsocks" | "knitfold" | "knittop";
+  | "knotbag" | "twoway" | "balaclava" | "motifscarf" | "bigsocks" | "knitfold" | "knittop" | "knitpouch";
 /** the pieces counted here: each is put together its own way, and drawn in the 3D as it is worn or carried */
-export const WEAR_IDS: WearId[] = ["knitfold", "knittop", "buckethat", "motifhat", "hoodscarf", "earflap", "kerchief", "trapbag", "moonbag", "bonnet", "bustier", "halter", "knotbag", "twoway", "balaclava", "motifscarf", "bigsocks"];
+export const WEAR_IDS: WearId[] = ["knitfold", "knittop", "knitpouch", "buckethat", "motifhat", "hoodscarf", "earflap", "kerchief", "trapbag", "moonbag", "bonnet", "bustier", "halter", "knotbag", "twoway", "balaclava", "motifscarf", "bigsocks"];
 export const isWear = (item?: string | null): item is WearId => !!item && (WEAR_IDS as string[]).includes(item);
 /** the sizes each starts from (cm): the head's round, its height, a brim, a cord or a flap */
 export const WEAR_DEFAULT = { circ: 56, side: 8, brim: 6, headH: 24, hoodH: 28, tie: { hoodscarf: 60, earflap: 30, kerchief: 25 } as Record<string, number>, tieW: 8, motifN: 8, brimMore: 1, rib: 3 };
@@ -498,6 +499,7 @@ export function planBigSocks(p: PlanInput, g: Gauge, bottom: Bottom): Plan {
 export function wearNote(p: PlanInput, g: Gauge, g0: Gauge = g): string {
   switch (p.item) {
     case "knitfold": { const B = knitFold(p, g); return `${B.W}코로 ${B.L}단을 떠서 반 접고, 남긴 ${B.K}코로 끈 ${B.SR}단을 떠서 잇습니다. 입구 테두리는 짧은뜨기 ${B.top}코입니다.`; }
+    case "knitpouch": { const B = knitPouch(p, g), s = dsOf(p); return `한 바퀴 ${B.N}코(앞뒤 ${B.W}코씩)로 ${B.R}단을 뜹니다.` + (s ? ` 끈은 ${cordCm(p)}cm × ${s.cords}개입니다.` : ""); }
     case "knittop": { const K = knitTop(p, g); return `뒤판 ${K.T}코에서 진동 ${K.AR}단 동안 늘려 ${K.Half}코, 몸통은 한 바퀴 ${K.N}코로 ${K.BR}단, 소매는 ${K.P}코에서 ${K.d ? `${K.every}단마다 줄여 ${K.P - 2 * K.d}코` : "곧게"}입니다.`; }
     case "buckethat": { const H = bucketHat(p, g); return `정수리를 ${H.R}단 동안 늘려 한 바퀴 ${H.N}코(${fmt(H.N * g.w)}cm)가 되면, 늘림 없이 ${H.S}단을 내려 뜹니다.` + (H.B ? ` 챙은 ${H.B}단, 마지막 단 ${H.counts[H.B - 1]}코입니다.` : ""); }
     case "motifhat": { const M = motifHat(p, g); return `모티프 하나는 ${M.R}단, 한 변 ${M.E}코(${fmt(M.sizeCm)}cm)입니다. 옆 ${M.n}장의 둘레는 ${fmt(M.roundCm)}cm(머리둘레 ${M.circ}cm), 정수리는 ${M.Rc}단, 챙은 ${M.Rb}단짜리 ${M.n}장입니다.`; }
@@ -549,7 +551,7 @@ export function kitSize(d: { item?: string; free?: unknown; paint?: unknown }): 
   const k = !d.free && !d.paint && d.item ? KITS[d.item] : undefined; if (!k) return null;
   const dd = d as Draft;
   const lead: Record<string, string> = { bottlebag: "병 ", phonebag: "휴대폰 ", trapbag: "", moonbag: "", stepbag: "", bustier: "", halter: "",
-    knotbag: "", coinbag: "", traptote: "바닥 ", clutch: "", ringbag: "", netbucket: "바닥 ", twoway: "", balaclava: "", motifscarf: "", bigsocks: "", knitfold: "", knittop: "" };
+    knotbag: "", coinbag: "", traptote: "바닥 ", clutch: "", ringbag: "", netbucket: "바닥 ", twoway: "", balaclava: "", motifscarf: "", bigsocks: "", knitfold: "", knittop: "", knitpouch: "" };
   return d.item === "backpack" ? `바닥 지름 ${dd.a}cm · 높이 ${dd.h}cm` : `${lead[d.item!] ?? "머리"}${k[0].sum(dd)}`;
 }
 export const KITS: Record<string, KitPart[]> = {
@@ -559,6 +561,11 @@ export const KITS: Record<string, KitPart[]> = {
       help: "높이의 두 배로 길게 떠서 가운데에서 반 접고 양 옆선을 잇습니다. 접힌 선이 바닥이 됩니다.", sum: d => `너비 ${d.a}cm · 높이 ${d.h}cm` },
     { key: "kstrap", title: "끈", sub: "마지막 단에서 남긴 코로 이어 뜹니다", fields: [F("handleWcm", "끈 너비", 2.5, 8, 4), F("strapCm", "끈 길이", 30, 110, 60, 1)],
       help: "마지막 단에서 끈 너비만큼만 남기고 코막음한 뒤, 남긴 코로 끈을 떠서 반대쪽 시작 코와 메리야스 잇기로 잇습니다. 입구는 코바늘 짧은뜨기로 두릅니다.", sum: d => `끈 ${d.strapCm ?? 60}cm · 너비 ${d.handleWcm ?? 4}cm` },
+  ],
+  knitpouch: [
+    { key: "pouch", title: "통", sub: "둘레로 떠서 바닥을 잇습니다", fields: [F("a", "가로", 10, 40, 20), F("h", "세로", 8, 40, 20)],
+      help: "바닥 없이 둘레로 곧게 떠서, 시작 단의 앞뒤를 맞대어 잇습니다.", sum: d => `${d.a} × ${d.h}cm` },
+    { key: "ds", title: "입구", sub: "닫는 방법", fields: [], help: "", sum: d => { const s = dsOf(d as never); return s ? dsLine(s, d as never) : "열린 채로"; } },
   ],
   knittop: [
     { key: "bust", title: "몸", sub: "입는 사람의 치수입니다", fields: [F("bust", "가슴둘레", 76, 120, 92, 1), F("h", "총 길이", 36, 70, 52, 1)],

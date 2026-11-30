@@ -60,6 +60,8 @@ import { PATTERN_BY_ID, chartNameOf } from "@/lib/stitchPatterns";
 import { autoName, bodyOf, bodyPatch, bodyWidth, coasterLine, partLines, scaleDraft } from "@/lib/assemble";
 import { SIZE_KEYS, SIZES, sizeOf, type SizeKey } from "@/lib/sizes";
 import { COLORS } from "./YarnStep";
+import { DrawstringPanel, DrawstringTop } from "./DrawstringPanel";
+import { dsDefault } from "@/lib/drawstring";
 import { hoboNote, ribbedNote, stripNote, taper, taperNote } from "@/lib/structure";
 import { isWear, KITS, kitSize, kitValue, motifHat, wearNote } from "@/lib/wear";
 import { packCord } from "@/lib/pattern";
@@ -939,16 +941,16 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
         <div className="nb-wg"><Head note="입구를 닫는 방법">입구</Head>
           <Tiles label="입구" value={closureNow} cols={3} onPick={v => {
             const c = v as NonNullable<Draft["closure"]>, ex = draft.extras ?? {};
-            patch({ closure: c, flapCm: c === "flap" ? (draft.flapCm ?? Math.max(4, Math.round(draft.h * 0.6))) : null,
+            patch({ closure: c, ...(c === "drawstring" && closureNow !== "drawstring" && !draft.ds ? { ds: dsDefault(false) } : {}), flapCm: c === "flap" ? (draft.flapCm ?? Math.max(4, Math.round(draft.h * 0.6))) : null,
               // the zipper and the button also go on the 3D (달아 보기)
               extras: { ...ex, zipper: c === "zipper" ? true : closureNow === "zipper" ? false : ex.zipper, button: c === "button" ? true : closureNow === "button" ? false : ex.button } });
-          }} options={[["open", "열린 채로"], ["flap", "덮개"], ["drawstring", "끈으로 조이기"]]} />
+          }} options={[["open", "열린 채로"], ["flap", "덮개"], ["drawstring", "끈 조이기"]]} />
           {/* the zipper and the button are put on under 달아 보기 (Kim) */}
           {closureNow === "flap" && <div className="nb-wsub">
             <Tiles label="덮개 모양" value={draft.flapShape ?? "half"} cols={3} onPick={v => patch({ flapShape: v as "half" | "square" | "triangle" })} options={[["half", "반달"], ["square", "네모"], ["triangle", "세모"]]} />
             <CmInput label="덮개 길이 (cm)" value={draft.flapCm || null} range={LEN_RANGE} onValue={v => patch({ flapCm: v ?? 0 })} />
           </div>}
-          {closureNow === "drawstring" && <p className="nb-help">입구 아래에 끈 구멍 단을 한 단 더 뜨고, 사슬로 뜬 끈을 꿰어 조입니다.</p>}
+          {closureNow === "drawstring" && <DrawstringPanel draft={draft} input={input} pp={pp} knit={false} onChange={apply} />}
           {closureNow === "zipper" && <p className="nb-help">{`입구 길이에 맞는 지퍼(약 ${zipCm}cm)를 준비물에 넣었습니다.`}</p>}
           {closureNow === "button" && <p className="nb-help">단추 1개와 단춧고리 사슬을 준비물에 넣었습니다.</p>}
         </div>
@@ -1099,8 +1101,10 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
               {kitPart.fields.length > 0 && <p className="nb-wsubhead">{k.label}</p>}
               <Tiles label={k.label} value={k.value(draft)} cols={k.options.length === 3 ? 3 : 2} onPick={v => apply(k.set(v))} options={k.options} />
             </Fragment>)}
+            {kitPart.key === "ds" && <DrawstringTop draft={draft} input={input} pp={pp} onChange={apply} />}
+            {item.id === "knitpouch" && kitPart === kit[0] && <figure className="ds-sample"><img src="/samples/pouch-drawstring.png" alt="끈을 조인 대바늘 납작 파우치 예시" width={2000} height={1500} loading="lazy" decoding="async" /><figcaption>예시 · 가로 20cm × 세로 20cm, 끈 조이기</figcaption></figure>}
             <p className="nb-fit" role="status">{kitLine}</p>
-            <p className="nb-help">{kitPart.help}</p>
+            {kitPart.help && <p className="nb-help">{kitPart.help}</p>}
             {kitPart === kit[kit.length - 1] && edgeBox}
           </>}
           {partNow === "shape" && <>
@@ -1230,7 +1234,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
             {(draft.bulge ?? 0) >= .03 && (r => r ? <p className="nb-fit" role="status">{`옆면 끝에서 ${r.inc}코 늘렸다가 한 단 그대로 뜨고, 다음 단에서 다시 줄입니다.`}</p> : null)(pp.rows.find(x => x.bulge && x.inc > 0))}
             <Tiles label="입구" value={exNow.zipper ? "zipper" : closureNow === "flap" || closureNow === "drawstring" || closureNow === "magnet" ? closureNow : "open"} cols={3} onPick={v => {
               const now = exNow.zipper ? "zipper" : closureNow, c = (v === now ? "open" : v) as "open" | "flap" | "drawstring" | "zipper";
-              patch({ closure: c === "zipper" ? "zipper" : c, flapCm: c === "flap" ? (draft.flapCm ?? Math.max(4, Math.round(draft.h * .5))) : null,
+              patch({ closure: c === "zipper" ? "zipper" : c, ...(c === "drawstring" && !draft.ds ? { ds: dsDefault(false) } : {}), flapCm: c === "flap" ? (draft.flapCm ?? Math.max(4, Math.round(draft.h * .5))) : null,
                 extras: { ...exNow, zipper: c === "zipper", ...(c === "zipper" ? { zipOpen: exNow.zipOpen ?? 0 } : {}) } });
             }} options={draft.handleKind === "grown" ? [["open", "열린 채로"], ["drawstring", "끈 조이기"], ["zipper", "지퍼"]] : [["open", "열린 채로"], ["flap", "덮개"], ["drawstring", "끈 조이기"], ["zipper", "지퍼"]]} />
             {closureNow === "magnet" && <p className="nb-help">다 뜬 뒤 입구 안쪽 가운데에 자석 단추 한 쌍을 답니다. 코 수는 바뀌지 않습니다.</p>}
@@ -1255,7 +1259,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
               {draft.flapOver !== "top" && <div className="nb-sliders nb-sliders-1"><Slide label="입구 여유" min={0} max={Math.max(4, Math.round(draft.a * .6))} step={.5} value={draft.topGapCm ?? 2} onChange={v => patch({ topGapCm: v })} text={(draft.topGapCm ?? 2) < .25 ? "꼭 닫힘" : `${draft.topGapCm ?? 2}cm`} /></div>}
               <p className="nb-help">{draft.flapOver === "top" ? `덮개는 뒷면 마지막 단에서 이어 떠서, 윗면 너비(${draft.b}cm)를 덮은 뒤 앞 모서리에서 꺾여 앞면으로 내려옵니다. 그만큼 덮개 단이 늘어납니다.` : "덮개는 뒷면 마지막 단에서 이어 떠서, 입구 여유만큼 윗면을 지난 뒤 앞면을 덮습니다. 0cm면 윗면이 지퍼처럼 꼭 다물어집니다."}</p>
             </>}
-            {closureNow === "drawstring" && <p className="nb-help">입구 아래에 끈 구멍 단을 한 단 더 뜨고, 사슬로 뜬 끈을 꿰어 조입니다.</p>}
+            {closureNow === "drawstring" && <DrawstringPanel draft={draft} input={input} pp={pp} knit={false} onChange={apply} />}
             <p className="nb-help">단추와 라벨은 "장식"에서 붙입니다.</p>
           </>}
           {partNow === "stitch" && <>
@@ -1298,7 +1302,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
     const use = yarnUse(pp, { weight: draft.weight, yarnMm: draft.yarnMm, yarnMode: draft.yarnMode, skeinG: draft.skeinG, skeinM: draft.skeinM, skeins: draft.skeins, colors: Math.max(1, ucolors.length), materials: draft.materials });
     const yarnBits = [draft.materials?.join(" · "), yarnWeightText(draft) !== "—" ? yarnWeightText(draft) : "", ucolors.map(c => c.name || (c.hex ? `직접 고른 색 ${c.hex.toUpperCase()}` : "직접 고른 색")).join(" · ")].filter(Boolean).join(" · ");
     // 입구 for 확인 (the drawn one shows its drawing)
-    const closureText = closureNow === "flap" ? `${{ half: "반달", square: "네모", triangle: "세모" }[draft.flapShape ?? "half"]} 덮개${draft.flapCm ? ` ${draft.flapCm}cm` : ""}` : closureNow === "drawstring" ? "끈으로 조이기" : closureNow === "zipper" ? `지퍼 약 ${zipCm}cm` : closureNow === "button" ? "단추로 닫기" : "";
+    const closureText = closureNow === "flap" ? `${{ half: "반달", square: "네모", triangle: "세모" }[draft.flapShape ?? "half"]} 덮개${draft.flapCm ? ` ${draft.flapCm}cm` : ""}` : closureNow === "drawstring" ? "끈 조이기" : closureNow === "zipper" ? `지퍼 약 ${zipCm}cm` : closureNow === "button" ? "단추로 닫기" : "";
     const checkRows = [
       { k: "실", v: <>{ucolors[0]?.hex && <i className="nb-swatch" style={{ background: ucolors[0].hex }} />}{yarnBits || "고르지 않음"}</>, fix: () => fixAt(0) },
       { k: "바늘", v: Number.isFinite(hookMm) ? hookLabel(hookMm) : "고르지 않음", fix: () => fixAt(1) },
