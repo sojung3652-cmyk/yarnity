@@ -1434,7 +1434,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
     for (const q of D.P) { if (Math.abs(q.y - yc) > D.rh * 1.6) continue; const u = wide ? q.x - cx : q.z - cz, v = wide ? q.z - cz : q.x - cx; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
     if (u1 < u0) return;
-    const hex = /^#[0-9a-f]{6}$/i.test(ds.color ?? "") ? ds.color! : pat.colors[0] ?? "#EFE6D4", mat = new THREE.MeshStandardMaterial({ color: lin(parseInt(hex.slice(1), 16)).clone().multiplyScalar(.74), roughness: .96, metalness: 0 });
+    const hex = /^#[0-9a-f]{6}$/i.test(ds.color ?? "") ? ds.color! : pat.colors[0] ?? "#EFE6D4", mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).multiplyScalar(.96), roughness: .96, metalness: 0 });
     const put = (g: THREE.BufferGeometry) => { const m = new THREE.Mesh(g, mat); m.castShadow = true; group.add(m); meshes.push(m); return m; };
     const cord = (pts: THREE.Vector3[], closed = false) => {
       const cv = new THREE.CatmullRomCurve3(pts, closed, "catmullrom", .5), n = Math.max(24, Math.min(360, Math.ceil(cv.getLength() / (r * .9))));
