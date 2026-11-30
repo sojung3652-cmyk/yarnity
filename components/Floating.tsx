@@ -17,33 +17,55 @@ export function Floating() {
   useEffect(() => { document.documentElement.toggleAttribute("data-home", path === "/"); }, [path]);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // What is looked at and what is changed are kept apart, and done a few milliseconds at a time (Kim, 11/30: 렉): one
+    // after the other for every element made the browser lay the whole page out again each time (0.2-0.3s as a page
+    // opened). The same elements get the same lift.
     const seen = new WeakSet<Element>();
-    const smooth = (el: HTMLElement) => {
-      if (seen.has(el)) return; seen.add(el);
+    /** the transition an element lacks (null: nothing to add) - only looks */
+    const lacks = (el: HTMLElement): string | null => {
+      if (seen.has(el)) return null; seen.add(el);
       const cs = getComputedStyle(el), props = cs.transitionProperty.split(",").map(s => s.trim());
-      if (props.includes("all")) return;
+      if (props.includes("all")) return null;
       const durs = cs.transitionDuration.split(","), fns = cs.transitionTimingFunction.split(","), dels = cs.transitionDelay.split(",");
       const none = props.length === 1 && (props[0] === "none" || parseFloat(durs[0]) === 0);
-      const missing = ADD.filter(p => !props.includes(p)); if (!missing.length) return;
+      const missing = ADD.filter(p => !props.includes(p)); if (!missing.length) return null;
       const own = none ? "" : props.map((p, i) => `${p} ${durs[i % durs.length].trim()} ${fns[i % fns.length].trim()} ${dels[i % dels.length].trim()}`).join(", ");
-      el.style.transition = [own, ...missing.map(p => `${p} .22s ease`)].filter(Boolean).join(", ");
+      return [own, ...missing.map(p => `${p} .22s ease`)].filter(Boolean).join(", ");
     };
     // cards found by how they look (Kim: 핸드북, 마이페이지 - everything): a pressable thing the size of a card, or a
     // panel with a shadow, a stitched border or a cloth picture round it - the outermost one only (a card in a
     // card does not float twice); the page's frame, the 3D screen and what is pinned to the screen are left out
     const SKIP = ".yw, nav, header, footer, .nb-book, #book, .ai-badge, .scroll-top, [role=dialog], [role=menu], [role=alertdialog]";
+    const cards = new WeakSet<Element>();
+    const inCard = (el: Element) => { for (let p: Element | null = el; p; p = p.parentElement) if (cards.has(p) || p.classList.contains("float-card")) return true; return false; };
     const cardish = (el: HTMLElement) => {
-      if (el.closest(SKIP) || el.closest(".float-card") !== null) return false;
+      if (el.closest(SKIP) || el.matches(".ex-shelf") || inCard(el)) return false; // (예시 도안's shelf: its books float, not the shelf)
       const r = el.getBoundingClientRect(); if (r.width < 80 || r.height < 44 || r.width > 900 || r.height > 720) return false;
       const cs = getComputedStyle(el); if (cs.position === "fixed" || cs.position === "sticky" || cs.display === "inline") return false;
       if (el.matches('button, a[href], [role="button"]')) return true;
       return cs.boxShadow !== "none" || cs.borderImageSource !== "none" || cs.borderTopStyle === "dashed";
     };
+    // the elements waiting to be looked at, in the page's order (an outer card before the cards in it)
+    let todo: { el: HTMLElement; press: boolean }[] = [], at = 0, timer = 0, dead = false;
+    const work = () => {
+      timer = 0; if (dead) return;
+      const end = performance.now() + 5, got: HTMLElement[] = [], now: HTMLElement[] = [];
+      while (at < todo.length && performance.now() < end) {
+        const { el, press } = todo[at++]; if (!el.isConnected) continue;
+        const card = !press && cardish(el); if (card) { cards.add(el); now.push(el); }
+        if (press || card) got.push(el);
+      }
+      // a card's own rule first (it may set a transition), then what each still lacks, then that
+      now.forEach(el => el.classList.add("float-card"));
+      const sets = got.map(el => [el, lacks(el)] as const);
+      for (const [el, t] of sets) if (t !== null) el.style.transition = t;
+      if (at < todo.length) timer = window.setTimeout(work, 12); else { todo = []; at = 0; }
+    };
     const scan = (root: ParentNode) => {
-      if (root instanceof HTMLElement && root.matches(FLOAT_SEL)) smooth(root); root.querySelectorAll<HTMLElement>(FLOAT_SEL).forEach(smooth);
-      root.querySelectorAll<HTMLElement>("button, a[href], [role=button], section, article, aside, li, figure, div").forEach(el => {
-        if (cardish(el)) { el.classList.add("float-card"); smooth(el); }
-      });
+      if (root instanceof HTMLElement && root.matches(FLOAT_SEL)) todo.push({ el: root, press: true });
+      root.querySelectorAll<HTMLElement>(FLOAT_SEL).forEach(el => todo.push({ el, press: true }));
+      root.querySelectorAll<HTMLElement>("button, a[href], [role=button], section, article, aside, li, figure, div").forEach(el => todo.push({ el, press: false }));
+      if (!timer) timer = window.setTimeout(work, 0);
     };
     scan(document);
     // what appears later (a page opened, a list grown): scanned once the browser is idle
@@ -69,7 +91,7 @@ export function Floating() {
       if (queued.length && !t) t = window.setTimeout(() => { const q = queued; queued = []; t = 0; q.forEach(n => { if ((n as HTMLElement).isConnected) scan(n); }); }, 60);
     });
     mo.observe(document.body, { childList: true, subtree: true });
-    return () => { mo.disconnect(); if (t) clearTimeout(t); };
+    return () => { dead = true; mo.disconnect(); if (t) clearTimeout(t); if (timer) clearTimeout(timer); };
   }, []);
   return null;
 }

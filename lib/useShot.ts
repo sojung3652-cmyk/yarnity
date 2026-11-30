@@ -22,11 +22,15 @@ export function useShot(id: string | undefined, src: YarnSource | null | undefin
     Object.assign(c.style, { position: "fixed", left: "-10000px", top: "0", width: "560px", height: "480px", pointerEvents: "none" });
     document.body.appendChild(c);
     const done = () => { v?.dispose(); v = null; c.remove(); };
-    import("@/src/features/yarn3d/engine").then(({ createYarnViewer, hasWebGL }) => {
+    import("@/src/features/yarn3d/engine").then(async ({ createYarnViewer, hasWebGL }) => {
       if (gone || !hasWebGL()) { done(); return; }
+      // the graphics context is asked for first and used a moment later (its first use waits until it is there: 0.1s)
+      c.getContext("webgl2", { alpha: true, depth: true, stencil: false, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "default", failIfMajorPerformanceCaveat: false });
+      await new Promise(res => setTimeout(res, 300));
+      if (gone) { done(); return; }
       v = createYarnViewer(c, pat, { phone: false, fit: true, onInfo: () => {}, onBuilt: () => {
         // a moment for the yarn to settle and draw, then the picture
-        setTimeout(() => { if (gone || !v) return; const u = v.snapshot(); if (u) { if (keep) shots.set(id, u); else unkept.set(id, u); setShot(u); } done(); }, 600);
+        setTimeout(async () => { if (gone || !v) return; let u: string | null = null; try { u = await v.snapshotLater(); } catch { u = gone || !v ? null : v.snapshot(); } if (gone) return; if (u) { if (keep) shots.set(id, u); else unkept.set(id, u); setShot(u); } done(); }, 600);
       } });
       if (!v) done();
     });

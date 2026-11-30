@@ -184,6 +184,8 @@ export interface YarnViewer {
   look(v: YarnLook): void;
   /** the piece from the front, the camera put back after: a JPEG data URL (null without a piece) */
   snapshot(): string | null;
+  /** the same picture, read back and made into a JPEG behind the page (0.2s in one go held it) */
+  snapshotLater(): Promise<string | null>;
   /** the current view as it is, full size (for checking up close) */
   viewShot(): string;
   /** what dragging does: turn it, move it across the screen, or zoom */
@@ -470,6 +472,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
   function* buildYarnG(pts: THREE.Vector3[], R: number, o: { M?: number; closed?: boolean; color: string }): Generator<void, THREE.BufferGeometry, void> {
     const y = yarnParts(pts, R, o);
     for (let i = 0; i < y.n; i += 48) { y.fill(i, Math.min(y.n, i + 48)); if (over()) yield; }
+    if (over()) yield;
     return y.finish();
   }
 
@@ -510,6 +513,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       const R = g.userData.R as number, pos = g.getAttribute("position") as THREE.BufferAttribute, nor = g.getAttribute("normal") as THREE.BufferAttribute, col = g.getAttribute("color") as THREE.BufferAttribute;
       const out = new Float32Array(pos.count * 3), c2 = new Float32Array(pos.count * 3), push = R * halo * (st.fur ? 1.5 : 1.05) * Math.min(1.5, .6 + hk() * .4);
       for (let i = 0; i < pos.count; i++) {
+        if ((i & 4095) === 4095 && over()) yield;
         out[i * 3] = pos.getX(i) + nor.getX(i) * push; out[i * 3 + 1] = pos.getY(i) + nor.getY(i) * push; out[i * 3 + 2] = pos.getZ(i) + nor.getZ(i) * push;
         // lighter than the yarn: the fibres catch the light
         for (let k = 0; k < 3; k++) c2[i * 3 + k] = Math.min(1, col.array[i * 3 + k] * 1.04 + .02);
@@ -524,6 +528,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       const R = g.userData.R as number, pos = g.getAttribute("position") as THREE.BufferAttribute, nor = g.getAttribute("normal") as THREE.BufferAttribute, col = g.getAttribute("color") as THREE.BufferAttribute;
       const out = new Float32Array(pos.count * 3), c2 = new Float32Array(pos.count * 3), push = R * halo * (st.fur ? 1.5 : 1.05) * Math.min(1.5, .6 + hk() * .4);
       for (let i = 0; i < pos.count; i++) {
+        if ((i & 4095) === 4095 && over()) yield;
         out[i * 3] = pos.getX(i) + nor.getX(i) * push; out[i * 3 + 1] = pos.getY(i) + nor.getY(i) * push; out[i * 3 + 2] = pos.getZ(i) + nor.getZ(i) * push;
         for (let k = 0; k < 3; k++) c2[i * 3 + k] = Math.min(1, col.array[i * 3 + k] * 1.04 + .02);
       }
@@ -533,18 +538,20 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
   }
   /** what the hairs read for instanced stitches: the stitch's own path frames carried to a sample of its places (at
    *  most 2,500), their lengths counted for all of them - as many hairs as if every stitch were its own strand */
-  function instFuzz(inst: { g: THREE.BufferGeometry; im: THREE.InstancedMesh }[]): THREE.BufferGeometry[] {
+  function* instFuzz(inst: { g: THREE.BufferGeometry; im: THREE.InstancedMesh }[]): Generator<void, THREE.BufferGeometry[], void> {
     if (fuzzOf() <= 0.01) return [];
-    const m4 = new THREE.Matrix4(), m3 = new THREE.Matrix3();
-    return inst.map(({ g, im }) => {
+    const m4 = new THREE.Matrix4(), m3 = new THREE.Matrix3(), made: THREE.BufferGeometry[] = [];
+    for (const { g, im } of inst) {
       const fr = g.userData.frames as { p: THREE.Vector3; t: THREE.Vector3; n: THREE.Vector3; b: THREE.Vector3; s: number }[], L = fr.length ? fr[fr.length - 1].s : 0, n = im.count, S = Math.min(n, 2500), k = n / S;
       const frames: typeof fr = [];
       for (let j = 0; j < S; j++) {
+        if ((j & 31) === 31 && over()) yield;
         im.getMatrixAt(Math.floor(j * k), m4); m3.setFromMatrix4(m4);
         for (const f of fr) frames.push({ p: f.p.clone().applyMatrix4(m4), t: f.t.clone().applyMatrix3(m3).normalize(), n: f.n.clone().applyMatrix3(m3).normalize(), b: f.b.clone().applyMatrix3(m3).normalize(), s: (j * L + f.s) * k });
       }
-      const q = new THREE.BufferGeometry(); q.userData = { frames, R: g.userData.R, color: g.userData.color }; return q;
-    });
+      const q = new THREE.BufferGeometry(); q.userData = { frames, R: g.userData.R, color: g.userData.color }; made.push(q);
+    }
+    return made;
   }
   function* fuzzLines(geos: THREE.BufferGeometry[]): Generator<void, THREE.LineSegments | null, void> {
     const fuzz = fuzzOf(), fluffy = st.halo >= .4;
@@ -1419,7 +1426,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     flapTip = addFlap(D, R, mat, M, step, geos);
     meshes.slice(flapFrom).forEach(m => { m.userData.part = "flap"; });
     if (over()) yield;
-    yield* haloShell(geos, instSrc); fz = yield* fuzzLines([...geos, ...instFuzz(instSrc)]); if (fz) group.add(fz);
+    yield* haloShell(geos, instSrc); const places = yield* instFuzz(instSrc); fz = yield* fuzzLines([...geos, ...places]); if (fz) group.add(fz);
     addExtras(D, R); // the phone's work screen tries buttons and labels on too (the old phone overlay had none)
   }
   // ---------- 받침 (Kim: 모자·후드는 머리 모양 받침 위에, 보틀백은 병 모양 받침 위에 - 아주 연한 색): a lathe of the
@@ -1790,7 +1797,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       const closed = tb && runs.length === 1;
       for (const [rp, col] of runs) {
         if (rp.length < 2) continue;
-        const cv = new THREE.CatmullRomCurve3(rp, closed), g = buildYarn(cv.getSpacedPoints(Math.max(2, Math.ceil(cv.getLength() / (R * .5 * LOD.step)))), R, { M: LOD.M, closed, color: col }), m = new THREE.Mesh(g, mat);
+        const cv = new THREE.CatmullRomCurve3(rp, closed), g = yield* buildYarnG(cv.getSpacedPoints(Math.max(2, Math.ceil(cv.getLength() / (R * .5 * LOD.step)))), R, { M: LOD.M, closed, color: col }), m = new THREE.Mesh(g, mat);
         m.castShadow = true; m.receiveShadow = false; group.add(m); meshes.push(m); geos.push(g);
       }
     }
@@ -1826,7 +1833,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
   }
   // ---------- the yarn being made, a frame's share at a time
   /** the piece being put together: its generator, what is on the stage meanwhile, and what to do once it is whole */
-  let job: { gen: Generator<void, void, void>; D: ItemData; old: THREE.Group; then?: () => void; built?: boolean; ready?: boolean } | null = null, sliceEnd = 0;
+  let job: { gen: Generator<void, void, void>; D: ItemData; old: THREE.Group; then?: () => void; whole?: boolean; built?: boolean; ready?: boolean } | null = null, sliceEnd = 0;
   /** what left the stage, let go a frame later: its shader programs are still in use by the new piece's first
    *  frame then, and are kept instead of being compiled again */
   let trash: THREE.Object3D[] = [];
@@ -1864,20 +1871,31 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
   // (the instanced variant too - knitted stitches are drawn instanced: its shader was compiled on the first frame, a freeze)
   function warmProgram(mat: THREE.Material) { const m = new THREE.Mesh(WARM_GEO, mat), mi = new THREE.InstancedMesh(WARM_GEO, mat, 1), h = new THREE.Group(); m.castShadow = true; mi.castShadow = true; h.add(m, mi); renderer.compileAsync(h, cam, scene).catch(() => { /* drawn the usual way then */ }); }
   const warmRT = new THREE.WebGLRenderTarget(1, 1), warmScene = new THREE.Scene(), warmMat = new THREE.MeshBasicMaterial(); let warmed = new WeakSet<THREE.BufferGeometry>();
-  function warmGeometry() {
-    group.traverse(o => { const g = (o as THREE.Mesh).geometry; if (!g || warmed.has(g)) return; warmed.add(g); const m = new THREE.Mesh(g, warmMat); m.frustumCulled = false; warmScene.add(m); });
-    if (!warmScene.children.length) return;
-    const rt = renderer.getRenderTarget(); renderer.setRenderTarget(warmRT); renderer.render(warmScene, cam); renderer.setRenderTarget(rt);
-    warmScene.clear();
+  /** true while there are more to hand over (one at a time, and no further than the frame's share: all that a share had
+   *  made went in one go, up to 0.1s) */
+  function warmGeometry(): boolean {
+    const wait: THREE.BufferGeometry[] = [];
+    group.traverse(o => { const g = (o as THREE.Mesh).geometry; if (g && !warmed.has(g)) { warmed.add(g); wait.push(g); } });
+    if (!wait.length) return false;
+    const rt = renderer.getRenderTarget(); renderer.setRenderTarget(warmRT);
+    let k = 0;
+    do { const m = new THREE.Mesh(wait[k++], warmMat); m.frustumCulled = false; warmScene.add(m); renderer.render(warmScene, cam); warmScene.clear(); } while (k < wait.length && !over());
+    renderer.setRenderTarget(rt);
+    for (; k < wait.length; k++) warmed.delete(wait[k]);
+    return wait.some(g => !warmed.has(g));
   }
   /** a frame's share of the yarn; true while there is more to make */
   function stepJob() {
     if (!job) return false;
     if (!job.built) {
       sliceEnd = performance.now() + SLICE_MS;
-      const r = job.gen.next();
-      warmGeometry();
-      if (!r.done) return true;
+      // what is made and not handed over yet goes first; the making has the rest of the frame's share
+      if (job.whole) { if (warmGeometry()) return true; }
+      else {
+        if (warmGeometry() || over()) return true;
+        if (!job.gen.next().done) return true;
+        job.whole = true; return true;
+      }
       // made: it goes on the stage once every shader it needs is put together (the yarn's has been since the
       // start; buttons, labels and hairs bring their own) - 4 seconds at most, then drawn the usual way
       const made = job; made.built = true;
@@ -2427,6 +2445,18 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       const x = c.getContext("2d")!; x.fillStyle = "#F6F0E4"; x.fillRect(0, 0, c.width, c.height); x.drawImage(big, 0, 0, c.width, c.height);
       cam.position.copy(pos); ctl.target.copy(tgt); ctl.update(); kick();
       return c.toDataURL("image/jpeg", .86);
+    },
+    async snapshotLater() {
+      const D = IT.data; if (!D?.done || job) return null;
+      const pos = cam.position.clone(), tgt = ctl.target.clone(); setRes(false);
+      fitAll(D, new THREE.Vector3(0, .1, 1)); renderer.render(scene, cam);
+      const big = renderer.domElement, k = Math.min(1, 560 / Math.max(big.width, big.height)), w = Math.round(big.width * k), h = Math.round(big.height * k);
+      const got = createImageBitmap(big); // (the picture as it is now, before anything else is drawn)
+      cam.position.copy(pos); ctl.target.copy(tgt); ctl.update(); kick();
+      const bmp = await got, c = document.createElement("canvas"); c.width = w; c.height = h;
+      const x = c.getContext("2d")!; x.fillStyle = "#F6F0E4"; x.fillRect(0, 0, w, h); x.drawImage(bmp, 0, 0, w, h); bmp.close();
+      const blob = await new Promise<Blob | null>(res => c.toBlob(res, "image/jpeg", .86)); if (!blob) return null;
+      return new Promise<string | null>(res => { const r = new FileReader(); r.onload = () => res(r.result as string); r.onerror = () => res(null); r.readAsDataURL(blob); });
     },
     look(v) {
       if (!IT.data) return; touched = false;

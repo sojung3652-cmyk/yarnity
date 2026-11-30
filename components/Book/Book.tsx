@@ -2,7 +2,7 @@
 // The book. Uses the WebGL (React Three Fiber) book when the browser can render it, otherwise the
 // original CSS 3D book. The mode and the open/closed/wizard state come from BookProvider (root layout).
 import dynamic from "next/dynamic";
-import { Component, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import "./Book.css";
 import { BookCSS } from "./BookCSS";
 import { useBook } from "./BookProvider";
@@ -33,12 +33,30 @@ function Why() {
   return <pre style={{ position: "fixed", inset: "auto 8px 90px", zIndex: 99999, background: "#fff", color: "#6B625B", font: "11px/1.4 monospace", padding: 10, whiteSpace: "pre-wrap", wordBreak: "break-all", border: "1px solid #999", borderRadius: 6 }}>{`${gl}\n${navigator.userAgent}\n\n${saved}`}</pre>;
 }
 
+/** Other pages than the home: the book under them is made ready when the hand rests (no pointer, scroll or key for
+ *  1.4s, 2s after the page came), or as soon as something that raises it is pointed at - it held the page 0.2-0.5s right
+ *  as the page opened (Kim, 11/30: 렉). Called before that, it is made then. */
+function useQuiet(on: boolean) {
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => {
+    if (!on || quiet) return;
+    let t = window.setTimeout(() => setQuiet(true), 2000);
+    const again = () => { window.clearTimeout(t); t = window.setTimeout(() => setQuiet(true), 1400); };
+    const near = (e: Event) => { if ((e.target as Element | null)?.closest?.(".ynav-link, .ynav-plink, .my-newslot, .ab-cta")) setQuiet(true); };
+    const evs = ["pointermove", "pointerdown", "wheel", "scroll", "keydown"] as const;
+    evs.forEach(k => window.addEventListener(k, again, { passive: true, capture: true })); document.addEventListener("pointerover", near, { passive: true });
+    return () => { window.clearTimeout(t); evs.forEach(k => window.removeEventListener(k, again, { capture: true })); document.removeEventListener("pointerover", near); };
+  }, [on, quiet]);
+  return quiet;
+}
+
 export function Book() {
   const b = useBook(), m = useMobile();
   // not while the opening plays (lib/openingOver) - unless the book is called; once there it stays
   const over = useSyncExternalStore(openingOver.subscribe, openingOver.get, () => false);
-  const [begun, setBegun] = useState(false);
-  if (!begun && b.mode !== "pending" && (over || b.view !== "closed")) setBegun(true);
+  const [begun, setBegun] = useState(false), quiet = useQuiet(!begun && b.mode === "3d" && m === false && (b.view === "hidden" || (over && b.view === "closed")));
+  // (the CSS book costs nothing: at once)
+  if (!begun && b.mode !== "pending" && (quiet || b.view === "home" || b.view === "wizard" || b.mode === "css")) setBegun(true);
   const why = typeof location !== "undefined" && new URLSearchParams(location.search).get("book") === "why";
   // phones have no book (their own screens: components/mobile/MobileHomeScreen.tsx, MobileFlowWizard.tsx):
   // nothing here until the screen is known to be wide, so the three.js chunk is never even requested on a phone
