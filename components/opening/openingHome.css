@@ -5,7 +5,7 @@
 .oh *,.oh *::before,.oh *::after{box-sizing:border-box}
 body:has(.oh){overflow:hidden}
 /* the home goes on to About under it (Kim, 11/30): this box scrolls, its bar unseen so nothing of the scene moves over */
-.oh-first{position:relative;height:100%}
+.oh-screen{position:relative;height:100%}
 .oh.home{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .oh.home::-webkit-scrollbar{display:none}
 .oh .sc-hint{bottom:22px;animation:oh-hint-in .6s ease 1.2s backwards}

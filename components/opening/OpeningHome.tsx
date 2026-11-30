@@ -96,7 +96,7 @@ export function OpeningHome() {
 
   return (
     <div ref={root} className={"oh" + (home ? " home" : "") + (instant ? " instant" : "") + (narrow ? " narrow" : "")} id="view-home" onClick={() => { if (!home) ctl.current.now(); }}>
-      <div className="oh-first">
+      <div className="oh-screen">
       <div className="oh-bgf" aria-hidden="true" />
       <canvas ref={sv} className="oh-sv" aria-hidden="true" />
       <div className="oh-veil" aria-hidden="true" />
