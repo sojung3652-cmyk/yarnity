@@ -194,6 +194,8 @@
   html body .yw-top .yw-tabd>button:first-child{padding:0 2px;font-size:12.5px}
   html body .yw-x{flex:none;margin-left:4px}
   html body .yw-x button{width:42px;height:42px}
+  html body .yw-x .yw-edit{width:auto;height:36px;padding:0 11px;font-size:13px}
+  html body .yw-name~.yw-x{margin-left:auto} /* the X at the right end */
 }
 
 /* Kim이 고른 시안 A on phones too (3D 작업 화면을 무늬 그리기 판과 같은 결로): the two rows of tabs as plain words, the

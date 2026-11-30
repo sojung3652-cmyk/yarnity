@@ -452,7 +452,8 @@ body:has(.yw) .aic-root{z-index:460}
 .yw-stage .yw-corner .ai-badge.yw-badge{position:relative;right:auto;bottom:auto}
 .yw-sim{height:36px}
 .yw-x{gap:10px}
-.yw-x .yw-edit{height:36px}
+/* (its own width: the X's square held it to 38px, and its words ran over the X - Kim) */
+.yw-x .yw-edit{display:inline-flex;align-items:center;width:auto;height:36px;padding:0 14px;white-space:nowrap}
 .yw-pan-edit{margin-top:14px;width:100%;justify-content:center}
 .yw-intro .y3-page-tools.is-movable{top:118px}/* the yarn check's title at the lower left (the tools fill the top right) */
 .yw-intro h2{top:auto;bottom:20px}
