@@ -4,6 +4,8 @@
 // The cards are found by their name (.ask-card-name) in the group chips (.ask-chips) one after another; a
 // starter of a family (호보백) is reached through its family's card, then by its own name there (`choice`).
 // Kim: 밝은 배경에 색 있는 실로 - each starter in one of the basic colours (in turn), on the light background.
+// pieces whose strap runs out of the square at the usual distance: that many more steps away
+const FURTHER = { wristlet: 1 };
 const COLOURS = ["연핑크", "하늘", "세이지 그린", "버터 노랑", "살구", "모카 브라운"];
 const fs = require("fs"), path = require("path");
 const root = process.argv[2], only = process.argv[3] ? process.argv[3].split(",") : null;
@@ -23,11 +25,13 @@ const all = [...kinds, ...items.filter(x => !sameAs.has(x.id) && !kinds.some(k =
     const groups = chips ? page.locator(".ask-chips button") : null, ng = groups ? await groups.count() : 1;
     for (let k = 0; k < Math.max(1, ng); k++) {
       if (groups && ng) { await groups.nth(k).click(); await page.waitForTimeout(250); }
-      const btns = page.locator(".ask-protos .ask-card"), n = await btns.count();
-      for (let i = 0; i < n; i++) { const t = (await btns.nth(i).evaluate(b => (b.querySelector(".ask-card-name") || b.childNodes[0]).textContent || "")).trim(); if (t === name) { await btns.nth(i).click(); return; } }
+      // (a family's members are in a small window of their own beside the card, outside .ask-protos)
+      const btns = page.locator(chips ? ".ask-protos .ask-card" : ".ask-pop-opt"), n = await btns.count();
+      for (let i = 0; i < n; i++) { const t = (await btns.nth(i).evaluate(b => (b.querySelector(".ask-card-name, b") || b.childNodes[0]).textContent || "")).trim(); if (t === name) { await btns.nth(i).click(); return; } }
     }
     throw new Error("no card named " + name);
   };
+  const made = page => page.waitForFunction(() => !document.querySelector(".yw-busy"), null, { timeout: 120000 });
   const one = async (s, idx) => {
     const page = await browser.newPage({ viewport: { width: 1500, height: 950 } });
     try {
@@ -40,10 +44,15 @@ const all = [...kinds, ...items.filter(x => !sameAs.has(x.id) && !kinds.some(k =
       await page.getByText("모양 만들기").first().click(); await page.waitForTimeout(1800);
       await page.getByText("기본형으로 시작하기").first().click(); await page.waitForTimeout(1200);
       if (s.family && s.choice) { await press(page, s.family); await page.waitForTimeout(500); await press(page, s.choice, false); } else await press(page, s.name);
-      await page.waitForTimeout(9000);
-      // further away, so a wide piece is whole in the square; the light background (Kim)
-      for (let k = 0; k < 2; k++) { await page.getByRole("button", { name: "축소", exact: true }).first().click(); await page.waitForTimeout(500); }
-      await page.getByText("밝게", { exact: true }).first().click(); await page.waitForTimeout(2200);
+      // the piece made: 생성 중 (.yw-busy) comes up and goes (a big one takes a while), then a moment to settle
+      await page.waitForTimeout(2500); await made(page); await page.waitForTimeout(6500); await made(page);
+      // further away, so a wide piece is whole in the square; the light background (Kim) - under ⋯ 더 보기 since the
+      // stage's bar became one line; the menu is put away again so it is not in the picture
+      for (let k = 0; k < 2 + (FURTHER[s.id] || 0); k++) { await page.getByRole("button", { name: "축소", exact: true }).first().click(); await page.waitForTimeout(500); }
+      const more = page.getByRole("button", { name: "더 보기", exact: true }).first();
+      await more.click(); await page.waitForTimeout(400);
+      await page.locator(".yw-barmenu").getByText("밝게", { exact: true }).click(); await page.waitForTimeout(400);
+      await more.click(); await page.waitForTimeout(1800); await made(page);
       const shot = await page.screenshot({ clip: { x: 250, y: 196, width: 620, height: 620 } });
       // made small in the page itself (no image library): 360 x 360 webp
       const url = await page.evaluate(async b64 => { const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode(); const c = document.createElement("canvas"); c.width = c.height = 360; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, 360, 360); return c.toDataURL("image/webp", .86); }, shot.toString("base64"));
