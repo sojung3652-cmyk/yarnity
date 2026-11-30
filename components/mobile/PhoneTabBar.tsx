@@ -3,7 +3,7 @@
 // as Kim's picture (11/29): 홈 · Handbook · 도안집 (My Page's 나의 도안집) · 새 도안 · Yarni (opens Yarni, as the web's
 // round badge does) - thin line icons only (the words are read out), spread across the width, on the screen's
 // own plain ivory with no line or shadow; warm grey, not gold (Kim, 11/29), the tab you are on a deeper grey; the icons
-// float up one after another when the bar first appears. 단 세기 is inside 나의 도안집 (lib/counter).
+// float up together as the bar first appears. 단 세기 is inside 나의 도안집 (lib/counter).
 // Screens that take the whole screen (the 3D work screen, the glossary over a page, the opening) cover it - they sit
 // above it (z-index) and phone-tabbar.css hides it under them.
 import Link from "next/link";
@@ -29,11 +29,13 @@ const ICONS = {
 
 export function PhoneTabBar() {
   const phone = usePhone(), path = usePathname(), { chat, setChat } = useApp(), book = useBook();
-  // 플로팅 (Kim, 11/29: 처음 등장할 때): the icons float up one after another the first time the bar is shown, then
+  // 플로팅 (Kim, 11/29: 처음 등장할 때): the icons float up together the first time the bar is shown, then
   // stay still - also when it comes back from under a full screen (the 3D work screen)
   const [shown, setShown] = useState(false);
   // Yarni's own page (/ai) is a screen of its own
-  if (!phone || path === "/ai" || path.startsWith("/ai/")) return null;
+  // in the page as it comes from the server (Kim, 11/30: 내용보다 늘 늦게 올라와서 거슬린다) - its CSS shows it on phones only;
+  // not at /, where the opening comes first and would cover it a moment later
+  if (phone === false || (phone === null && path === "/") || path === "/ai" || path.startsWith("/ai/")) return null;
   const yarni = !!chat.open;
   const at = (on: boolean) => (on && !yarni ? "page" : undefined);
   // My Page: its pages, 단 세기 and a work's own pages (도안 보기, 따라 뜨기) opened from it

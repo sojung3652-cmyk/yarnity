@@ -16,22 +16,19 @@
   /* icons only (Kim: 문구는 삭제하고 아이콘만): the words stay for screen readers (.sr) */
   /* warm grey, not gold (Kim, 11/29: 시그니처 컬러는 웜그레이로) - the web NavBar's own grey; the tab you are on deeper */
   .ptab-t[aria-current="page"]{color:#7A7068}
-  /* 플로팅 (Kim, 11/29: 처음 등장할 때): when the bar first appears its icons float up one after another (0.5s, 0.05s
-     apart), then stay still (.is-shown, PhoneTabBar) */
+  /* 플로팅 (Kim, 11/29: 처음 등장할 때): when the bar first appears its icons float up - all together and as quick as the
+     page's own rise (Kim, 11/30: one after another over 0.75s they were always behind what is on the screen) - then stay still
+     (.is-shown, PhoneTabBar) */
   @keyframes ptab-rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
-  .ptab:not(.is-shown) .ptab-t{animation:ptab-rise .5s cubic-bezier(.22,1,.36,1) both}
-  .ptab:not(.is-shown) .ptab-t:nth-child(2){animation-delay:.05s}
-  .ptab:not(.is-shown) .ptab-t:nth-child(3){animation-delay:.1s}
-  .ptab:not(.is-shown) .ptab-t:nth-child(4){animation-delay:.15s}
-  .ptab:not(.is-shown) .ptab-t:nth-child(5){animation-delay:.2s}
-  .ptab:not(.is-shown) .ptab-t:nth-child(6){animation-delay:.25s}
+  .ptab:not(.is-shown) .ptab-t{animation:ptab-rise .32s cubic-bezier(.22,1,.36,1) both}
   /* Yarni: Kim's embroidered gold star, square, a touch larger than the line icons */
   .ptab-star{display:block;width:28px;height:28px;object-fit:contain;filter:drop-shadow(-.5px 1px .6px rgba(88,64,27,.3))}
   .ptab-t:focus-visible{outline:2px solid #8D837A;outline-offset:-4px}
 
   /* screens that take the whole screen: no bar under them (they cover it anyway; this keeps it from peeking) -
      the 3D work screen, the glossary over a page, the motif grid, the opening */
-  body:has(.yw, .glf, .mg, .pho:not(.is-home):not(.is-kept):not(.is-out)) .ptab{display:none}
+  /* (the opening lets it in as it is pressed: it comes up with the medallion) */
+  body:has(.yw, .glf, .mg, .pho:not(.is-home):not(.is-kept):not(.is-out):not(.is-rising)) .ptab{display:none}
 
   /* every screen ends above the bar, so nothing stays hidden under it; the top keeps clear of the phone's own
      status bar now that the top bar is gone */
