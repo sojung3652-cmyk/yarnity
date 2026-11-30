@@ -14,7 +14,6 @@ import { useReducedMotion } from "../useBookState";
 import { useBook, type BookView, type WizStep } from "../BookProvider";
 import { paintPage } from "./pagePaint";
 import { REF_W, WizardSpread } from "../WizardSpread";
-import { AiTab } from "@/components/AiTab";
 import {
   BLOCK, blockTop, BOARD, CORNER_R, coverPose, D, FAB, FORE_CONCAVE, GUTTER_X, Q0, sheetCurve, SHEET_W, SHEETS, spineCloth, T, W,
 } from "./geometry";
@@ -844,7 +843,7 @@ export default function Book3D({ onFail }: { onFail: (why?: string) => void }) {
           a turn), and the wizard spread while it is shown (flat boxes over the pages, the camera straight above) */}
       {createPortal(<LeftPage />, layer.left)}
       {/* phones: the wizard step is the right page itself (components/mobile/MobileBookWizard.tsx) */}
-      {createPortal(<>{phone && shown.page ? <MobileBookPages page={shown.page} /> : phone && shown.view === "wizard" ? <MobileBookWizard sheet={shown.sheet} /> : <RightPage onClose={b.close} />}<AiTab variant="menu" /></>, layer.right)}
+      {createPortal(<>{phone && shown.page ? <MobileBookPages page={shown.page} /> : phone && shown.view === "wizard" ? <MobileBookWizard sheet={shown.sheet} /> : <RightPage onClose={b.close} />}</>, layer.right)}
       {shown.view === "wizard" && !phone && <WizardSpread step={shown.step} sheet={shown.sheet} left={layer.flatLeft} right={layer.flatRight} />}
     </div>
   );
