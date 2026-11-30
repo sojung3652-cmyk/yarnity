@@ -1,5 +1,5 @@
 "use client";
-// 예시 도안 on 나의 도안집 (Kim; web only, not phones): a shelf of its own under the reader's books - not in the tabs'
+// 예시 도안 on 나의 도안집 (Kim; web and phones): a shelf of its own under the reader's books - not in the tabs'
 // counts, not picked by 선택 - with a small ivory cloth label on each cover (lower left: at the top it lay over the
 // name plate). A book opens a popup like a work's, read-only: 도안 보기 (/example/<id>), 3D로 보기, 내 도안으로 복사, 뜨기 시작 (a copy is knitted: useExample).
 import { useEffect, useMemo, useRef, useState } from "react";

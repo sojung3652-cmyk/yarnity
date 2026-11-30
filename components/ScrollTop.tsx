@@ -47,7 +47,7 @@ export function ScrollTop() {
   if (!at) return null;
   const up = () => { const t = target.current; if (t === window) window.scrollTo({ top: 0, behavior: "smooth" }); else (t as HTMLElement | null)?.scrollTo({ top: 0, behavior: "smooth" }); };
   return (
-    <button type="button" className="scroll-top" style={{ left: at.left, top: at.top }} aria-label="맨 위로" title="맨 위로" onClick={up}>
+    <button type="button" className={"scroll-top" + (target.current === window ? " is-page" : "")} style={{ left: at.left, top: at.top }} aria-label="맨 위로" title="맨 위로" onClick={up}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
     </button>
   );

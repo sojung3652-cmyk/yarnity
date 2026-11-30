@@ -9,8 +9,10 @@ import { openingOver } from "@/lib/openingOver";
 import { GoldDefs } from "@/components/BookCover";
 import { ScrollHint } from "@/components/home/ScrollHint";
 import "./mine-mobile.css";
+import "@/components/about/about.css";
 import "./phone-home.css";
 
+// (About's looks come with the home, not with its words: scrolled at once, its name stood at the left unstyled - Kim, 11/30)
 // About under the home (Kim, 11/30: 탭바 대신 홈 아래쪽에 스크롤링으로): its words come once the opening is over
 const AboutHome = dynamic(() => import("@/components/about/About").then(m => m.AboutHome), { ssr: false });
 

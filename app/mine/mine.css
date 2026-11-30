@@ -227,6 +227,7 @@ html body .my-hook-btns .dpatch:last-child{font-weight:700}
 html body :is(.bk-pop-tag,.bk-pop-tag.is-going){padding:0;border-radius:0;background:none;box-shadow:none;font-size:inherit;color:inherit}
 @media (max-width:767.98px){
   html body .bk-pop-btns>:is(.dpatch,.y3-open){flex-basis:calc((100% - 10px) / 2)}
+  html body .bk-pop-btns>:is(.dpatch,.y3-open):nth-last-child(2):nth-child(odd){flex-basis:100%} /* three: the third the row's width */
   html body .bk-pop-btns .cloth-label{min-width:60%;margin:0 auto}
   html body .bk-pop-btns .cloth-face{min-height:46px}
   html body :is(.bk-pop-btns,.my-hook-btns) .dpatch{min-height:44px}

@@ -12,11 +12,13 @@ import { useBook } from "@/components/Book/BookProvider";
 import { makeOpeningHomeScene, OH_END, OH_SRC, type OHImages } from "./openingHomeScene";
 import { setHomeState } from "@/lib/homeState";
 import { openingOver } from "@/lib/openingOver";
+import "@/components/about/about.css";
 import "./openingHome.css";
 
 // the opening plays once per page load: the first showing of this screen; later ones (inside the site) are the home
 let playedThisLoad = false;
 
+// (About's looks come with the home, not with its words: scrolled at once, its name stood at the left unstyled - Kim, 11/30)
 // About under the home (Kim, 11/30: 웹도 한 번 그렇게), once the opening is over; the home's own box scrolls to it
 const AboutHome = dynamic(() => import("@/components/about/About").then(m => m.AboutHome), { ssr: false });
 
