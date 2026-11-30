@@ -22,7 +22,7 @@ export type ItemId =
   // 10종 더 (Kim)
   | "knotbag" | "coinbag" | "traptote" | "clutch" | "ringbag" | "netbucket" | "twoway" | "balaclava" | "motifscarf" | "bigsocks"
   // 대바늘 기본형 · 트레이 (Kim; lib/knitwear, lib/pattern)
-  | "knitfold" | "knittop" | "tray";
+  | "knitfold" | "knittop" | "knitpouch" | "tray";
 export type FieldKey = "a" | "b" | "h" | "circ" | "depth";
 export interface Field { key: FieldKey; label: string; min: number; max: number }
 /** Any length may be typed (Kim: no limits on sizes): from 1cm, and up to 30m only so that a slip of the
@@ -141,6 +141,8 @@ export const ITEMS: Item[] = [
     desc: "넉넉한 통으로 뜨는 긴 양말", level: "쉬움", time: "일주일", method: "발끝(원형) → 긴 통 → 접는 단" },
   { id: "knitfold", name: "접어 만드는 대바늘 가방", group: "작은 가방", kind: "base-body", shapes: ["rect"], defaults: { shape: "rect", a: 30, b: 2, h: 26, handle: "none" }, range: { a: [16, 44], h: [14, 40] },
     desc: "긴 직사각형 하나를 접어 만드는 대바늘 가방", level: "보통", time: "일주일", method: "긴 판 → 접어 옆선 → 남긴 코로 끈 → 메리야스 잇기" },
+  { id: "knitpouch", name: "대바늘 납작 파우치", group: "작은 가방", kind: "base-body", shapes: ["rect"], defaults: { shape: "rect", a: 20, b: 1, h: 20, handle: "none" }, range: { a: [12, 30], h: [12, 30] },
+    desc: "둘레로 떠서 입구를 끈으로 조이는 납작 파우치", level: "쉬움", time: "주말 이틀", method: "둘레 뜨기 → 접는 선 → 끈 통로 → 바닥 잇기 → 끈" },
   { id: "knittop", name: "위에서부터 뜨는 니트 탑", group: "옷", kind: "base-body", shapes: ["circle"], defaults: { shape: "circle", a: 30, h: 52, handle: "none" }, range: { h: [36, 70] },
     desc: "뒤판 어깨에서 시작해 위에서부터 뜨는 니트 탑", level: "보통", time: "한 달", method: "뒤판 → 앞판 어깨 줍기 → 원통 몸통 → 소매 줍기" },
   { id: "tray", name: "트레이", group: "소품", kind: "base-body", shapes: ["rect"], defaults: { shape: "rect", a: 24, b: 16, h: 4, handle: "none" }, range: { a: [10, 40], b: [8, 30], h: [2, 10] },

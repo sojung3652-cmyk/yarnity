@@ -112,7 +112,7 @@ export interface Placed {
 /** where the front's middle is along a round, from its join: a bag's rounds join at a side (a quarter round on),
  *  a worn piece's - a hat, a hood, a top, a sock - at the back (half way round) */
 export const frontOf = (item?: string | null) => (item && WORN.has(item) ? .5 : .25);
-const WORN = new Set(["knitfold", "knittop", "buckethat", "motifhat", "hoodscarf", "earflap", "kerchief", "bonnet", "bustier", "halter", "balaclava", "motifscarf", "bigsocks"]);
+const WORN = new Set(["knitfold", "knittop", "knitpouch", "buckethat", "motifhat", "hoodscarf", "earflap", "kerchief", "bonnet", "bustier", "halter", "balaclava", "motifscarf", "bigsocks"]);
 /** 그림 (Kim: 코 수 같은 것 고려해서 적용 가능한 범위만큼): a picture stands on rows of one stitch count - the longest
  *  run of the part's rows that keep their count (a bag's body, not its bottom, whose rounds widen): where it starts
  *  among the part's rows, how many, their stitches */

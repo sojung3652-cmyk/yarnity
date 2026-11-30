@@ -23,6 +23,7 @@
 //  - it draws only when something changes (the shape settling, the camera moving, the order animation),
 //    so it never runs alongside the book's own canvas for nothing; detail drops with the stitch count, on
 //    phones and on the book's page (`detail: "page"`)
+import { gatherAt } from "@/lib/drawstring";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { extraPic, extraSrc } from "@/lib/extras";
@@ -83,6 +84,11 @@ export interface YarnPattern {
   /** how the opening is finished (Kim: a pouch is not an open tub): "pinch" - the two long sides meet along
    *  the top, as a zipped pouch lies; "cinch" - drawn in a little, a bucket bag's gathered top */
   top?: "pinch" | "cinch";
+  /** 끈 조이기 (lib/drawstring): the opening gathered by as much as `tight` (0 open .. 1 shut) over the top `shoulder`
+   *  of the height, in `pleats` folds; the cords - how many, how made, how thick (cm), their colour (null: the yarn's)
+   *  and ends, how far under the top they run (`down`, cm), how long an end hangs out (`tail`, cm), and - through an
+   *  eyelet round - how often a cord goes in and out (`woven`; 0: inside the folded channel) */
+  drawstring?: { tight: number; shoulder: number; pleats: number; flat: boolean; cords: 1 | 2; kind: "chain" | "shrimp" | "icord" | "twist" | "braid" | "ribbon"; double: boolean; thick: number; color: string | null; end: "knot" | "ball" | "tassel" | "none"; down: number; woven: number; tail: number };
   /** a drawn, rounded bag (Kim's guide for a round crochet handbag): its depth against its width at evenly spaced
    *  heights, bottom to top. The finished body is pressed flat to it, each height keeping its round's length (the
    *  stitches are not squeezed: a round bag of soft fabric goes flat like this when its sides fall in) */
@@ -1404,6 +1410,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
         const g = buildYarn(new THREE.CatmullRomCurve3(pts, true, "catmullrom", .5).getSpacedPoints(48), R * .95, { M, closed: true, color: colorOf(D.C[D.C.length - 1].ci) }), m = new THREE.Mesh(g, mat); m.castShadow = true; group.add(m); meshes.push(m); geos.push(g);
       }
     }
+    yield* addCords(D, R);
     meshes.slice(strapFrom).forEach(m => { m.userData.part = "strap"; });
     if (over()) yield;
     const flapFrom = meshes.length;
@@ -1416,6 +1423,66 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
   // ---------- 받침 (Kim: 모자·후드는 머리 모양 받침 위에, 보틀백은 병 모양 받침 위에 - 아주 연한 색): a lathe of the
   // stand's outline, one mesh. A form is set over it already; a piece the engine settled itself (a bottle's bag)
   // is measured - how wide its wall stands - and the stand made to that, standing on the piece's bottom.
+  // 끈 조이기: the cords. Inside a folded channel only the ends are seen, coming out at the sides; through eyelets the
+  // cord also goes in and out round the opening. Each kind has its own look: one round cord (새우뜨기, 아이코드), a flat
+  // pair (사슬), two or three strands wound (꼰끈, 땋은 끈), a flat band (리본).
+  let cordPad = 0;
+  function* addCords(D: ItemData, R: number): Generator<void, void, void> {
+    cordPad = 0; const ds = pat.drawstring; if (!ds) return;
+    const U = 10 / MM, b = boxOf(D), wide = wideX(b), cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, yc = b.my - ds.down * U, r = Math.max(R * .7, ds.thick * U / 2);
+    const V = (u: number, y: number, v: number) => (wide ? new THREE.Vector3(cx + u, y, cz + v) : new THREE.Vector3(cx + v, y, cz + u));
+    let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+    for (const q of D.P) { if (Math.abs(q.y - yc) > D.rh * 1.6) continue; const u = wide ? q.x - cx : q.z - cz, v = wide ? q.z - cz : q.x - cx; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    if (u1 < u0) return;
+    const hex = /^#[0-9a-f]{6}$/i.test(ds.color ?? "") ? ds.color! : pat.colors[0] ?? "#EFE6D4", mat = new THREE.MeshStandardMaterial({ color: lin(parseInt(hex.slice(1), 16)).clone().multiplyScalar(.74), roughness: .96, metalness: 0 });
+    const put = (g: THREE.BufferGeometry) => { const m = new THREE.Mesh(g, mat); m.castShadow = true; group.add(m); meshes.push(m); return m; };
+    const cord = (pts: THREE.Vector3[], closed = false) => {
+      const cv = new THREE.CatmullRomCurve3(pts, closed, "catmullrom", .5), n = Math.max(24, Math.min(360, Math.ceil(cv.getLength() / (r * .9))));
+      if (ds.kind === "icord" || ds.kind === "shrimp") { put(new THREE.TubeGeometry(cv, n, r, 12, closed)); return; }
+      const fr = cv.computeFrenetFrames(n, closed), at = cv.getSpacedPoints(n), turns = Math.max(3, Math.round(cv.getLength() / (r * 5)));
+      const lane = (f: (a: number) => [number, number], rad: number) => {
+        const q = at.slice(0, closed ? n : n + 1).map((v, i) => { const [x, y] = f(i / n); return v.clone().addScaledVector(fr.binormals[i], x * r).addScaledVector(fr.normals[i], y * r); });
+        put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q, closed), n, rad, 8, closed));
+      };
+      if (ds.kind === "twist") for (const ph of [0, Math.PI]) lane(a => [Math.cos(a * turns * Math.PI * 2 + ph) * .5, Math.sin(a * turns * Math.PI * 2 + ph) * .5], r * .55);
+      else if (ds.kind === "braid") for (const ph of [0, 1, 2]) lane(a => { const w = a * turns * Math.PI * 2 + ph * Math.PI * 2 / 3; return [Math.sin(w) * .62, Math.sin(2 * w) * .3]; }, r * .46);
+      else if (ds.kind === "ribbon") for (const x of [-.9, -.45, 0, .45, .9]) lane(() => [x, 0], r * .26);
+      else for (const x of ds.double ? [-.75, -.25, .25, .75] : [-.45, .45]) lane(() => [x, 0], r * (ds.double ? .34 : .5));
+    };
+    const end = (q: THREE.Vector3, dir: THREE.Vector3) => {
+      if (ds.end === "none") return;
+      if (ds.end === "tassel") {
+        for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, o = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(r * (i ? .7 : 0)); put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([q.clone(), q.clone().addScaledVector(dir, r * 2.4).add(o), q.clone().addScaledVector(dir, r * 6).addScaledVector(o, 1.5)]), 10, r * .22, 6)); }
+        put(new THREE.SphereGeometry(r * 1.15, 18, 14)).position.copy(q); return;
+      }
+      put(new THREE.SphereGeometry(r * (ds.end === "ball" ? 2.1 : 1.45), 24, 18)).position.copy(q);
+    };
+    if (ds.woven) {
+      // along the round it runs through (the course nearest its height): out over a few stitches, in over the next
+      let best: number[] | null = null, bd = 1e9;
+      for (const c of D.C) { if (!c.closed || c.idx.length < 8) continue; let y = 0; c.idx.forEach(i => { y += D.P[i].y; }); const d = Math.abs(y / c.idx.length - yc); if (d < bd) { bd = d; best = c.idx; } }
+      if (best) {
+        const n = best.length, legs = Math.max(6, Math.min(Math.floor(n / 4), ds.woven)), pts: THREE.Vector3[] = [], off = R * 1.5 + r;
+        for (let i = 0; i < legs * 2; i++) {
+          const p = D.P[best[Math.floor((i + .5) / (legs * 2) * n) % n]], o = wide ? new THREE.Vector3(p.x - cx, 0, p.z - cz) : new THREE.Vector3(p.x - cx, 0, p.z - cz);
+          if (ds.flat) { if (wide) o.set(o.x * .15, 0, o.z || 1); else o.set(o.x || 1, 0, o.z * .15); }
+          pts.push(p.clone().addScaledVector(o.normalize(), i % 4 < 2 ? off : -off));
+        }
+        cord(pts, true); if (over()) yield;
+      }
+    }
+    // the ends: two at each side for two cords, two at the right for one
+    const T = Math.min(ds.tail * U, (b.my + (wide ? b.x1 - b.x0 : b.z1 - b.z0)) * .42), floor = r * 1.05;
+    for (const s of ds.cords === 2 ? [1, -1] : [1]) {
+      const e = s > 0 ? u1 : u0;
+      for (const j of [0, 1]) {
+        const L = T * (j ? .78 : 1), out = j ? .5 : .74, fall = j ? .95 : .62, pts: THREE.Vector3[] = [];
+        for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push(V(e + s * (-r * 1.2 + L * out * Math.sin(t * Math.PI * .5) + r * 1.2 * Math.min(1, t * 6)), Math.max(floor, yc + L * (.1 * t - fall * t * t)), (j ? -1 : 1) * (r * 1.15 + L * .16 * t * t))); }
+        cord(pts); if (over()) yield; const q = pts[pts.length - 1]; end(q, q.clone().sub(pts[pts.length - 3]).normalize());
+      }
+    }
+    cordPad = T * .8 + r * 3;
+  }
   function addStand(D: ItemData, R: number) {
     const sd = pat.stand; if (!sd || sd.prof.length < 3) return;
     const U = 10 / MM; let k = 1, y0 = 0;
@@ -1879,7 +1946,28 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
   function soften(D: ItemData) {
     const restored = !((D.fixed && pat.shape.kind !== "rows") || !rest || rest.length !== D.P.length * 3);
     softenBody(D);
-    if (restored) closeTop(D);
+    if (restored) { closeTop(D); gatherTop(D); }
+  }
+  // 끈 조이기 (Kim, 11/30): the top drawn in by the cord - the width given up stands as pleats (a flat piece's to the
+  // front and back, a round one's round it), a flat one's sides a little lower than its middle
+  function gatherTop(D: ItemData) {
+    const ds = pat.drawstring; if (!ds || ds.tight <= .01) return;
+    const b = boxOf(D), H = b.my; if (H < D.rh * 3) return;
+    const wide = wideX(b), cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, hw = (wide ? b.x1 - b.x0 : b.z1 - b.z0) / 2 || 1, U = 10 / MM, np = ds.pleats / 2;
+    for (const p of D.P) {
+      const { keep, pleat } = gatherAt(Math.min(1, p.y / H), ds.tight, ds.shoulder); if (keep > .9995) continue;
+      const k = Math.sqrt(Math.max(0, 1 / keep - 1));
+      if (ds.flat) {
+        const u = wide ? p.x - cx : p.z - cz, v = wide ? p.z - cz : p.x - cx, xi = Math.max(-1, Math.min(1, u / hw)), A = Math.min(1.5 * U, 2 * hw * keep / np / Math.PI * k * 1.5), wave = Math.sin(Math.PI * np * (xi + 1));
+        const u2 = u * keep, v2 = v * (1 - .62 * pleat) + pleat * A * wave * .75; // front and back fold together
+        if (wide) { p.x = cx + u2; p.z = cz + v2; } else { p.z = cz + u2; p.x = cx + v2; }
+        p.y -= pleat * ds.tight * xi * xi * H * .06;
+      } else {
+        const dx = p.x - cx, dz = p.z - cz, r = Math.hypot(dx, dz); if (r < 1e-6) continue;
+        const th = Math.atan2(dz, dx), A = Math.min(1.1 * U, 2 * r * keep / ds.pleats * k), r2 = r * keep + pleat * A * (.5 + .5 * Math.sin(ds.pleats * th));
+        p.x = cx + dx / r * r2; p.z = cz + dz / r * r2;
+      }
+    }
   }
   function softenBody(D: ItemData) {
     // a known shape stays as built - except a flat piece in rows (the yarn check's swatch, a scarf): a soft yarn
@@ -2064,10 +2152,16 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     D.P.forEach(q => { if (q.y > my) my = q.y; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); });
     return { my, x0, x1, z0, z1 };
   }
+  /** the piece's box as it is looked at: the cords' ends (끈 조이기) are in view too */
+  function viewBox(D: ItemData) {
+    const b = boxOf(D);
+    if (cordPad && pat.drawstring) { const one = pat.drawstring.cords === 1; if (wideX(b)) { b.x1 += cordPad; if (!one) b.x0 -= cordPad; } else { b.z1 += cordPad; if (!one) b.z0 -= cordPad; } }
+    return b;
+  }
   /** The camera along `dir`, as near as shows every corner of the piece's box (straps included) and the
    *  shadow its body throws to the lower left, with the box in the middle of the canvas. */
   function fitAll(D: ItemData, dir: THREE.Vector3) {
-    const b = boxOf(D), pad = Math.max(D.rh, D.sw) * .8, top = b.my + strapH + pad, pts: THREE.Vector3[] = [];
+    const b = viewBox(D), pad = Math.max(D.rh, D.sw) * .8, top = b.my + strapH + pad, pts: THREE.Vector3[] = [];
     for (const x of [b.x0 - pad, b.x1 + pad]) for (const z of [b.z0 - pad, b.z1 + pad]) for (const y of [-.3, top]) pts.push(new THREE.Vector3(x, y, z));
     // the light comes from (7, 9, 10): a point at height h throws its shadow (7/9 h, 10/9 h) away from it
     const sh = b.my * .7; if (sh > D.rh * 2) for (const [x, z] of [[b.x0, b.z0], [b.x1, b.z0], [b.x0, b.z1]]) pts.push(new THREE.Vector3(x - sh * 7 / 9, -.3, z - sh * 10 / 9));
@@ -2090,7 +2184,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
   let framed = false;
   function needsFit(D: ItemData) {
     if (touched) return false;
-    const b = boxOf(D), top = b.my + strapH, v = new THREE.Vector3(); let ax = 1e9, bx = -1e9, ay = 1e9, by = -1e9;
+    const b = viewBox(D), top = b.my + strapH, v = new THREE.Vector3(); let ax = 1e9, bx = -1e9, ay = 1e9, by = -1e9;
     cam.updateMatrixWorld(); 
     for (const x of [b.x0, b.x1]) for (const z of [b.z0, b.z1]) for (const y of [0, top]) { v.set(x, y, z).project(cam); ax = Math.min(ax, v.x); bx = Math.max(bx, v.x); ay = Math.min(ay, v.y); by = Math.max(by, v.y); }
     return ax < -1 || bx > 1 || ay < -1 || by > 1 || Math.max(bx - ax, by - ay) < .7;
@@ -2291,7 +2385,8 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       const reshape = shapeKey(p) !== shapeKey(pat), mat = p.material !== pat.material, refocus = p.focus !== pat.focus;
       if (p.shape.kind !== pat.shape.kind) { framed = false; touched = false; }
       const zk = (q: YarnPattern) => JSON.stringify([q.softK ?? 1, q.topFold ?? null, q.topGap ?? null, !!q.extras?.zipper, q.extras?.zipOpen ?? 0, !!q.flap]);
-      const retop = zk(p) !== zk(pat) || p.top !== pat.top || p.gravity !== pat.gravity || JSON.stringify(p.outline ?? null) !== JSON.stringify(pat.outline ?? null) || JSON.stringify(p.depth ?? null) !== JSON.stringify(pat.depth ?? null); // another kind of piece: the camera starts over
+      const dk = (q: YarnPattern) => (q.drawstring ? [q.drawstring.tight, q.drawstring.pleats, q.drawstring.flat].join() : "");
+      const retop = zk(p) !== zk(pat) || p.top !== pat.top || p.gravity !== pat.gravity || JSON.stringify(p.outline ?? null) !== JSON.stringify(pat.outline ?? null) || JSON.stringify(p.depth ?? null) !== JSON.stringify(pat.depth ?? null) || dk(p) !== dk(pat); // another kind of piece: the camera starts over
       const heldCh = p.marlMat !== pat.marlMat;
       pat = p;
       if (mat || heldCh) { Object.assign(st, presetOf(p.material)); withHeld(); }

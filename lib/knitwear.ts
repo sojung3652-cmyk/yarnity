@@ -12,6 +12,7 @@
 // are Yarnity's own and are said in the rows' notes.
 import type { Gauge, Plan, PlanInput, Row } from "./pattern";
 import { pickUp, pickWhy } from "./structure";
+import { dsOf, dsRows } from "./drawstring";
 
 const rnd = (x: number) => Math.round(+x.toFixed(6));
 const fmt = (n: number, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toString();
@@ -139,4 +140,25 @@ export function planKnitTop(p: PlanInput, g: Gauge): Plan {
   for (let i = 1; i <= K.NBr; i++) rows.push({ part: "rim", n: K.NB, inc: 0, own: true, label: `목둘레 ${i}단`, how: `겉 1, 안 1 고무뜨기 ${K.NB}코` + (i === K.NBr ? " · 다 뜨면 고무뜨기대로 느슨하게 코막음" : ""),
     why: i === 1 ? `목둘레 고무단 2.5cm ÷ 코 높이 ${mm(g.h)}mm = ${K.NBr}단` : `${K.NB}코 그대로` } as Row);
   return { g, c: T, rows: number(rows), bottomRounds: 0, bodyRows: BR, last: N };
+}
+
+// ---------------------------------------------------------------- 대바늘 납작 파우치 (Kim, 11/30)
+/** a tube of stockinette worked round, no bottom: its cast-on edge is joined front to back, its opening closed by a
+ *  cord (lib/drawstring).
+ *    W = a / a stitch's width, a side    N = 2 W, the round    R = h / a row's height
+ *  (the whole tube = h + the fold line + the channel folded in) */
+export function knitPouch(p: Pick<PlanInput, "a" | "h">, g: Gauge) {
+  const a = pos(p.a, 20), h = pos(p.h, 20), W = Math.max(6, rnd(a / g.w)), N = 2 * W, R = Math.max(4, rnd(h / g.h));
+  return { a, h, W, N, R };
+}
+export function planKnitPouch(p: PlanInput, g: Gauge): Plan {
+  const B = knitPouch(p, g), { W, N, R } = B, rows: Row[] = [], ds = dsOf(p);
+  rows.push({ part: "body", n: N, inc: 0, own: true, label: "코잡기", how: `대바늘에 ${N}코를 잡아 둘레로 잇습니다 (앞 ${W}코, 뒤 ${W}코)`, why: `가로 ${fmt(B.a)}cm ÷ 코 너비 ${mm(g.w)}mm = ${W}코, 앞뒤 ${N}코 · 둘레 ${fmt(2 * B.a)}cm · 양 옆선에 마커` } as Row);
+  for (let i = 1; i <= R; i++) rows.push({ part: "body", n: N, inc: 0, own: true, label: `${i}단`, how: `모두 겉뜨기 ${N}코`, why: i === 1 ? `세로 ${fmt(B.h)}cm ÷ 코 높이 ${mm(g.h)}mm = ${R}단${ds?.casing === "fold" ? " · 그 위로 접는 선 1단과 끈 통로를 더 뜹니다" : ""}` : `${N}코 그대로` } as Row);
+  const D = ds ? dsRows(ds, p, g, N, true) : null;
+  if (D) rows.push(...D.cloth);
+  else rows.push({ part: "rim", n: N, inc: 0, own: true, label: "입구", how: `느슨하게 코막음 ${N}코`, why: "입구가 조이지 않게 합니다" } as Row);
+  rows.push({ part: "join", n: 0, inc: 0, own: true, label: "바닥 잇기", how: `코잡기 가장자리를 앞 ${W}코와 뒤 ${W}코로 맞대고 한 코씩 떠서 잇습니다`, why: "바닥 없이 납작한 파우치가 됩니다" } as Row);
+  if (D) rows.push(...D.steps);
+  return { g, c: N, rows: number(rows), bottomRounds: 0, bodyRows: R, last: N };
 }

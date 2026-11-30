@@ -1,6 +1,7 @@
 // 조립하기 (Kim: 조립식으로, 슬라이더로 자유롭게): a piece put together from parts - a bottom, a body, handles,
 // a flap, what is sewn on - each part's sizes dragged. Everything here ends in the draft's own fields (a, b, h,
 // topA, profile, handleCm...), so the pattern's counts and the 3D come from the same numbers as before.
+import { dsLine, dsOf } from "./drawstring";
 import { ITEM, itemIdOf, type ItemId } from "./items";
 import type { Draft } from "./types";
 import type { ShapeSpec } from "./sketchShape";
@@ -69,7 +70,7 @@ export function partLines(d: Draft): [string, string][] {
     out.push(["몸통", `높이 ${d.h}cm · 입구 ${top}cm` + (d.profile ? " · 둥글게" : f.top > d.a + .4 ? " · 위로 넓게" : f.top < d.a - .4 ? " · 위로 좁게" : " · 일자")]);
     if (d.handle !== "none") out.push(["손잡이", d.handleKind === "wrist" ? `손목 고리 · ${d.handleCm ?? 25}cm` : d.handleKind === "grown" ? `이어 뜨기 · ${d.handleCm ?? 40}cm` : `${!d.handleStyle ? "끈" : d.handleStyle === "tube" ? "원통형" : "평면"} ${d.handleCount ?? 2}개 · ${d.handleCm ?? 25}cm`]);
     if (d.flapCm) out.push(["덮개", `${{ half: "반달", square: "네모", triangle: "세모" }[d.flapShape ?? "half"]} · ${d.flapCm}cm${d.flapOver === "top" ? " · 윗면 덮고 내려오기" : ""}`]);
-    else if (d.closure === "drawstring") out.push(["입구", "끈으로 조이기"]);
+    else if (d.closure === "drawstring") { const s = dsOf(d as never); out.push(["입구", s ? dsLine(s, d as never, gauge(d as unknown as PlanInput)) : "끈으로 조이기"]); }
   } else if (it.kind === "tube") out.push(["몸통", `둘레 ${d.a}cm · 높이 ${d.h}cm`]);
   else if (it.kind === "flat-rows") out.push(["편물", `${d.a} × ${d.b}cm`]);
   else if (it.id === "coaster" && d.coaster) out.push(["모양", coasterLine(d)]);

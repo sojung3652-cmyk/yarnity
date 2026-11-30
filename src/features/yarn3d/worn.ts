@@ -3,7 +3,8 @@
 // round the back of the head, strips hanging from its ends. The engine draws these places as they are (shape
 // "form": nothing settles, so nothing waits), over a stand in a very pale colour (Kim: 받침은 아주 연한 색).
 // Light: no three.js here. Units: cm, y up from the table, the front towards +z.
-import { knitFold, knitTop } from "@/lib/knitwear";
+import { knitFold, knitPouch, knitTop } from "@/lib/knitwear";
+import { dsOf, gatherAt, mouthCm, pleatsOf } from "@/lib/drawstring";
 import { balaclava, bonnet, bucketHat, bustier, earflap, halter, hoodScarf, kerchief, knotBag, moonBag, motifHat, motifScarf, bigSocks, trapBag, twoWay, type WearId } from "@/lib/wear";
 import type { Plan, PlanInput } from "@/lib/pattern";
 import type { FormCourse, WallStitch, YarnStand } from "./engine";
@@ -734,13 +735,36 @@ function knitTopForm(p: PlanInput, pp: Plan): Worn {
   return { courses: out, stand: torsoStand(body), size: [2 * Math.max(reach, 1.2 * r) + K.sleeveCm * .7, 2 * r, K.len], key: "" };
 }
 
+// ---------------------------------------------------------------- 대바늘 납작 파우치 (Kim, 11/30)
+/** A tube of stockinette standing flat, its bottom joined, its opening drawn in by as much as the cord is tight:
+ *  a little full in the middle, shoulders coming in, the opening in pleats whose folds take up the width given up.
+ *  (The channel is folded in: not seen. The cords are the engine's - YarnPattern.drawstring.) */
+function knitPouchForm(p: PlanInput, pp: Plan): Worn {
+  const B = knitPouch(p, pp.g), ds = dsOf(p), rows = pp.rows.filter(r => r.part === "body" || (r.part === "rim" && r.ds?.k !== "case" && r.ds?.k !== "fold")).slice(1);
+  const out: FormCourse[] = [], R = rows.length, y0 = .3, rise = pp.g.h * .98, H = R * rise, hw = B.a / 2, tight = ds ? ds.tight : 0, np = pleatsOf(mouthCm(p as never)) / 2;
+  let deep = 0;
+  const rowAt = (j: number, n: number) => {
+    const t = (j + .5) / R, G = ds ? gatherAt(t, tight, .36) : { keep: 1, pleat: 0 }, w = hw * G.keep * (1 - .03 * t), W = n / 2, q: number[] = [];
+    const full = B.a * (.015 + .085 * Math.sin(Math.PI * Math.min(1, t * .86 + .05))) , lam = 2 * w / np, A = Math.min(1.5, lam / Math.PI * Math.sqrt(Math.max(0, 1 / G.keep - 1)) * 1.5);
+    for (let i = 0; i < n; i++) {
+      const front = i < W, k = front ? i : n - 1 - i, xi = 1 - 2 * (k + .5) / W, wave = .5 + .5 * Math.sin(Math.PI * 2 * np * (k + .5) / W), z = (full * Math.sqrt(Math.max(0, 1 - xi * xi)) + .16) * (1 - .62 * G.pleat), fold = G.pleat * A * (wave - .5) * 1.5; // front and back fold together: the mouth shuts
+      deep = Math.max(deep, z + Math.abs(fold));
+      q.push(w * xi, y0 + (j + .5) * rise - G.pleat * tight * xi * xi * H * .07 + G.pleat * .22 * (wave - .5), (front ? z : -z) + fold);
+    }
+    return q;
+  };
+  out.push({ p: rowAt(0, Math.round(rows[0].n)).map((v, i) => (i % 3 === 1 ? v - rise : v)), closed: true, on: -1, ghost: true, cen: [0, y0, 0] });
+  rows.forEach((r, j) => out.push({ p: rowAt(j, Math.max(4, 2 * Math.round(r.n / 2))), closed: true, on: out.length - 1, cen: [0, y0 + (j + .5) * rise, 0], kn: "st" }));
+  return { courses: out, stand: null, size: [B.a, 2 * deep, B.h], key: "" };
+}
+
 const cache = new Map<string, Worn>();
 /** a wear piece as it is worn, from its plan (kept for the sizes it was made for: the same piece asked again
  *  - a colour changed, a screen opened - is not laid out again) */
 export function wornForm(p: PlanInput, pp: Plan): Worn | null {
-  const id = p.item as WearId, key = JSON.stringify([id, pp.g.h, pp.g.w, p.circ, p.h, p.headH, p.brimCm, p.brimFold, p.motifN, p.brimMore, p.sleeveCm, p.strapCm, p.tieCm, p.tieWcm, p.ribRows, p.crochetChart, pp.rows.length, p.a, p.topA, p.holeW, p.handleCm, p.handleWcm, p.bust, p.b, p.strapCm, p.cinched, p.neckCm, p.faceW, p.faceH, p.ears, p.motifColors, p.footL, p.ankleCm, p.cuffCm, p.topLine]);
+  const id = p.item as WearId, key = JSON.stringify([id, pp.g.h, pp.g.w, p.circ, p.h, p.headH, p.brimCm, p.brimFold, p.motifN, p.brimMore, p.sleeveCm, p.strapCm, p.tieCm, p.tieWcm, p.ribRows, p.crochetChart, pp.rows.length, p.a, p.topA, p.holeW, p.handleCm, p.handleWcm, p.bust, p.b, p.strapCm, p.cinched, p.neckCm, p.faceW, p.faceH, p.ears, p.motifColors, p.footL, p.ankleCm, p.cuffCm, p.topLine, p.closure, p.ds ? [p.ds.tight, p.ds.casing] : 0]);
   const hit = cache.get(key); if (hit) return hit;
-  const f = id === "knitfold" ? knitFoldForm(p, pp) : id === "knittop" ? knitTopForm(p, pp) : id === "buckethat" ? bucketForm(p, pp) : id === "motifhat" ? motifForm(p, pp) : id === "hoodscarf" ? hoodForm(p, pp) : id === "earflap" ? earflapForm(p, pp) : id === "kerchief" ? kerchiefForm(p, pp)
+  const f = id === "knitpouch" ? knitPouchForm(p, pp) : id === "knitfold" ? knitFoldForm(p, pp) : id === "knittop" ? knitTopForm(p, pp) : id === "buckethat" ? bucketForm(p, pp) : id === "motifhat" ? motifForm(p, pp) : id === "hoodscarf" ? hoodForm(p, pp) : id === "earflap" ? earflapForm(p, pp) : id === "kerchief" ? kerchiefForm(p, pp)
     : id === "trapbag" ? trapForm(p, pp) : id === "moonbag" ? moonForm(p, pp) : id === "bonnet" ? bonnetForm(p, pp) : id === "bustier" ? bustierForm(p, pp) : id === "halter" ? halterForm(p, pp)
     : id === "knotbag" ? knotForm(p, pp) : id === "twoway" ? twoWayForm(p, pp) : id === "balaclava" ? balaForm(p, pp) : id === "motifscarf" ? scarfForm(p, pp) : id === "bigsocks" ? sockForm(p, pp) : null;
   if (!f) return null;

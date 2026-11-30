@@ -142,6 +142,8 @@ export interface Draft {
   /** how the top is closed (Kim): open, a flap (flapCm), a drawstring through an eyelet round, a zipper,
    *  or a button (the whole piece is drawn in 그려서 만들기, not its opening alone - Kim) */
   closure?: "open" | "flap" | "drawstring" | "zipper" | "button" | "magnet";
+  /** 끈 조이기 (lib/drawstring): how tight, the channel, the cords, how they are made, their colour and ends */
+  ds?: import("./drawstring").Drawstring;
   yarnMode?: "mm" | "level";
   skeinG?: number | null;
   skeinM?: number | null;

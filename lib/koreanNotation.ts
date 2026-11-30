@@ -239,6 +239,8 @@ export function rowToks(raw: Plan, p: PlanInput, i: number): { toks: Tok[]; end:
     // the round that leaves the handles standing: 짧은뜨기, a chain over skipped stitches, twice
     const hs = r.how.match(/^\S+(?: \S+)? (\d+)코, 사슬 (\d+)코를 띄우고 (\d+)코 건너뛰기, \S+(?: \S+)? (\d+)코, 사슬 \d+코를 띄우고 \d+코 건너뛰기, \S+(?: \S+)? (\d+)코$/);
     if (hs) { const [A, C, B, D, E] = hs.slice(1).map(Number); return ok(rd([...st(A, name), sp(C), skip(B), ...st(D, name), sp(C), skip(B), ...st(E, name)])); }
+    // 끈 조이기 (lib/drawstring): an eyelet round of chains over two stitches
+    if (r.ds?.k === "eyelet" && r.eyeletU) return ok(rd(rep([sp(2), skip(2), ...st(r.eyeletU - 2, "한길긴뜨기")], Math.round(r.n / r.eyeletU))));
     if (r.how.startsWith("끈 구멍 단")) { const holes = Math.floor(r.n / 2); return ok(rd([...rep([sp(1), skip(1), ...st(1, name)], holes), ...st(r.n % 2, name)])); }
     // a brim (lib/wear 버킷햇): a round that grows or comes in again, its fold worked in the back loop
     if (r.inc) return ok(rd(evenToks(prev, r.n, name)));
