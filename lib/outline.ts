@@ -10,7 +10,10 @@ import { profAt } from "./pattern";
 
 export interface Outline { prof: number[]; a: number; h: number; depth: number[]; bottom: number; rounds: number;
   /** how square a round's section is: 2 an ellipse (the default), more a rounded box (a box pouch's square bottom) */
-  sq?: number }
+  sq?: number;
+  /** the bottom starts from a chain (a pouch's: the width less the depth long) - its rounds go round that chain and
+   *  grow by the same width on every side, not as the same shape made larger */
+  chain?: boolean }
 
 /** the wall's curve: [half-width, height] in cm at a share (0-1) of its length */
 export function wallCurve(o: Pick<Outline, "prof" | "a" | "h">) {
@@ -29,7 +32,7 @@ export function wallCurve(o: Pick<Outline, "prof" | "a" | "h">) {
 export function roundSection(o: Outline, r: number): { hw: number; hd: number; y: number } {
   const dAt = (t: number) => Math.max(.03, Math.min(1.2, profAt(o.depth.length >= 2 ? o.depth : [.35, .35], t)));
   const wall = wallCurve(o), body = Math.max(1, o.rounds - o.bottom);
-  if (r < o.bottom) { const k = (r + 1) / Math.max(1, o.bottom), [hw] = wall(0); return { hw: hw * k, hd: hw * k * dAt(0), y: 0 }; }
+  if (r < o.bottom) { const k = (r + 1) / Math.max(1, o.bottom), [hw] = wall(0), hd = hw * dAt(0); return o.chain && hd < hw ? { hw: hw - hd * (1 - k), hd: hd * k, y: 0 } : { hw: hw * k, hd: hd * k, y: 0 }; }
   const s = body <= 1 ? 1 : (r - o.bottom) / (body - 1), [hw, y] = wall(s);
   return { hw, hd: hw * dAt(y / Math.max(1e-9, o.h)), y };
 }

@@ -23,3 +23,23 @@ describe("a drawn body laid on its own outline", () => {
     expect(roundSection(o, 0).y).toBe(0);
   });
 });
+
+describe("a bottom started from a chain (a pouch's)", () => {
+  // Kim's wristlet pouch, 20 x 5cm: the chain is 15cm (the width less the depth); its rounds go round it, so no round
+  // may be shorter than it - a short first round pulled strands from the chain's ends out past the wall
+  const o: Outline = { prof: [1, 1], a: 20, h: 13, depth: [.25, .25], bottom: 4, rounds: 26, sq: 5, chain: true };
+  it("grows by the same width on every side of the chain, up to the wall's own section", () => {
+    const edge = roundSection(o, o.bottom), chain = edge.hw - edge.hd;
+    for (let r = 0; r < o.bottom; r++) {
+      const s = roundSection(o, r);
+      expect(s.hw).toBeGreaterThanOrEqual(chain);
+      expect(s.hw - s.hd).toBeCloseTo(chain, 5);
+    }
+    expect(roundSection(o, o.bottom - 1)).toEqual({ hw: edge.hw, hd: edge.hd, y: 0 });
+  });
+  it("leaves every other bottom as it was", () => {
+    const plain = { ...o, chain: undefined };
+    expect(roundSection(plain, 0).hw).toBeCloseTo(10 / 4, 5);
+    expect(roundSection(plain, 0).hd).toBeCloseTo(10 / 4 * .25, 5);
+  });
+});

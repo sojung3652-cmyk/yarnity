@@ -258,7 +258,7 @@ export function toYarnPattern(p: YarnSource, pp: Plan): YarnPattern | null {
     // (a flat one barely, its front and back meeting along the top as a zipped pouch's do), a box pouch's sections square - so no stitch is left to settle
     // into ripples and a flared foot
     ...(p.object === "bag" && p.item === "pouch" && !p.free && !p.build && !(p.profile && p.profile.length >= 2) && p.h && p.a && p.shape !== "circle"
-      ? { outline: { prof: [1, 1], a: p.a, h: p.h, depth: p.gusset === "flat" ? (DS ? [.13, .18, .16, .1] : [.13, .13, .11, .03]) : (d => [d, d])(Math.max(.12, Math.min(1, (p.b || 2) / p.a))), bottom: pp.bottomRounds, rounds: pp.bottomRounds + pp.bodyRows, sq: p.shape === "rect" && p.gusset !== "flat" ? 5 : 2 } } : {}),
+      ? { outline: { prof: [1, 1], a: p.a, h: p.h, depth: p.gusset === "flat" ? (DS ? [.13, .18, .16, .1] : [.13, .13, .11, .03]) : (d => [d, d])(Math.max(.12, Math.min(1, (p.b || 2) / p.a))), bottom: pp.bottomRounds, rounds: pp.bottomRounds + pp.bodyRows, sq: p.shape === "rect" && p.gusset !== "flat" ? 5 : 2, ...(p.bottomStart === "ring" ? {} : { chain: true }) } } : {}),
     // a drawn silhouette: pressed to its depth, its opening edged
     ...(p.object === "bag" && p.profile && p.profile.length >= 2 && !p.free ? { depth: p.depthProfile ?? DEPTH_DEFAULT, rim: true,
       ...(p.profile[0] > 0 && p.h ? { outline: { prof: p.profile, a: p.a, h: p.h, depth: p.depthProfile ?? DEPTH_DEFAULT, bottom: pp.bottomRounds, rounds: pp.bottomRounds + pp.bodyRows } } : {}) } : {}) };
