@@ -1,0 +1,46 @@
+/* About (Kim). One centred column, 720px (Kim, 11/30: 최대한 작게); the room under the NavBar and at the sides is My Page's
+   (.my) */
+.ab{--gold:#B08A3E;position:relative;box-sizing:border-box;min-height:calc(100svh - 56px);padding:28px 32px 72px;color:var(--ink);
+  font-family:var(--serif);display:flex;flex-direction:column;align-items:center;text-align:center}
+.ab>*{width:100%;max-width:720px}
+.ab-head{padding:26px 0 28px}
+/* small capitals as the book's own kicker (.st-kicker), in gold */
+.ab-eye{font:600 12px/1.2 var(--font-cormorant),"Cormorant Garamond",serif;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:var(--gold)}
+.ab-title{margin-top:12px;font:500 25px/1.35 "Noto Serif KR",serif;letter-spacing:-.01em;color:var(--ink)}
+
+/* the film: 16 : 9, no frame. The poster over it until the film has come to the same picture; the film fades off the
+   loop under it (AboutFilm) */
+.ab-film{position:relative;aspect-ratio:16 / 9;overflow:hidden;border-radius:6px;background:#C3D5E6;box-shadow:-5px 13px 30px -13px rgba(69,56,41,.34)}
+.ab-video,.ab-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ab-poster{background:url(/video/yarnity_film_poster.jpg) center / cover no-repeat}
+.ab-poster.is-gone{opacity:0;transition:opacity .12s linear}
+.ab-film-top.is-gone{opacity:0;visibility:hidden;transition:opacity .6s linear,visibility 0s linear .6s}
+
+.ab-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:34px 0 0;padding:0;list-style:none}
+.ab-grid>li{display:grid}
+/* 도안 만들기's first page's cards (.tp-label.st-label), small: the cream cloth patch with its running stitch */
+.ab-card{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:48px;padding:2px 0;
+  border:10px solid transparent;border-image:url(/mobile/diary/patch_cream.webp) 62 fill / 10px stretch;background:none;filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.16));
+  font:500 13.5px/1.3 "Noto Serif KR",serif;color:var(--ink);text-align:center;text-decoration:none;white-space:nowrap;cursor:pointer}
+
+.ab-text{margin-top:38px;max-width:640px;text-align:left}
+.ab-text p{font-size:15px;line-height:1.95;color:var(--ink)}
+.ab-text p+p{margin-top:16px}
+
+.ab-cta{display:flex;justify-content:center;padding-top:44px}
+.ab-cta .hero-start{position:static;transform:none;width:auto;min-width:0;font-size:20px;text-decoration:none;white-space:normal}
+
+@media (max-width:767.98px){
+  .ab{padding:16px 0 40px;min-height:0}
+  .ab-head{padding:22px 0 18px}
+  .ab-eye{font-size:11px;letter-spacing:.34em;padding-left:.34em}
+  .ab-title{margin-top:9px;font-size:20px}
+  .ab-film{width:86%}
+  .ab-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:22px}
+  .ab-card{min-height:44px;font-size:13px}
+  .ab-text{margin-top:24px;padding:0 4px;box-sizing:border-box}
+  .ab-text p{font-size:14px;line-height:1.85}
+  .ab-text p+p{margin-top:12px}
+  .ab-cta{padding-top:30px}
+  .ab-cta .hero-start{font-size:18px;gap:10px}
+}

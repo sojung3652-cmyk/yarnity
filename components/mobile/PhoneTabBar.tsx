@@ -23,6 +23,8 @@ const ICONS = {
   pen: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5 9 19H5v-4Z" {...I} /><path d="M13.5 6.5 17.5 10.5" {...I} /></svg>,
   // a closed book with a ribbon
   handbook: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h11.5a.5.5 0 0 1 .5.5v14.5H7.5A1.5 1.5 0 0 1 6 18V4.5Z" {...I} /><path d="M6 18a1.5 1.5 0 0 1 1.5-1.5H18" {...I} /><path d="M14 4.5v5l-1.5-1-1.5 1v-5" {...I} /></svg>,
+  // About: an i in a ring
+  about: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" {...I} /><path d="M12 11v5" {...I} /><path d="M12 8h.01" {...I} strokeWidth={2} /></svg>,
   // the gold star (always gold)
   star: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 13.9 10.1 20.8 12 13.9 13.9 12 20.8 10.1 13.9 3.2 12 10.1 10.1Z" {...I} /></svg>,
 };
@@ -46,6 +48,8 @@ export function PhoneTabBar() {
       <Link className="ptab-t" href="/glossary" aria-current={at(path === "/glossary" || path.startsWith("/glossary/"))}>{ICONS.book}<span className="sr" lang="en">Handbook</span></Link>
       <Link className="ptab-t" href="/my" aria-current={at(mine)}>{ICONS.handbook}<span className="sr">도안집</span></Link>
       <button type="button" className="ptab-t" aria-current={at(path === "/new")} onClick={book.newPattern}>{ICONS.pen}<span className="sr">새 도안</span></button>
+      {/* About, after 새 도안 as on the web's NavBar (Kim, 11/30); Yarni keeps the corner */}
+      <Link className="ptab-t" href="/about" aria-current={at(path === "/about")}>{ICONS.about}<span className="sr" lang="en">About</span></Link>
       <button type="button" className="ptab-t ptab-yarni" aria-current={yarni ? "page" : undefined} aria-label="Yarni에게 물어보기"
         onClick={() => setChat(c => ({ ...c, open: true }))}>
         {/* Yarni: Kim's embroidered gold star (public/mobile/star_square.webp - diary/star.webp set on a square, not stretched) */}

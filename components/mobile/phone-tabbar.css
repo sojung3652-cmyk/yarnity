@@ -24,6 +24,7 @@
   .ptab:not(.is-shown) .ptab-t:nth-child(3){animation-delay:.1s}
   .ptab:not(.is-shown) .ptab-t:nth-child(4){animation-delay:.15s}
   .ptab:not(.is-shown) .ptab-t:nth-child(5){animation-delay:.2s}
+  .ptab:not(.is-shown) .ptab-t:nth-child(6){animation-delay:.25s}
   /* Yarni: Kim's embroidered gold star, square, a touch larger than the line icons */
   .ptab-star{display:block;width:28px;height:28px;object-fit:contain;filter:drop-shadow(-.5px 1px .6px rgba(88,64,27,.3))}
   .ptab-t:focus-visible{outline:2px solid #8D837A;outline-offset:-4px}
