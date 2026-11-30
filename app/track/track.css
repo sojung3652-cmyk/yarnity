@@ -1,10 +1,9 @@
-/* 따라 뜨기 on the pattern sheet: the same cream paper and thin warm ink as the pattern page (pattern.css,
-   whose woven .ps-label this page also uses). Left: the chart on graph paper. Right: the row as an index
-   card (a red-brown margin line and faint rules, like a recipe card), a wide ribbon to tap, the rows. */
-.tk-main{--tk-ink:#6B625B;--tk-soft:#796A64;--tk-rule:#D8CBBF;--tk-hair:#E7DDD3;--tk-paper:#FAF3EB;--tk-lav:#EDC2CA;--tk-lav-ink:#D17486;padding-bottom:56px}
-.tk-sheet-page{position:relative;max-width:1120px;margin:16px auto 0;box-sizing:border-box;padding:34px 40px 36px;color:var(--tk-ink);font-family:"Noto Serif KR",serif;background:var(--tk-paper);border-radius:2px;
-  box-shadow:0 1px 1px rgba(69,50,41,.08),0 10px 30px -12px rgba(69,50,41,.25),0 30px 60px -40px rgba(69,50,41,.3)}
-.tk-sheet-page::before{content:"";position:absolute;inset:14px;border:1px solid var(--tk-hair);pointer-events:none}
+/* 따라 뜨기 in 나의 도안집's colours (Kim, 11/30: 왜 핑크가 많아 - 도안집처럼 정리, 앱도): cream paper, warm grey ink,
+   plain ivory labels; rose only where 도안집 has it - the progress bar and the words for what is going. Left: the
+   chart on graph paper. Right: the row as a plain card, the label to tap, the rows. */
+.tk-main{--tk-ink:#6B625B;--tk-soft:#796A64;--tk-rule:#DCD3C4;--tk-hair:#E8E0D2;--tk-paper:#FBF8F1;--tk-soft2:#8B807B;--tk-rose:#CB9A9C;--tk-rose-ink:#9B656B;--tk-now:rgba(173,141,92,.1);padding-bottom:56px}
+.tk-sheet-page{position:relative;max-width:1120px;margin:16px auto 0;box-sizing:border-box;padding:34px 40px 36px;color:var(--tk-ink);font-family:"Noto Serif KR",serif;background:var(--tk-paper);border-radius:6px;
+  box-shadow:0 0 0 1px rgba(141,131,122,.14),-8px 14px 30px -18px rgba(49,35,26,.3)}
 
 /* header */
 .tk-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
@@ -14,9 +13,9 @@
 .tk-wake{font-size:11.5px;color:var(--tk-soft);white-space:nowrap}
 .tk-progress{display:flex;align-items:center;gap:16px;margin:18px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--tk-rule)}
 .tk-sec{display:flex;align-items:baseline;gap:8px;font-size:13.5px;font-weight:600;white-space:nowrap}
-.tk-sec b{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-size:17px;color:var(--tk-lav-ink)}
+.tk-sec b{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-size:17px;color:var(--tk-soft2)}
 .tk-bar{flex:1;height:4px;background:var(--tk-hair);border-radius:2px;overflow:hidden}
-.tk-bar i{display:block;height:100%;background:var(--tk-lav-ink);transition:width .25s ease}
+.tk-bar i{display:block;height:100%;background:var(--tk-rose);transition:width .25s ease}
 .tk-pos{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tk-pos i{margin:0 3px;font-style:normal;color:var(--tk-soft)}
 
@@ -25,18 +24,15 @@
 
 /* the chart on graph paper */
 .tk-chart{position:sticky;top:16px}
-.tk-graph{border:1px solid var(--tk-hair);background-color:#FDF8F2;
-  background-image:linear-gradient(rgba(237,194,202,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(237,194,202,.35) 1px,transparent 1px),
-    linear-gradient(rgba(237,194,202,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(237,194,202,.16) 1px,transparent 1px);
+.tk-graph{border:1px solid var(--tk-hair);background-color:#FDFBF6;
+  background-image:linear-gradient(rgba(173,141,92,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(173,141,92,.17) 1px,transparent 1px),
+    linear-gradient(rgba(173,141,92,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(173,141,92,.07) 1px,transparent 1px);
   background-size:50px 50px,50px 50px,10px 10px,10px 10px}
 .tk-graph canvas{display:block;width:100%;aspect-ratio:1;max-height:62svh}
 .tk-chart .legend{padding:12px 2px 0}
 
-/* the row as an index card */
-.tk-card{position:relative;padding:18px 20px 18px 34px;background:#FFFDF8;border:1px solid var(--tk-hair);border-radius:2px;
-  background-image:repeating-linear-gradient(transparent 0 27px,rgba(216,136,152,.16) 27px 28px);background-position:0 46px;
-  box-shadow:0 1px 2px rgba(69,50,41,.1),0 6px 16px -10px rgba(69,50,41,.25)}
-.tk-card::before{content:"";position:absolute;top:0;bottom:0;left:22px;border-left:1px solid rgba(191,121,112,.45)} /* the card's margin line */
+/* the row as a plain card */
+.tk-card{position:relative;padding:18px 22px 20px;background:#FFFDF8;border:1px solid var(--tk-hair);border-radius:6px;box-shadow:-3px 5px 12px -8px rgba(69,48,35,.28)}
 .tk-card-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .tk-row{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
 .tk-count{font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -71,21 +67,16 @@
 .tk-ribbon:focus-visible .tk-ribbon-face{outline:2px solid var(--tk-ink);outline-offset:3px}
 .tk-ribbon:disabled{cursor:default}
 .tk-ribbon:disabled .tk-ribbon-face{filter:grayscale(.6);opacity:.55}
-/* the keys: a small paper note taped under the ribbon - faint rules, a strip of lavender washi tape, the
-   key names underlined in pencil (Kim: the boxed key caps felt too digital) */
-.tk-keys{position:relative;margin:14px 6px 0;padding:14px 16px 10px;background:#FFFDF7;font-size:12.5px;line-height:24px;color:var(--tk-ink);transform:rotate(-.6deg);
-  background-image:repeating-linear-gradient(transparent 0 23px,rgba(216,136,152,.18) 23px 24px);background-position:0 12px;
-  box-shadow:0 1px 2px rgba(69,50,41,.12),0 4px 10px -6px rgba(69,50,41,.25)}
-.tk-keys-tape{position:absolute;top:-7px;left:50%;width:64px;height:16px;margin-left:-32px;background:rgba(237,194,202,.55);transform:rotate(2deg);
-  box-shadow:0 0 0 .5px rgba(216,136,152,.25) inset}
-.tk-keys b{font-weight:600;text-decoration:underline;text-decoration-color:rgba(209,116,134,.7);text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-style:wavy}
+/* the keys: a quiet line of words under the label (Kim: the boxed key caps felt too digital) */
+.tk-keys{margin:14px 2px 0;font-size:12.5px;line-height:1.7;color:var(--tk-soft)}
+.tk-keys b{font-weight:600;color:var(--tk-ink)}
 @media (hover:none){.tk-keys{display:none}}
 
 /* the rows: ruled, done ones ticked in pencil, this one marked */
 .tk-rows{margin-top:22px}
 .tk-rows-head{display:flex;justify-content:space-between;align-items:baseline}
-.tk-more{padding:4px 0;border:0;background:none;font:inherit;font-size:12.5px;color:var(--tk-ink);text-decoration:underline;text-decoration-color:rgba(216,136,152,.6);text-underline-offset:4px;cursor:pointer}
-.tk-list{margin:0;padding:0;list-style:none;border-top:1.5px solid var(--tk-ink)}
+.tk-more{padding:4px 0;border:0;background:none;font:inherit;font-size:12.5px;color:var(--tk-ink);text-decoration:underline;text-decoration-color:rgba(141,131,122,.5);text-underline-offset:4px;cursor:pointer}
+.tk-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--tk-rule)}
 .tk-list li{position:relative;display:grid;grid-template-columns:minmax(76px,max-content) minmax(0,1fr) 54px;gap:12px;padding:9px 6px 9px 22px;border-bottom:1px solid var(--tk-hair);font-size:13px;line-height:1.5;align-items:baseline}
 .tk-l-no{font-size:12px;color:var(--tk-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
 .tk-l-n{text-align:right;font-family:var(--font-cormorant),"Cormorant Garamond",serif;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -94,15 +85,14 @@
 .tk-list .is-done{color:#9E918B}
 .tk-list .is-done::before{content:"✓";position:absolute;left:4px;top:9px;font-size:13px;color:#8B7E78;transform:rotate(-8deg)}
 .tk-list .is-done .tk-l-how{text-decoration:line-through;text-decoration-color:rgba(109,95,89,.55);text-decoration-thickness:1px}
-.tk-list .is-now{background:rgba(237,194,202,.28);color:var(--tk-ink);font-weight:600}
-.tk-list .is-now::before{content:"▸";position:absolute;left:6px;top:9px;color:var(--tk-lav-ink)}
+.tk-list .is-now{background:var(--tk-now);color:var(--tk-ink);font-weight:600}
+.tk-list .is-now::before{content:"▸";position:absolute;left:6px;top:9px;color:#B4924F}
 .tk-list .is-now .tk-l-no{color:var(--tk-ink)}
 
 @media (prefers-reduced-motion:reduce){.tk-bar i,.tk-ribbon-face{transition:none}}
 @media (max-width:860px){
   .tk-kicker{letter-spacing:.14em;font-size:10px}
   .tk-sheet-page{margin:8px 8px 0;padding:24px 18px 24px}
-  .tk-sheet-page::before{inset:8px}
   .tk-grid{grid-template-columns:minmax(0,1fr);gap:22px}
   .tk-chart{position:static;order:2}
   .tk-side{order:1}
@@ -111,29 +101,30 @@
   .tk-graph canvas{max-height:none}
 }
 
-/* 이전 단 / 다음 단 on the card: read another row; the card turns grey-lavender while it shows one */
-.tk-peek{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px -8px 10px -14px;padding-bottom:8px;border-bottom:1px dashed var(--tk-hair)}
+/* 이전 단 / 다음 단 on the card: read another row; the card turns a shade darker while it shows one */
+.tk-peek{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px -8px 12px;padding-bottom:8px;border-bottom:1px dashed var(--tk-hair)}
 .tk-peek>button{min-height:34px;padding:0 10px;border:0;border-radius:3px;background:none;font:inherit;font-size:12.5px;color:var(--tk-ink);cursor:pointer;white-space:nowrap}
-.tk-peek>button:hover{background:rgba(237,194,202,.22)}
+.tk-peek>button:hover{background:var(--tk-now)}
 .tk-peek>button:disabled{opacity:.35;cursor:default;background:none}
 .tk-peek-state{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tk-soft);text-align:center}
-.tk-peek-back{padding:2px 8px;border:1px solid var(--tk-lav);border-radius:10px;background:#FFFDF8;font:inherit;font-size:11.5px;color:var(--tk-ink);cursor:pointer}
-.tk-card.is-other{background-color:rgba(221,171,175,.28)}
+.tk-peek-back{padding:2px 4px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:11.5px;color:var(--tk-ink);cursor:pointer}
+.tk-card.is-other{background-color:#F4EEE2}
 .tk-card.is-other .tk-row,.tk-card.is-other .tk-how{color:#6A5D56}
 /* back to 나의 도안집 (Kim), above the kicker, quiet like it */
 .tk-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;font:500 13px/1 "Noto Serif KR",serif;color:#8B807B;text-decoration:none}
 .tk-back span{font-size:17px;line-height:1;transform:translateY(-1px)}
 .tk-back:hover{color:#6B625B}
 .tk-back:focus-visible{outline:2px solid #C6A057;outline-offset:3px;border-radius:2px}
-/* 한 단 끝 on 뜨개 사전's cloth label (Kim): the glossary's baby-pink patch (components/glossary .gl-patch), one
-   stretched piece, its shadow to the lower left */
+/* 한 단 끝 on the plain ivory label (Kim, 11/30: it was the baby-pink patch), as 나의 도안집's buttons */
 .tk-patch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;min-height:64px;padding:4px 18px;
-  border-style:solid;border-width:12px;border-image:url(/glossary/patch_babypink.webp) 62 fill / 12px stretch;background:none;
+  border:0;background:url(/brand/label_title.webp) center / 100% 100% no-repeat;
   font:inherit;font-family:"Noto Serif KR",serif;color:#6B625B;cursor:pointer;filter:drop-shadow(-1.5px 2px 2px rgba(88,62,46,.16));transition:transform .12s ease,filter .12s ease;-webkit-tap-highlight-color:transparent}
 .tk-patch .tk-done-main{font-weight:700;font-size:17px;letter-spacing:.04em}
 .tk-patch small{font-size:12px;color:#6A5D56}
 .tk-patch:hover{transform:translateY(-1px)}
 .tk-patch:active{transform:scale(.99)}
-.tk-patch:focus-visible{outline:2px solid #864B55;outline-offset:3px}
+.tk-patch:focus-visible{outline:2px solid #C6A057;outline-offset:3px}
 .tk-patch:disabled{cursor:default;filter:grayscale(.6);opacity:.55;transform:none}
 .tk-patch-fill{width:100%}
+/* the head's labels: plain ivory, as the page titles (Kim, 11/30) */
+html body .tk-head .ps-label>span{box-sizing:border-box;height:auto;min-height:40px;padding:6px 22px;border:0;border-image:none;border-radius:0;background:url(/brand/label_title.webp) center / 100% 100% no-repeat;box-shadow:none;filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.14))}

@@ -387,15 +387,14 @@ export function TrackScreen() {
             {/* Girl's Diary (components/diary): a round cloth undo, and the lavender lace tag to tap */}
             <div className="tk-acts">
               <StitchButton icon={DiaryIcon.undo} patch="/brand/btn_undo.webp" label="되돌리기" id="undoBtn" aria-label="한 단 되돌리기" disabled={current === 0} onClick={() => step(-1)} />
-              {/* 한 단 끝 on the cloth label 뜨개 사전 uses (Kim): the glossary's baby-pink patch, one stretched piece */}
+              {/* 한 단 끝 on the plain ivory label (Kim, 11/30) */}
               <button type="button" className="tk-patch tk-done" id="doneBtn" disabled={done} onClick={() => step(1)}>
                 <span className="tk-done-main">한 단 끝</span>
                 <small id="doneNext">{done ? "" : (nx ? `다음 ${nx.label} · ${nx.n}코` : "마지막 단")}</small>
               </button>
             </div>
-            {/* the keys as a small paper note taped under the ribbon (Kim: the key caps felt too digital) */}
+            {/* the keys as a quiet line of words (Kim: the key caps felt too digital) */}
             <p className="tk-keys">
-              <span className="tk-keys-tape" aria-hidden="true" />
               <b>스페이스</b>로 한 단 끝, <b>백스페이스</b>로 되돌리고, <b>← →</b>로 이전·다음 단을 넘겨 봅니다.
             </p>
 
