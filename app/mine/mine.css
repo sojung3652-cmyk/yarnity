@@ -209,3 +209,25 @@ html body .mine-logo{display:block;width:auto;height:52px}
 /* 단 세기 in 나의 도안집's tools (Kim, 11/29: 좀 더 가시적으로): the pink cloth label, its tally marks before the word */
 .mine-count-btn{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .mine-count-btn svg{flex:none}
+
+/* ---- the buttons of a book's popup and of 가장 최근에 뜬 작품 (Kim, 11/30: 라벨이 너무 산만해 - 단순하게, 앱의
+   소제목들처럼): the plain ivory label the page titles wear (patches.css 일반 라벨), one colour, one row of equal ones,
+   the main one under them in bolder words. The state beside the kind is words only, no pill. ---- */
+html body .bk-pop-btns{display:flex;flex-wrap:wrap;align-items:center;gap:12px 10px}
+html body .bk-pop-btns>:is(.dpatch,.y3-open){flex:0 0 calc((100% - 30px) / 4);width:auto;min-width:0;box-sizing:border-box}
+html body .bk-pop-btns .y3-open{display:flex}
+html body .bk-pop-btns .y3-open>.dpatch{flex:1;min-width:0}
+html body :is(.bk-pop-btns,.my-hook-btns) .dpatch,html body .bk-pop-btns .cloth-face{box-sizing:border-box;min-height:42px;padding:6px 14px;border:0;border-image:none;
+  background:url(/brand/label_title.webp) center / 100% 100% no-repeat;box-shadow:none;filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.14));
+  font:500 13.5px/1.2 "Noto Serif KR",serif;color:#6B625B}
+html body .bk-pop-btns .cloth-label{flex:0 0 auto;min-width:calc((100% - 30px) / 4);min-height:0;margin-left:auto;padding:0}
+html body .bk-pop-btns .cloth-face{justify-content:center;width:100%;height:auto;padding:6px 24px;font-weight:700;font-size:14px}
+html body .my-hook-btns .dpatch{flex:0 1 140px;width:auto;min-width:0}
+html body .my-hook-btns .dpatch:last-child{font-weight:700}
+html body :is(.bk-pop-tag,.bk-pop-tag.is-going){padding:0;border-radius:0;background:none;box-shadow:none;font-size:inherit;color:inherit}
+@media (max-width:767.98px){
+  html body .bk-pop-btns>:is(.dpatch,.y3-open){flex-basis:calc((100% - 10px) / 2)}
+  html body .bk-pop-btns .cloth-label{min-width:60%;margin:0 auto}
+  html body .bk-pop-btns .cloth-face{min-height:46px}
+  html body :is(.bk-pop-btns,.my-hook-btns) .dpatch{min-height:44px}
+}
