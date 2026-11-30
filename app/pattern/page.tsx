@@ -7,6 +7,7 @@ import { MobilePatternScreen } from "@/components/mobile/MobilePatternScreen";
 // numbered sections (01 바닥, 02 몸통...) as a ruled table, with notes in the margin where to measure.
 // The buttons (고치기 / 인쇄 / 뜨기 시작) sit above the sheet; printing shows the sheet alone (pattern.css).
 import { useRouter } from "next/navigation";
+import { copyOf, type Example } from "@/lib/examples";
 import { DiaryIcon, StitchButton } from "@/components/diary/Diary";
 import { ClothLabel } from "@/components/newbook/ClothLabel";
 import { Fragment, useEffect, useState } from "react";
@@ -30,6 +31,7 @@ import { hookLabel, hookMmOf, yarnWeightText } from "@/lib/yarn";
 import { WorkMore } from "@/components/WorkMore";
 import { YarnPreviewButton } from "@/src/features/yarn3d/YarnPreviewButton";
 import "./pattern.css";
+import "@/components/mine/examples.css";
 
 /** 생성 중 (Kim: 최종 도안 확인 - the pattern at once, 생성 중 while it is made): the page's ground, never a blank */
 function Making() {
@@ -49,15 +51,16 @@ export default function PatternPage() {
 const STYLE_KEY = "iyarn.notation";
 // 단 목록 | 단계 카드 (Kim): which of the two the rows are shown as - kept on this device, the same key the knitting screen uses
 const VIEW_KEY = "iyarn.steps";
-export function PatternScreen() {
-  const { ready, active: p, updateProject } = useApp();
+/** `example`: an 예시 도안 (/example/<id>), read-only - 인쇄, 3D and 내 도안으로 복사 (then it is the reader's own work) */
+export function PatternScreen({ example }: { example?: Example } = {}) {
+  const { ready, active, addProject } = useApp(), p = example?.work ?? active;
   const book = useBook();
   const router = useRouter();
   useEffect(() => { if (ready && !p) router.replace("/new"); }, [ready, p, router]);
   // just made (NewBook save): the cover is picked on 도안 만들기's last step now, or given at random; nothing to ask here - Kim)
   useEffect(() => { try { sessionStorage.removeItem("m.justMade"); } catch {} }, []);
   // the 3D's front view, taken when the work was finished on the work screen (lib/shots; this browser only)
-  const shot = useShot(p?.id, p, p ? shownPlan(p) : null, p?.updatedAt ?? 0);
+  const made3d = useShot(example?.photo ? undefined : p?.id, p, p ? shownPlan(p) : null, p?.updatedAt ?? 0, !example), shot = example?.photo ?? made3d;
   // 한국식 표기로 보기 (Kim): the rows' words either way - the choice is kept on this device
   const [style, setStyle] = useState<"plain" | "korean">("plain");
   useEffect(() => { try { if (localStorage.getItem(STYLE_KEY) === "korean") setStyle("korean"); } catch {} }, []);
@@ -106,11 +109,13 @@ export function PatternScreen() {
         <span className="ps-back"><ClothLabel side="back" type="button" onClick={() => router.push("/my")}>← 뒤로</ClothLabel></span>
         <div className="ps-btns">
           {/* Girl's Diary (components/diary): two round cloth buttons and the lavender lace tag */}
-          <StitchButton icon={DiaryIcon.pen} patch="/brand/btn_edit.webp" label="고치기" onClick={() => { startEdit3d(); book.editHere(p.id); }} />
+          {!example && <StitchButton icon={DiaryIcon.pen} patch="/brand/btn_edit.webp" label="고치기" onClick={() => { startEdit3d(); book.editHere(p.id); }} />}
           <StitchButton icon={DiaryIcon.print} patch="/brand/btn_print.webp" label="인쇄" onClick={() => window.print()} />
-          <YarnPreviewButton source={p} plan={pp} look="ps" onEdit={() => { startEdit3d(); book.editHere(p.id); }} />
+          <YarnPreviewButton source={p} plan={pp} look="ps" onEdit={example ? undefined : () => { startEdit3d(); book.editHere(p.id); }} />
           {/* 이어서 뜨기 on the site's linen label (Kim) */}
-          <span id="startBtn" className="ps-start"><ClothLabel side="next" href="/track">{p.current > 0 ? (p.current >= pp.rows.length ? "뜨기 기록 보기 →" : `이어서 뜨기 · ${pp.rows[p.current].label} →`) : "뜨기 시작 →"}</ClothLabel></span>
+          <span id="startBtn" className="ps-start">{example
+            ? <ClothLabel side="next" type="button" onClick={() => { addProject(copyOf(p)); router.push("/pattern"); }}>내 도안으로 복사</ClothLabel>
+            : <ClothLabel side="next" href="/track">{p.current > 0 ? (p.current >= pp.rows.length ? "뜨기 기록 보기 →" : `이어서 뜨기 · ${pp.rows[p.current].label} →`) : "뜨기 시작 →"}</ClothLabel>}</span>
         </div>
       </div>
 
@@ -119,7 +124,7 @@ export function PatternScreen() {
         <header className="ps-head">
           <p className="ps-kicker" lang="en"><span>Yarnity</span><span>Crochet Pattern</span><span>{made}</span></p>
           {/* the work's ··· at the right end of the title row (Kim) */}
-          <div className="ps-title-row"><h1 id="patTitle">{p.name}</h1><WorkMore p={p} /></div>
+          <div className="ps-title-row"><h1 id="patTitle">{p.name}</h1>{example ? <span className="ex-tag">예시</span> : <WorkMore p={p} />}</div>
           <p className="ps-sub">{it.name} · {size}</p>
         </header>
 
@@ -129,7 +134,7 @@ export function PatternScreen() {
             <h2 className="ps-box-title">완성 모양</h2>
             {shot
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img className="ps-shot" src={shot} alt="완성 모양 (3D, 앞에서 본 모습)" />
+              ? <img className="ps-shot" src={shot} alt={example?.photo ? "완성 사진" : "완성 모양 (3D, 앞에서 본 모습)"} />
               : <div className="ps-grid drawing" id="drawing" aria-label="완성 모양 도면" dangerouslySetInnerHTML={{ __html: drawing(p, pp, p.color, p.moreColors?.map(c => c.hex)) }} />}
           </div>
           <div className="ps-box">

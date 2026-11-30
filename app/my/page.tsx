@@ -1,11 +1,7 @@
-"use client";
-// My Page · 나의 도안집 (web; components/my/MyPatterns.tsx): the first screen (Kim: no separate 진행 중). Phones: the
-// app's own shelf (MobileMine) inside the app's 마이페이지 frame (MyLayout).
-import { MyPatterns } from "@/components/my/MyPatterns";
-import { MobileMine } from "@/components/mobile/MobileMine";
-import { useMobile } from "@/components/mobile/useMobile";
+// My Page · 나의 도안집 (components/my/MyHome.tsx): 예시 도안 are read here, on the server as the site is built.
+import { MyHome } from "@/components/my/MyHome";
+import { loadExamples } from "@/lib/examplesServer";
 
 export default function Page() {
-  const m = useMobile();
-  return m ? <MobileMine embedded /> : <MyPatterns />;
+  return <MyHome examples={loadExamples()} />;
 }

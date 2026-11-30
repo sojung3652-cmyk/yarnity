@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { useBook } from "@/components/Book/BookProvider";
+import { exportExample } from "@/lib/exampleExport";
+import { usePhone } from "@/components/mobile/useMobile";
 import type { Project } from "@/lib/types";
 
 export function WorkMore({ p }: { p: Project }) {
-  const { updateProject, removeProjects } = useApp(), book = useBook(), router = useRouter();
+  const { updateProject, removeProjects } = useApp(), book = useBook(), router = useRouter(), phone = usePhone();
   const [open, setOpen] = useState(false), [mode, setMode] = useState<"menu" | "rename" | "delete">("menu"), [name, setName] = useState(p.name);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -30,6 +32,8 @@ export function WorkMore({ p }: { p: Project }) {
           {mode === "menu" && <>
             <button type="button" role="menuitem" onClick={() => { setOpen(false); book.editHere(p.id); }}>고치기</button>
             <button type="button" role="menuitem" onClick={() => setMode("rename")}>이름 바꾸기</button>
+            {/* Kim, `npm run dev` only (lib/exampleExport) */}
+            {process.env.NODE_ENV === "development" && !phone && <button type="button" role="menuitem" className="ex-export" onClick={() => { setOpen(false); exportExample(p); }}>예시 도안으로 내보내기</button>}
             <button type="button" role="menuitem" className="danger" onClick={() => setMode("delete")}>지우기</button>
           </>}
           {mode === "rename" && (

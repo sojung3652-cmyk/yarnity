@@ -7,12 +7,15 @@ import { shots } from "@/lib/shots";
 import { toYarnPattern, type YarnSource } from "@/src/features/yarn3d/fromPattern";
 import type { YarnViewer } from "@/src/features/yarn3d/engine";
 
-export function useShot(id: string | undefined, src: YarnSource | null | undefined, pp: Plan | null, changed = 0) {
+// `keep` false (예시 도안): made once while the site is open, never among the reader's own (iyarn.shot.*, 내 작업 보관)
+const unkept = new Map<string, string>();
+
+export function useShot(id: string | undefined, src: YarnSource | null | undefined, pp: Plan | null, changed = 0, keep = true) {
   const [shot, setShot] = useState<string | null>(null);
   useEffect(() => {
     if (!id || !src || !pp) { setShot(null); return; }
     // kept, and taken after the work last changed (도안 고치기 takes a new one)
-    const have = shots.get(id, changed); if (have) { setShot(have); return; }
+    const have = keep ? shots.get(id, changed) : unkept.get(id); if (have) { setShot(have); return; }
     const pat = toYarnPattern(src, pp); if (!pat) return;
     let gone = false, v: YarnViewer | null = null;
     const c = document.createElement("canvas");
@@ -23,7 +26,7 @@ export function useShot(id: string | undefined, src: YarnSource | null | undefin
       if (gone || !hasWebGL()) { done(); return; }
       v = createYarnViewer(c, pat, { phone: false, fit: true, onInfo: () => {}, onBuilt: () => {
         // a moment for the yarn to settle and draw, then the picture
-        setTimeout(() => { if (gone || !v) return; const u = v.snapshot(); if (u) { shots.set(id, u); setShot(u); } done(); }, 600);
+        setTimeout(() => { if (gone || !v) return; const u = v.snapshot(); if (u) { if (keep) shots.set(id, u); else unkept.set(id, u); setShot(u); } done(); }, 600);
       } });
       if (!v) done();
     });

@@ -32,6 +32,10 @@ import { useShot } from "@/lib/useShot";
 import { shots } from "@/lib/shots";
 import { shownPlan } from "@/lib/knit";
 import { openCounter } from "@/lib/counter";
+import { copyOf, type Example } from "@/lib/examples";
+import { exportExample } from "@/lib/exampleExport";
+import { usePhone } from "@/components/mobile/useMobile";
+import { ExampleShelf } from "@/components/mine/Examples";
 
 // 가져온 도안 (Kim): Yarnity's patterns and the imported ones on the same shelves; tabs 전체 / Yarnity 도안 /
 // 가져온 도안 / 뜨는 중 / 완성 (an imported one not started counts as 뜨는 중, as a Yarnity one does)
@@ -66,7 +70,7 @@ function Detail({ p, onClose, act, photos }: { p: Project; onClose: () => void; 
   const it = ITEM[itemIdOf(p)], st = statusOf(p), w = whereOf(p), box = useRef<HTMLDivElement>(null);
   const [asking, setAsking] = useState(false), [renaming, setRenaming] = useState(false), [name, setName] = useState(p.name);
   // the small actions live behind ··· at the top (Kim), a list that opens and closes
-  const [more, setMore] = useState(false), moreOpen = useRef(false);
+  const [more, setMore] = useState(false), moreOpen = useRef(false), phone = usePhone();
   moreOpen.current = more;
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null, body = document.body.style.overflow;
@@ -107,6 +111,8 @@ function Detail({ p, onClose, act, photos }: { p: Project; onClose: () => void; 
           {more && (
             <div className="bk-more-menu" role="menu" onClick={e => e.stopPropagation()}>
               {menu.map(([k, t]) => <button key={k} type="button" role="menuitem" onClick={() => { setMore(false); if (k === "rename") { setName(p.name); setRenaming(true); } else if (k === "cover") setPicking(true); else act(k); }}>{t}</button>)}
+              {/* Kim, `npm run dev` only (lib/exampleExport) */}
+              {process.env.NODE_ENV === "development" && !phone && <button type="button" role="menuitem" className="ex-export" onClick={() => { setMore(false); exportExample(p); }}>예시 도안으로 내보내기</button>}
               <button type="button" role="menuitem" className="danger" onClick={() => { setMore(false); setAsking(true); }}>지우기</button>
             </div>
           )}
@@ -163,8 +169,10 @@ function Detail({ p, onClose, act, photos }: { p: Project; onClose: () => void; 
 /** the shelves of 나의 도안집 (web): on My Page since the NavBar went to Home · New Pattern · Glossary · My Page */
 /** `query`: the search box lives in My Page's header (its own box hides); `onNew`: a dashed + 새 도안 slot ends
  *  the shelves (Kim) */
-/** `onImport`: the new slot offers 만들기 · 가져오기 (Kim) */
-export function MineList({ query, onNew, onImport }: { query?: string; onNew?: () => void; onImport?: () => void } = {}) {
+const NONE: Example[] = [];
+/** `onImport`: the new slot offers 만들기 · 가져오기 (Kim); `examples`: 예시 도안, a shelf of their own under 전체 - in no
+ *  count, never picked */
+export function MineList({ query, onNew, onImport, examples = NONE }: { query?: string; onNew?: () => void; onImport?: () => void; examples?: Example[] } = {}) {
   const { ready, projects, setActive, updateProject, addProject, removeProjects, restoreProjects } = useApp();
   const router = useRouter(), book = useBook();
   const [ownQ, setQ] = useState(""), q = query ?? ownQ, [filter, setFilter] = useState<Filter>("all"), [sort, setSort] = useState<Sort>("recent");
@@ -200,6 +208,10 @@ export function MineList({ query, onNew, onImport }: { query?: string; onNew?: (
     const list = books.filter(b => pass(b) && words.every(w => hay(b).includes(w)));
     return [...list].sort((a, b) => sort === "name" ? bookName(a).localeCompare(bookName(b), "ko") : sort === "created" ? bookMade(b) - bookMade(a) : bookTime(b) - bookTime(a));
   }, [books, q, filter, sort]);
+  const shownEx = useMemo(() => {
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return filter !== "all" || picking ? NONE : words.length ? examples.filter(e => words.every(w => haystack(e.work).includes(w))) : examples;
+  }, [examples, filter, picking, q]);
   // the dashed + 새 도안 slot (null) after the last book
   const shelves = useMemo(() => { const all: (Book | null)[] = onNew && !q.trim() ? [...shown, null] : shown, out: (Book | null)[][] = []; for (let i = 0; i < all.length; i += cols) out.push(all.slice(i, i + cols)); return out; }, [shown, cols, onNew, q]);
   const [newMenu, setNewMenu] = useState(false);
@@ -355,8 +367,9 @@ export function MineList({ query, onNew, onImport }: { query?: string; onNew?: (
             </ul>
             <div className="bk-shelf" aria-hidden="true" />
           </div>
-        )) : <p className="mine-none">찾는 작품이 없습니다</p>}
+        )) : shownEx.length ? null : <p className="mine-none">찾는 작품이 없습니다</p>}
       </div>
+      <ExampleShelf list={shownEx} cols={cols} onCopy={e => { const c = copyOf(e.work); addProject(c); setQ(""); setOpen(c.id); }} />
       {openP && <Detail p={openP} onClose={() => setOpen(null)} act={act(openP)} photos={photoN[openP.id]} />}
       {photoFor && <PhotoLog projectId={photoFor} name={projects.find(x => x.id === photoFor)?.name ?? ""} onClose={() => setPhotoFor(null)} onChange={loadPhotos} />}
       {undo && (

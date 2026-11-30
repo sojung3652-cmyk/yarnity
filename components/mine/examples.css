@@ -1,0 +1,13 @@
+/* 예시 도안 (Kim): its shelf under the reader's books, and the small ivory cloth label - the same as a 가져온 도안's
+   PDF / 종이 (imported.css .im-tag): dashed stitch, the shadow to the lower left */
+.ex-shelf{margin-top:34px;padding-top:22px;border-top:1px dashed rgba(148,120,83,.45)}
+.ex-shelf>h2{margin:0 0 18px;font:600 15px/1.4 "Noto Serif KR",serif;color:#6B625B}
+.ex-cover{position:relative;display:block}
+.ex-cover .mm-tag{display:none} /* an example has no state of its own (시작 전) */
+.ex-tag{position:absolute;bottom:7%;left:calc(8% - 4px);z-index:3;padding:3px 10px 2px;border-radius:1px;background:#FBF6ED;
+  outline:1px dashed rgba(148,120,83,.55);outline-offset:-3px;box-shadow:-1.5px 2px 2.5px rgba(69,48,35,.18);
+  font:600 11px/1.3 "Noto Serif KR",serif;color:#7A7068}
+/* on the pattern sheet: under its name */
+.ps-title-row .ex-tag{position:static;display:inline-block;margin-top:10px;font-size:12px}
+@media print{.ps-title-row .ex-tag{display:none}}
+.ex-export{white-space:nowrap}
