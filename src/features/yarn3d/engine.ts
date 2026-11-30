@@ -2181,6 +2181,13 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
   }
   /** The camera along `dir`, as near as shows every corner of the piece's box (straps included) and the
    *  shadow its body throws to the lower left, with the box in the middle of the canvas. */
+  /** where the finished picture is taken from: the front - a piece lying flat (a scarf, a coaster) from above, at a slant, a
+   *  long one along its length: from the front it was a thin line (Kim, 11/30) */
+  const shotFrom = (D: ItemData) => {
+    const b = viewBox(D), w = b.x1 - b.x0, d = b.z1 - b.z0;
+    if (b.my + strapH >= Math.max(w, d) * .14) return new THREE.Vector3(0, .1, 1);
+    return w > d * 3 ? new THREE.Vector3(1, .42, .3) : d > w * 3 ? new THREE.Vector3(.3, .42, 1) : new THREE.Vector3(0, 1, .6);
+  };
   function fitAll(D: ItemData, dir: THREE.Vector3) {
     const b = viewBox(D), pad = Math.max(D.rh, D.sw) * .8, top = b.my + strapH + pad, pts: THREE.Vector3[] = [];
     for (const x of [b.x0 - pad, b.x1 + pad]) for (const z of [b.z0 - pad, b.z1 + pad]) for (const y of [-.3, top]) pts.push(new THREE.Vector3(x, y, z));
@@ -2439,7 +2446,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     snapshot() {
       const D = IT.data; if (!D?.done || job) return null; // not while the yarn is being made (the stage shows what was there before)
       const pos = cam.position.clone(), tgt = ctl.target.clone(); setRes(false);
-      fitAll(D, new THREE.Vector3(0, .1, 1)); renderer.render(scene, cam);
+      fitAll(D, shotFrom(D)); renderer.render(scene, cam);
       const big = renderer.domElement, k = Math.min(1, 560 / Math.max(big.width, big.height)), c = document.createElement("canvas");
       c.width = Math.round(big.width * k); c.height = Math.round(big.height * k);
       const x = c.getContext("2d")!; x.fillStyle = "#F6F0E4"; x.fillRect(0, 0, c.width, c.height); x.drawImage(big, 0, 0, c.width, c.height);
@@ -2449,7 +2456,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     async snapshotLater() {
       const D = IT.data; if (!D?.done || job) return null;
       const pos = cam.position.clone(), tgt = ctl.target.clone(); setRes(false);
-      fitAll(D, new THREE.Vector3(0, .1, 1)); renderer.render(scene, cam);
+      fitAll(D, shotFrom(D)); renderer.render(scene, cam);
       const big = renderer.domElement, k = Math.min(1, 560 / Math.max(big.width, big.height)), w = Math.round(big.width * k), h = Math.round(big.height * k);
       const got = createImageBitmap(big); // (the picture as it is now, before anything else is drawn)
       cam.position.copy(pos); ctl.target.copy(tgt); ctl.update(); kick();

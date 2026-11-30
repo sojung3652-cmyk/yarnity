@@ -7,7 +7,7 @@ import { MobilePatternScreen } from "@/components/mobile/MobilePatternScreen";
 // numbered sections (01 바닥, 02 몸통...) as a ruled table, with notes in the margin where to measure.
 // The buttons (고치기 / 인쇄 / 뜨기 시작) sit above the sheet; printing shows the sheet alone (pattern.css).
 import { useRouter } from "next/navigation";
-import type { Example } from "@/lib/examples";
+import { pictureOf, type Example } from "@/lib/examples";
 import { useExample } from "@/components/mine/useExample";
 import { DiaryIcon, StitchButton } from "@/components/diary/Diary";
 import { ClothLabel } from "@/components/newbook/ClothLabel";
@@ -61,7 +61,7 @@ export function PatternScreen({ example }: { example?: Example } = {}) {
   // just made (NewBook save): the cover is picked on 도안 만들기's last step now, or given at random; nothing to ask here - Kim)
   useEffect(() => { try { sessionStorage.removeItem("m.justMade"); } catch {} }, []);
   // the 3D's front view, taken when the work was finished on the work screen (lib/shots; this browser only)
-  const made3d = useShot(example?.photo ? undefined : p?.id, p, p ? shownPlan(p) : null, p?.updatedAt ?? 0, !example), shot = example?.photo ?? made3d;
+  const given = example && pictureOf(example), made3d = useShot(given ? undefined : p?.id, p, p ? shownPlan(p) : null, p?.updatedAt ?? 0, !example), shot = given ?? made3d;
   // 한국식 표기로 보기 (Kim): the rows' words either way - the choice is kept on this device
   const [style, setStyle] = useState<"plain" | "korean">("plain");
   useEffect(() => { try { if (localStorage.getItem(STYLE_KEY) === "korean") setStyle("korean"); } catch {} }, []);

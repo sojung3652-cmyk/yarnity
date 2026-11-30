@@ -8,7 +8,9 @@ import { plan, withHandleStyle } from "./pattern";
 import type { Project } from "./types";
 
 /** `id`: the file's name (its address, /example/<id>); `work.id` is never a saved work's id ("ex-<id>") */
-export interface Example { id: string; work: Project; photo?: string }
+export interface Example { id: string; work: Project; /** a photo of it (public/patterns) */ photo?: string; /** its 3D picture (public/patterns/3d) */ shot?: string }
+/** what is shown of it: the photo, else the 3D's picture */
+export const pictureOf = (e: Example) => e.photo ?? e.shot;
 
 export const EXAMPLE_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -43,9 +45,9 @@ export function checkExample(raw: unknown): string | null {
 }
 
 /** a checked file's contents, as the pages use it */
-export const readExample = (id: string, raw: Project, photo?: string): Example => {
+export const readExample = (id: string, raw: Project, photo?: string, shot?: string): Example => {
   const w = toExample(raw);
-  return { id, work: { ...w, id: "ex-" + id, item: itemIdOf(w) }, ...(photo ? { photo } : {}) };
+  return { id, work: { ...w, id: "ex-" + id, item: itemIdOf(w) }, ...(photo ? { photo } : {}), ...(shot ? { shot } : {}) };
 };
 
 /** 내 도안으로 복사 · 뜨기 시작: a work of the reader's own, not started; `from`: the example's id */

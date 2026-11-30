@@ -1,8 +1,8 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { checkExample, copyOf, exampleFileName, EXAMPLE_ID, exampleJson, knittingOf, readExample, toExample } from "@/lib/examples";
+import { checkExample, copyOf, exampleFileName, EXAMPLE_ID, exampleJson, knittingOf, pictureOf, readExample, toExample } from "@/lib/examples";
 import { examplesIn, loadExamples } from "@/lib/examplesServer";
 import { plan, withHandleStyle } from "@/lib/pattern";
 import { DEFAULT_DRAFT, type Project } from "@/lib/types";
@@ -71,6 +71,12 @@ describe("the files", () => {
     put("a-bag.json", "﻿" + exampleJson(work)); put("b-bag.json", exampleJson({ ...work, created: 9000 })); put("README.md", "x");
     writeFileSync(path.join(ph, "a-bag.JPG"), "x"); writeFileSync(path.join(ph, ".gitkeep"), "");
     expect(examplesIn(d, ph).map(e => [e.id, e.photo])).toEqual([["b-bag", undefined], ["a-bag", "/patterns/a-bag.JPG"]]);
+  });
+  it("takes the 3D picture too, the photo first", () => {
+    const d3 = path.join(ph, "3d"); mkdirSync(d3); put("a-bag.json"); put("b-bag.json");
+    writeFileSync(path.join(d3, "a-bag.jpg"), "x"); writeFileSync(path.join(d3, "b-bag.jpg"), "x"); writeFileSync(path.join(ph, "b-bag.png"), "x");
+    const by = Object.fromEntries(examplesIn(d, ph).map(e => [e.id, pictureOf(e)]));
+    expect(by).toEqual({ "a-bag": "/patterns/3d/a-bag.jpg", "b-bag": "/patterns/b-bag.png" });
   });
   it("never shows what a file should not have had", () => { put("raw.json", JSON.stringify(work)); expect(examplesIn(d, ph)[0].work.memo).toBeUndefined(); });
   it("stops with the file's name", () => {

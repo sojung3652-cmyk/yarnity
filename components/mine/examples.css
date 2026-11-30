@@ -11,3 +11,5 @@
 .ps-title-row .ex-tag{position:static;display:inline-block;margin-top:10px;font-size:12px}
 @media print{.ps-title-row .ex-tag{display:none}}
 .ex-export{white-space:nowrap}
+/* phones have no pointing (Kim, 11/30: 앱에서는 그냥 처음부터 사진): an example's picture is there from the start */
+@media (max-width:767.98px){html body .ex-shelf .bk-shot.is-ready{opacity:1;transition:none}}

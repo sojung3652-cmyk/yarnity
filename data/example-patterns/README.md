@@ -5,9 +5,10 @@
 1. 배포 사이트에서 만든 도안이면: 그 사이트의 My Page > 내 작업 보관에서 .yarn 파일을 저장하고, localhost:3000의 같은 창에서 "지금 것에 더하기"로 불러옵니다.
 2. localhost:3000에서 도안의 ··· > "예시 도안으로 내보내기"를 누릅니다 (`npm run dev`에서만 보입니다).
 3. 받은 파일을 이 폴더에 넣습니다. 이름은 영문 소문자, 숫자, -만 씁니다 (예: `strawberry-bag.json`).
-4. 사진은 같은 이름으로 `public/patterns/`에 넣습니다 (예: `strawberry-bag.jpg`). jpg, png, webp, 1MB 이하. 없어도 됩니다.
-5. localhost:3000의 나의 도안집을 새로고침해 확인합니다.
-6. 두 파일을 커밋하고 main에 push하면 Netlify가 빌드합니다. Deploys에서 게시되지 않았으면 Publish deploy를 누릅니다.
+4. 3D 사진(`.jpg`)이 함께 내려받아지면 같은 이름으로 `public/patterns/3d/`에 넣습니다. 커서를 올리면 이 사진이 나옵니다. 안 나오면 나의 도안집에서 그 책을 한 번 열어 완성 모양을 만든 뒤 다시 내보냅니다.
+5. 실제 사진은 같은 이름으로 `public/patterns/`에 넣습니다 (예: `strawberry-bag.jpg`). jpg, png, webp, 1MB 이하. 없어도 됩니다.
+6. localhost:3000의 나의 도안집을 새로고침해 확인합니다.
+7. 넣은 파일을 커밋하고 main에 push하면 Netlify가 빌드합니다. Deploys에서 게시되지 않았으면 Publish deploy를 누릅니다.
 
 저장소가 공개이므로 메모, 구입처, LOT, 뜬 단수, 직접 잰 값은 내보낼 때 빠집니다.
 단은 저장하지 않고 볼 때마다 계산합니다.

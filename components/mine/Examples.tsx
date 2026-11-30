@@ -9,16 +9,17 @@ import { GoldX } from "@/components/GoldX";
 import { ClothLabel } from "@/components/newbook/ClothLabel";
 import { ITEM, itemIdOf } from "@/lib/items";
 import { shownPlan } from "@/lib/knit";
-import type { Example } from "@/lib/examples";
+import { pictureOf, type Example } from "@/lib/examples";
 import { useExample } from "@/components/mine/useExample";
 import { useShot } from "@/lib/useShot";
 import { hookLabel, hookMmOf, yarnWeightText } from "@/lib/yarn";
 import { YarnPreviewButton } from "@/src/features/yarn3d/YarnPreviewButton";
 import "./examples.css";
 
+/** on the shelf the picture is there under the pointer (mine.css .bk-shot), as a work's own 3D picture is */
 const Cover = ({ e, w, photo }: { e: Example; w?: number; photo?: boolean }) => (
   <span className="ex-cover">
-    <BookCover p={e.work} w={w} over={e.photo && photo !== false ? <span className={"bk-shot" + (photo ? " is-shown" : " is-ready")} aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={e.photo} alt="" loading="lazy" decoding="async" /></span> : undefined} />
+    <BookCover p={e.work} w={w} over={pictureOf(e) && photo !== false ? <span className={"bk-shot" + (photo ? " is-shown" : " is-ready")} aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={pictureOf(e)} alt="" loading={photo ? "eager" : "lazy"} decoding="async" /></span> : undefined} />
     <span className="ex-tag" aria-hidden="true">예시</span>
   </span>
 );
@@ -73,11 +74,11 @@ function ExampleDetail({ e, rows, onClose, onCopy }: { e: Example; rows: number;
     document.addEventListener("keydown", key);
     return () => { document.removeEventListener("keydown", key); document.body.style.overflow = body; back?.focus?.({ preventScroll: true }); };
   }, []);
-  // no photo: the 3D's front view, made once after the popup has opened and not kept (lib/useShot)
+  // no picture of it: the 3D's view, made once after the popup has opened and not kept (lib/useShot)
   const [go, setGo] = useState(false);
   useEffect(() => { const t = setTimeout(() => setGo(true), 400); return () => clearTimeout(t); }, []);
-  const make = go && !e.photo, pp = useMemo(() => (make ? shownPlan(p) : null), [make, p]);
-  const shot = useShot(make ? p.id : undefined, p, pp, 0, false), pic = e.photo ?? shot;
+  const make = go && !pictureOf(e), pp = useMemo(() => (make ? shownPlan(p) : null), [make, p]);
+  const shot = useShot(make ? p.id : undefined, p, pp, 0, false), pic = pictureOf(e) ?? shot;
   const [face, setFace] = useState<"cover" | "pic">("pic");
   const it = ITEM[itemIdOf(p)], hook = hookLabel(hookMmOf(p));
   const yarn = [p.yarn, p.colorName ? p.colorName + (p.colorNo ? ` ${p.colorNo}` : "") : "", yarnWeightText(p) !== "—" ? yarnWeightText(p) : ""].filter(Boolean).join(" · ");
@@ -87,7 +88,7 @@ function ExampleDetail({ e, rows, onClose, onCopy }: { e: Example; rows: number;
         <button type="button" className="bk-x" aria-label="닫기" onClick={onClose}><GoldX /></button>
         <div className="bk-pop-top">
           <div className="bk-pop-cover">
-            <Cover e={pic ? { ...e, photo: pic } : e} w={170} photo={face === "pic" && !!pic} />
+            <Cover e={pic && !pictureOf(e) ? { ...e, shot: pic } : e} w={170} photo={face === "pic" && !!pic} />
             <div className="bk-face" role="group" aria-label="표지와 완성 모양">
               {pic && <>
                 <button type="button" aria-pressed={face === "cover"} onClick={() => setFace("cover")}>표지</button>
