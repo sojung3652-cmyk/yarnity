@@ -18,6 +18,7 @@ import { memo as reactMemo, useCallback, useEffect, useRef, useState, type Mouse
 import { finishImported, HL_COLORS, HL_NAMES, pdfjs, removeImported, stepRow, updateImported, useImported, type Imported, type Mark } from "@/lib/imported";
 import { usePhone } from "@/components/mobile/useMobile";
 import { MyImport } from "./MyImport";
+import { DeleteAsk } from "@/components/mine/DeleteAsk";
 import "./imported.css";
 
 export type PdfDoc = Awaited<ReturnType<Awaited<ReturnType<typeof pdfjs>>["getDocument"]>["promise"]>;
@@ -384,7 +385,7 @@ export function ImportedViewer({ id }: { id: string }) {
           <span aria-hidden="true">·</span>
           <button type="button" onClick={() => setEditing(true)}>정보 고치기</button>
           <span aria-hidden="true">·</span>
-          <button type="button" onClick={() => setAsking(true)}>지우기</button>
+          <button type="button" className="del-word" onClick={() => setAsking(true)}>삭제하기</button>
         </p>
         {p.status === "done" && <p className="iv-done-note">완성했습니다{p.finishedAt ? ` · ${new Date(p.finishedAt).toLocaleDateString("ko-KR")}` : ""}</p>}
       </aside>
@@ -413,18 +414,8 @@ export function ImportedViewer({ id }: { id: string }) {
           </div>
         </div>
       )}
-      {asking && (
-        <div className="my-dim" onMouseDown={e => { if (e.target === e.currentTarget) setAsking(false); }}>
-          <div className="my-sheet im-ask" role="alertdialog" aria-modal="true" aria-label="도안 지우기">
-            <h2>이 도안을 지우시겠습니까?</h2>
-            <p className="my-sheet-text">{p.title} · 되돌릴 수 없습니다.</p>
-            <div className="my-sheet-foot">
-              <button type="button" className="my-btn is-sub" autoFocus onClick={() => setAsking(false)}>취소</button>
-              <button type="button" className="my-btn" onClick={async () => { await removeImported(p.id).catch(() => {}); router.push("/my"); }}>지우기</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {asking && <DeleteAsk title="이 도안을 삭제하시겠습니까?" text={`${p.title} · 되돌릴 수 없습니다.`} onCancel={() => setAsking(false)}
+        onDelete={async () => { await removeImported(p.id).catch(() => {}); router.push("/my"); }} />}
     </div>
   );
 }

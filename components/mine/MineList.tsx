@@ -3,7 +3,7 @@
 // on shelves - five to a shelf, four or three when the page is narrower (the same covers as the phone's
 // 도안집, components/BookCover.tsx). A book opens its details in a popup: its cover, where it is, what it is
 // made with (LOT with copy), 도안 보기 / 사진 기록 / 이어서 뜨기, and the old ⋯ menu as small links
-// (도안 고치기, 중단 / 다시 시작, 완성으로 표시, 이름 바꾸기, 복제, 지우기). Deleting asks first and can be undone
+// (도안 고치기, 중단 / 다시 시작, 완성으로 표시, 이름 바꾸기, 복제, 삭제하기). Deleting asks first in a popup (DeleteAsk) and can be undone
 // for 6 seconds. Light from the upper right: every shadow falls to the lower left (mine.css).
 import Link from "next/link";
 import { startEdit3d } from "@/lib/edit3d";
@@ -30,12 +30,14 @@ import { GoldX } from "@/components/GoldX";
 import { ShotOver } from "@/components/mine/ShotOver";
 import { useShot } from "@/lib/useShot";
 import { shots } from "@/lib/shots";
+import { toYarnPattern } from "@/src/features/yarn3d/fromPattern";
 import { shownPlan } from "@/lib/knit";
 import { openCounter } from "@/lib/counter";
 import { copyOf, type Example } from "@/lib/examples";
 import { exportExample } from "@/lib/exampleExport";
 import { usePhone } from "@/components/mobile/useMobile";
 import { ExampleShelf } from "@/components/mine/Examples";
+import { DeleteAsk } from "@/components/mine/DeleteAsk";
 
 // 가져온 도안 (Kim): Yarnity's patterns and the imported ones on the same shelves; tabs 전체 / Yarnity 도안 /
 // 가져온 도안 / 뜨는 중 / 완성 (an imported one not started counts as 뜨는 중, as a Yarnity one does)
@@ -100,7 +102,10 @@ function Detail({ p, onClose, act, photos }: { p: Project; onClose: () => void; 
   useEffect(() => { const t = setTimeout(() => setGo(true), 400); return () => clearTimeout(t); }, []);
   const make = kept || go, pp = useMemo(() => (make ? shownPlan(p) : null), [make, p]);
   const shot = useShot(make ? p.id : undefined, p, pp, after);
-  const [face, setFace] = useState<"cover" | "shot">("cover");
+  // a book opens on its finished picture (Kim, 11/30); while it is being made, the cover and a word for it
+  const [face, setFace] = useState<"cover" | "shot">("shot"), [late, setLate] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setLate(true), 20000); return () => clearTimeout(t); }, []);
+  const can3d = useMemo(() => !!pp && !!toYarnPattern(p, pp), [p, pp]), making = !shot && !late && can3d;
   return (
     <div className="bk-dim" onClick={onClose}>
       <div ref={box} className="bk-pop" role="dialog" aria-modal="true" aria-labelledby="bkName" onClick={e => { e.stopPropagation(); setMore(false); }}>
@@ -113,16 +118,17 @@ function Detail({ p, onClose, act, photos }: { p: Project; onClose: () => void; 
               {menu.map(([k, t]) => <button key={k} type="button" role="menuitem" onClick={() => { setMore(false); if (k === "rename") { setName(p.name); setRenaming(true); } else if (k === "cover") setPicking(true); else act(k); }}>{t}</button>)}
               {/* Kim, `npm run dev` only (lib/exampleExport) */}
               {process.env.NODE_ENV === "development" && !phone && <button type="button" role="menuitem" className="ex-export" onClick={() => { setMore(false); exportExample(p); }}>예시 도안으로 내보내기</button>}
-              <button type="button" role="menuitem" className="danger" onClick={() => { setMore(false); setAsking(true); }}>지우기</button>
+              <button type="button" role="menuitem" className="del-word" onClick={() => { setMore(false); setAsking(true); }}>삭제하기</button>
             </div>
           )}
         </div>
         <button type="button" className="bk-x" aria-label="닫기" onClick={onClose}><GoldX /></button>
         <div className="bk-pop-top">
           <div className="bk-pop-cover">
-            <BookCover p={p} w={170} over={face === "shot" && shot ? <span className="bk-shot is-shown">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={shot} alt="" /></span> : undefined} />
+            <BookCover p={p} w={170} over={face === "shot" && shot ? <span className="bk-shot is-shown is-in">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={shot} alt="" /></span> : undefined} />
             {/* the room is kept while the picture is being made, so nothing below moves when the two appear */}
             <div className="bk-face" role="group" aria-label="표지와 완성 모양">
+              {making && <span className="bk-making" role="status">완성 모양을 준비하고 있습니다</span>}
               {shot && <>
                 <button type="button" aria-pressed={face === "cover"} onClick={() => setFace("cover")}>표지</button>
                 <button type="button" aria-pressed={face === "shot"} onClick={() => setFace("shot")}>완성 모양</button>
@@ -156,10 +162,7 @@ function Detail({ p, onClose, act, photos }: { p: Project; onClose: () => void; 
             ? <ClothLabel side="next" type="button" onClick={() => act("again")}>다시 뜨기</ClothLabel>
             : <ClothLabel side="next" type="button" onClick={() => act("resume")}>{w.started ? `이어서 뜨기 · ${w.next}부터 →` : "뜨기 시작 →"}</ClothLabel>}
         </div>
-        {asking && (
-          <p className="bk-ask" role="alert">이 작품을 지우시겠습니까? <span>6초 안에는 되돌릴 수 있습니다.</span>
-            <button type="button" autoFocus onClick={() => setAsking(false)}>취소</button><button type="button" className="danger" onClick={() => act("delete-now")}>지우기</button></p>
-        )}
+        {asking && <DeleteAsk title="이 도안을 삭제하시겠습니까?" text={`${p.name} · 삭제 후 6초 안에는 되돌릴 수 있습니다.`} onCancel={() => setAsking(false)} onDelete={() => { setAsking(false); act("delete-now"); }} />}
         {picking && <CoverPicker p={p} onPick={id => { act("cover", id); setPicking(false); }} onClose={() => setPicking(false)} />}
       </div>
     </div>
@@ -286,7 +289,7 @@ export function MineList({ query, onNew, onImport, examples = NONE }: { query?: 
                   {/* 전체 선택 (Kim): every work shown now (the tab and the search as they are), or none again */}
                   {(() => { const ids = shown.map(b => b.y ? b.y.id : b.i!.id), all = ids.length > 0 && ids.every(id => picked.includes(id));
                     return <button type="button" className="mine-link" disabled={!ids.length} onClick={() => setPicked(all ? [] : ids)}>{all ? "전체 해제" : "전체 선택"}</button>; })()}
-                  <button type="button" className="mine-link" disabled={!picked.length} onClick={() => setAskMany(true)}>{picked.length}개 지우기</button>
+                  <button type="button" className="mine-link del-word" disabled={!picked.length} onClick={() => setAskMany(true)}>{picked.length}개 삭제하기</button>
                   <button type="button" className="mine-link muted" onClick={() => { setPicking(false); setPicked([]); setAskMany(false); }}>선택 취소</button>
                 </>
               : <>
@@ -306,13 +309,9 @@ export function MineList({ query, onNew, onImport, examples = NONE }: { query?: 
             </label>
           </div>
         </div>
-        {askMany && (
-          <div className="mine-ask" role="alertdialog" aria-label="여러 작품 지우기">
-            <p>고른 작품 {picked.length}개를 지우시겠습니까? <span>되돌릴 수 없습니다.</span></p>
-            <button type="button" className="mc-text" autoFocus onClick={() => setAskMany(false)}>취소</button>
-            <button type="button" className="mc-text danger" onClick={() => { delPicked(); setPicked([]); setPicking(false); setAskMany(false); }}>지우기</button>
-          </div>
-        )}
+        {askMany && <DeleteAsk title={`고른 도안 ${picked.length}개를 삭제하시겠습니까?`}
+          text={picked.some(id => imp.list.some(i => i.id === id)) ? "가져온 도안은 되돌릴 수 없습니다." : "삭제 후 6초 안에는 되돌릴 수 있습니다."}
+          onCancel={() => setAskMany(false)} onDelete={() => { delPicked(); setPicked([]); setPicking(false); setAskMany(false); }} />}
       </div>
       <div ref={shelvesRef} className="bk-shelves" style={{ "--cols": cols } as React.CSSProperties}>
         {shelves.length ? shelves.map((row, i) => (
@@ -374,7 +373,7 @@ export function MineList({ query, onNew, onImport, examples = NONE }: { query?: 
       {photoFor && <PhotoLog projectId={photoFor} name={projects.find(x => x.id === photoFor)?.name ?? ""} onClose={() => setPhotoFor(null)} onChange={loadPhotos} />}
       {undo && (
         <div className="mine-undo" role="status">
-          <span>{undo.n > 1 ? `${undo.n}개를 지웠습니다` : "지웠습니다"}</span>
+          <span>{undo.n > 1 ? `${undo.n}개를 삭제했습니다` : "삭제했습니다"}</span>
           <button type="button" onClick={() => { restoreProjects(undo.r); setUndo(null); if (timer.current) clearTimeout(timer.current); }}>되돌리기</button>
         </div>
       )}

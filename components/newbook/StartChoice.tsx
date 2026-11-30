@@ -6,6 +6,7 @@ import type { Draft, Project } from "@/lib/types";
 import { freshDraft, ITEM, itemIdOf } from "@/lib/items";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { DeleteAsk } from "@/components/mine/DeleteAsk";
 import { useApp } from "@/components/AppProvider";
 import { store } from "@/lib/store";
 import { Tiles } from "./WebPages";
@@ -59,22 +60,12 @@ export function StartChoice({ draft, mode, onMode, onFresh, onDraft, onKept, alw
   if (!hasDraft && !always && !kept.length) return null;
   const hv = hover && rows.find(r => r.id === hover.id), pic = hv ? shots.get(hv.shot) : null;
   // 지우기, asked in a window of its own over the list (Kim: as 내 도안 asks it) - never a browser dialog
-  const askWin = ask && createPortal(
-    <div className="st-ask-dim" onMouseDown={e => { if (e.target === e.currentTarget) setAsk(null); }}>
-      <div className="st-ask-sheet" role="alertdialog" aria-modal="true" aria-label="도안 지우기">
-        <h2>{ask.length > 1 ? `${ask.length}개를 지우시겠습니까?` : "이 도안을 지우시겠습니까?"}</h2>
-        {ask.length === 1 && <p className="st-ask-text"><b>{rows.find(r => r.id === ask[0])?.name ?? ""}</b></p>}
-        <p className="st-ask-text">지운 뒤에도 잠시 되돌릴 수 있습니다.</p>
-        <div className="st-ask-foot">
-          <button type="button" className="st-ask-btn is-sub" autoFocus onClick={() => setAsk(null)}>취소</button>
-          <button type="button" className="st-ask-btn" onClick={() => del(ask)}>지우기</button>
-        </div>
-      </div>
-    </div>, document.body);
+  const askWin = ask && <DeleteAsk title={ask.length > 1 ? `고른 도안 ${ask.length}개를 삭제하시겠습니까?` : "이 도안을 삭제하시겠습니까?"}
+    text={`${ask.length === 1 ? `${rows.find(r => r.id === ask[0])?.name ?? ""} · ` : ""}삭제 후 잠시 되돌릴 수 있습니다.`} onCancel={() => setAsk(null)} onDelete={() => del(ask)} />;
   // 지웠습니다, short at the bottom of the screen with 되돌리기 (Kim: as 나의 도안집 shows it)
   const back = undo && createPortal(
     <div className="st-toast" role="status">
-      <span>{undo.n > 1 ? `${undo.n}개를 지웠습니다` : "지웠습니다"}</span>
+      <span>{undo.n > 1 ? `${undo.n}개를 삭제했습니다` : "삭제했습니다"}</span>
       <button type="button" onClick={bringBack}>되돌리기</button>
     </div>, document.body);
   // Kim: the list opens in a window of its own when 이어서 하기 is pressed, not under the button
@@ -86,7 +77,7 @@ export function StartChoice({ draft, mode, onMode, onFresh, onDraft, onKept, alw
         <div className="st-tools">
           {picking ? <>
             <button type="button" className="nb-link" onClick={() => setPicked(allOn ? [] : allIds)}>{allOn ? "전체 해제" : "전체 선택"}</button>
-            <button type="button" className="nb-link st-danger" disabled={!picked.length} onClick={() => setAsk(picked)}>{picked.length}개 지우기</button>
+            <button type="button" className="nb-link st-danger del-word" disabled={!picked.length} onClick={() => setAsk(picked)}>{picked.length}개 삭제하기</button>
             <button type="button" className="nb-link st-muted" onClick={endPick}>선택 취소</button>
           </> : <button type="button" className="nb-link" onClick={() => { setPicking(true); setHover(null); }}>선택</button>}
         </div>
@@ -104,7 +95,7 @@ export function StartChoice({ draft, mode, onMode, onFresh, onDraft, onKept, alw
                 <b>{r.name}</b><span>{r.sub}</span>
                 {picking && <i className="st-check" aria-hidden="true">{picked.includes(r.id) ? "✓" : ""}</i>}
               </button>
-              {!picking && <button type="button" className="st-del" aria-label={`${r.name} 지우기`} title="지우기" onClick={() => setAsk([r.id])}>×</button>}
+              {!picking && <button type="button" className="st-del" aria-label={`${r.name} 삭제하기`} title="삭제하기" onClick={() => setAsk([r.id])}>×</button>}
             </li>
           );
         })}

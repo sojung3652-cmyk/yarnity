@@ -1,12 +1,13 @@
 "use client";
 // The work's ··· on the web's 도안 보기 and 따라 뜨기 (Kim): small (a 20px icon, warm grey) at the right end of the title
-// row, with the work's own actions - 고치기, 이름 바꾸기, 지우기 (asks first) - as the app's ··· sheet. The ways to other
+// row, with the work's own actions - 고치기, 이름 바꾸기, 삭제하기 (asks first, in a popup) - as the app's ··· sheet. The ways to other
 // screens are in the NavBar.
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { useBook } from "@/components/Book/BookProvider";
 import { exportExample } from "@/lib/exampleExport";
+import { DeleteAsk } from "@/components/mine/DeleteAsk";
 import { usePhone } from "@/components/mobile/useMobile";
 import type { Project } from "@/lib/types";
 
@@ -34,7 +35,7 @@ export function WorkMore({ p }: { p: Project }) {
             <button type="button" role="menuitem" onClick={() => setMode("rename")}>이름 바꾸기</button>
             {/* Kim, `npm run dev` only (lib/exampleExport) */}
             {process.env.NODE_ENV === "development" && !phone && <button type="button" role="menuitem" className="ex-export" onClick={() => { setOpen(false); exportExample(p); }}>예시 도안으로 내보내기</button>}
-            <button type="button" role="menuitem" className="danger" onClick={() => setMode("delete")}>지우기</button>
+            <button type="button" role="menuitem" className="del-word" onClick={() => { setOpen(false); setMode("delete"); }}>삭제하기</button>
           </>}
           {mode === "rename" && (
             <form className="wmore-rename" onSubmit={e => { e.preventDefault(); const n = name.trim().slice(0, 30); if (n) updateProject(p.id, { name: n }); setOpen(false); }}>
@@ -43,15 +44,10 @@ export function WorkMore({ p }: { p: Project }) {
               <button type="submit">저장</button>
             </form>
           )}
-          {mode === "delete" && (
-            <div className="wmore-ask" role="alert">
-              <p>이 작품을 지우시겠습니까? 되돌릴 수 없습니다.</p>
-              <button type="button" onClick={() => setMode("menu")}>취소</button>
-              <button type="button" className="danger" onClick={() => { setOpen(false); removeProjects([p.id]); router.push("/mine"); }}>지우기</button>
-            </div>
-          )}
         </div>
       )}
+      {mode === "delete" && <DeleteAsk title="이 도안을 삭제하시겠습니까?" text={`${p.name} · 되돌릴 수 없습니다.`} onCancel={() => setMode("menu")}
+        onDelete={() => { setMode("menu"); removeProjects([p.id]); router.push("/mine"); }} />}
     </div>
   );
 }

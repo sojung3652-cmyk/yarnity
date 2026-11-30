@@ -77,7 +77,7 @@ function ExampleDetail({ e, rows, onClose, onCopy }: { e: Example; rows: number;
   useEffect(() => { const t = setTimeout(() => setGo(true), 400); return () => clearTimeout(t); }, []);
   const make = go && !e.photo, pp = useMemo(() => (make ? shownPlan(p) : null), [make, p]);
   const shot = useShot(make ? p.id : undefined, p, pp, 0, false), pic = e.photo ?? shot;
-  const [face, setFace] = useState<"cover" | "pic">("cover");
+  const [face, setFace] = useState<"cover" | "pic">("pic");
   const it = ITEM[itemIdOf(p)], hook = hookLabel(hookMmOf(p));
   const yarn = [p.yarn, p.colorName ? p.colorName + (p.colorNo ? ` ${p.colorNo}` : "") : "", yarnWeightText(p) !== "—" ? yarnWeightText(p) : ""].filter(Boolean).join(" · ");
   return (

@@ -41,7 +41,11 @@
 .tk-how{margin:10px 0 0;font-size:14.5px;line-height:1.6;word-break:keep-all}
 .tk-why{margin:6px 0 0;font-size:12px;color:var(--tk-soft);font-variant-numeric:tabular-nums}
 .tk-flag{margin-top:12px}
-.tk-card .measure{margin-top:14px}
+/* 재 주십시오: a quiet cream box, its button the plain label (Kim, 11/30: it was rose with a near-black one) */
+.tk-card .measure{margin-top:14px;padding:16px 18px;border-radius:6px;background:#F4EEE2}
+.tk-card .m-row .txt{border:1px solid var(--tk-rule);border-radius:4px;background:#FFFDF8}
+html body .tk-card .measure .btn{min-height:42px;padding:6px 22px;border:0;border-radius:0;background:url(/brand/label_title.webp) center / 100% 100% no-repeat;box-shadow:none;
+  filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.14));font:600 13.5px/1.2 "Noto Serif KR",serif;color:#6B625B}
 .tk-done-links{display:flex;gap:18px;margin:14px 0 0;font-size:14px}
 .tk-done-links a{color:var(--tk-ink);text-decoration:underline;text-underline-offset:4px}
 

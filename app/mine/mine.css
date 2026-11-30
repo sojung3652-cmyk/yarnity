@@ -231,3 +231,8 @@ html body :is(.bk-pop-tag,.bk-pop-tag.is-going){padding:0;border-radius:0;backgr
   html body .bk-pop-btns .cloth-face{min-height:46px}
   html body :is(.bk-pop-btns,.my-hook-btns) .dpatch{min-height:44px}
 }
+/* the finished picture, first in a book's popup (Kim, 11/30): it comes in softly over the cover */
+.bk-shot.is-in{animation:bk-shot-in .25s ease-out backwards}
+@keyframes bk-shot-in{from{opacity:0}}
+.bk-making{align-self:center;font-size:12.5px;color:#7A7068;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.bk-shot.is-in{animation:none}}

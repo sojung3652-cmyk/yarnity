@@ -1,0 +1,16 @@
+/* 삭제하기's popup (DeleteAsk): cream paper, the words centred, two plain ivory labels; 삭제하기 in red everywhere */
+.del-dim{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:24px;background:rgba(59,42,35,.34)}
+.del-sheet{width:min(360px,100%);box-sizing:border-box;padding:28px 26px 24px;border-radius:6px;background:#FBF7F0;text-align:center;
+  box-shadow:0 0 0 1px rgba(141,131,122,.18),-12px 18px 36px -16px rgba(49,35,26,.45);animation:del-in .16s ease backwards}
+@keyframes del-in{from{opacity:0;transform:translateY(6px)}}
+.del-sheet h2{margin:0;font:700 17px/1.45 "Noto Serif KR",serif;color:#6B625B;word-break:keep-all;overflow-wrap:anywhere}
+.del-sheet p{margin:8px 0 0;font:400 13.5px/1.6 "Noto Serif KR",serif;color:#7A7068;word-break:keep-all}
+.del-foot{display:flex;gap:12px;margin-top:22px}
+.del-foot button{flex:1;min-height:44px;padding:6px 14px;border:0;background:url(/brand/label_title.webp) center / 100% 100% no-repeat;
+  filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.14));font:600 14px/1.2 "Noto Serif KR",serif;color:#6B625B;cursor:pointer}
+.del-foot button:focus-visible{outline:2px solid #C6A057;outline-offset:2px}
+/* the word itself, in every menu and list */
+html body button:is(.is-del,.del-word){color:#BF3B33;font-weight:700}
+html body .mine-link.del-word{font-size:14.5px}
+html body button.del-word:disabled{color:#C3B6AE;font-weight:500}
+@media (prefers-reduced-motion:reduce){.del-sheet{animation:none}}
