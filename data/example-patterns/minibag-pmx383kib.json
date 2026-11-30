@@ -1,0 +1,67 @@
+{
+  "id": "pmx383kib",
+  "name": "플러피 토트백",
+  "item": "minibag",
+  "yarnMode": "mm",
+  "yarnMm": 2.5,
+  "object": "bag",
+  "yarn": "",
+  "weight": "medium",
+  "hook": "6호",
+  "shape": "rect",
+  "a": 26,
+  "b": 9,
+  "h": 22,
+  "handle": "short",
+  "handleCm": 50,
+  "color": "#413828",
+  "materials": [
+    "울"
+  ],
+  "fuzzK": 6.4,
+  "moreColors": [
+    {
+      "held": true,
+      "hex": "#F3E9D2",
+      "name": "크림",
+      "yarnMm": 1,
+      "yarnMode": "mm",
+      "weight": "thin",
+      "fuzzK": 0.9,
+      "materials": [
+        "앙고라"
+      ],
+      "material": "앙고라",
+      "hairK": 2.9
+    }
+  ],
+  "hookMm": 3.5,
+  "handleCount": 1,
+  "topA": null,
+  "flapCm": null,
+  "closure": "open",
+  "gusset": "box",
+  "extras": {
+    "items": [
+      {
+        "pic": "f-rose-bow",
+        "at": [
+          0,
+          0.83,
+          5
+        ]
+      }
+    ]
+  },
+  "itemPicked": true,
+  "handleWcm": 3.5,
+  "edgeSc": true,
+  "hairK": 1.5,
+  "cover": "b_09",
+  "measuredH": null,
+  "current": 0,
+  "created": 1796040429203,
+  "updatedAt": 1796040429203,
+  "status": "knitting",
+  "measuredW": null
+}
