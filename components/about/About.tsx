@@ -1,5 +1,6 @@
 "use client";
-// About (Kim): the film, then 주요 기능 as a short plain list - no slogans, no buttons on it (Kim, 11/30) - and the way in.
+// About (Kim): the film, what Yarnity does told in plain sentences, 주요 기능 under them in one line of plain words - no
+// slogans, no buttons on it (Kim, 11/30) - and the way in.
 // /new is opened as the NavBar's New Pattern opens it (the book rises over this page and sinks back to it).
 import Link from "next/link";
 import type { MouseEvent } from "react";
@@ -11,14 +12,7 @@ import { YARNS } from "@/src/data/dictionary/yarns";
 import { AboutFilm } from "./AboutFilm";
 import "./about.css";
 
-const FEATURES: [string, string][] = [
-  ["도안 만들기", "코 수 자동 계산 · 기호 도안 · 3D"],
-  ["도안 올리기", "가지고 있는 PDF · 사진 도안 가져오기"],
-  ["나의 도안집", "도안 보관 · 뜨는 중 / 완성 관리"],
-  ["뜨개 사전", `용어 ${TERMS.length} · 상식 ${KNOWHOW.length} · 실 ${YARNS.length} · FAQ ${TROUBLES.length}`],
-  ["Yarni와 상의", "막히는 단계를 AI 뜨개친구에게 질문"],
-  ["단 카운터", "지금 뜨는 단 기록"],
-];
+const FEATURES = ["도안 만들기", "도안 올리기", "나의 도안집", "뜨개 사전", "Yarni와 상의", "단 카운터"];
 
 export function About() {
   const book = useBook();
@@ -28,11 +22,14 @@ export function About() {
     <main className="ab" id="view-about">
       <h1 className="ab-eye" lang="en">About Yarnity</h1>
       <AboutFilm paused={book.floating} />
+      <div className="ab-text">
+        <p>Yarnity는 뜨개 도안을 만들고 관리하는 도안 스튜디오입니다. 실과 바늘, 완성 크기를 정하면 게이지를 바탕으로 코 수와 단 수를 계산하여 단별 설명과 기호 도안을 작성하고, 완성될 모습을 3D로 보여 줍니다.</p>
+        <p>이미 가지고 있는 도안은 PDF나 사진으로 올려 나의 도안집에 보관합니다. 직접 만든 도안과 가져온 도안을 한곳에서 관리하며, 뜨는 중인 작품과 완성한 작품을 구분합니다. 뜨는 동안에는 단 카운터가 지금 뜨는 단을 기록합니다.</p>
+        <p>뜨개 사전에는 용어 {TERMS.length}개와 뜨개 상식 {KNOWHOW.length}편, 실 {YARNS.length}종, 자주 묻는 질문 {TROUBLES.length}개가 정리되어 있습니다. 작업 중에 막히는 단계는 AI 뜨개친구 Yarni에게 질문할 수 있습니다.</p>
+      </div>
       <section className="ab-feat" aria-labelledby="abFeat">
         <h2 className="ab-h2" id="abFeat">주요 기능</h2>
-        <dl className="ab-list">
-          {FEATURES.map(([name, what]) => <div key={name}><dt>{name}</dt><dd>{what}</dd></div>)}
-        </dl>
+        <ul className="ab-list">{FEATURES.map(f => <li key={f}>{f}</li>)}</ul>
       </section>
       <p className="ab-cta">
         {/* the desk's own start button (globals.css .hero-start), set in the page instead of on the desk */}
