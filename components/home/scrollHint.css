@@ -1,0 +1,10 @@
+/* the home's small arrow down to About (ScrollHint): warm grey, a slow 4px nod, no plate or ring */
+.sc-hint{position:absolute;left:50%;z-index:6;display:grid;place-items:center;width:48px;height:44px;margin-left:-24px;padding:0;border:0;background:none;color:#A79C95;cursor:pointer;
+  transition:opacity .3s ease;-webkit-tap-highlight-color:transparent}
+.sc-hint svg{width:24px;height:24px;animation:sc-hint 2s ease-in-out infinite}
+@media (hover:hover){.sc-hint:hover{color:#7A7068}}
+.sc-hint:focus-visible{outline:2px solid #C6A057;outline-offset:-6px}
+.sc-hint.is-gone{opacity:0;pointer-events:none}
+.sc-hint.is-gone svg{animation:none}
+@keyframes sc-hint{0%,100%{transform:translateY(-2px)}50%{transform:translateY(2px)}}
+@media (prefers-reduced-motion:reduce){.sc-hint svg{animation:none}}

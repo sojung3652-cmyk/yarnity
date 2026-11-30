@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { checkExample, copyOf, exampleFileName, EXAMPLE_ID, exampleJson, readExample, toExample } from "@/lib/examples";
+import { checkExample, copyOf, exampleFileName, EXAMPLE_ID, exampleJson, knittingOf, readExample, toExample } from "@/lib/examples";
 import { examplesIn, loadExamples } from "@/lib/examplesServer";
 import { plan, withHandleStyle } from "@/lib/pattern";
 import { DEFAULT_DRAFT, type Project } from "@/lib/types";
@@ -35,11 +35,23 @@ describe("예시 도안으로 내보내기", () => {
 
 describe("내 도안으로 복사", () => {
   it("is a work of its own, not started", () => {
-    const ex = readExample("strawberry-bag", toExample(work)), c = copyOf(ex.work, 5000);
+    const ex = readExample("strawberry-bag", toExample(work)), c = copyOf(ex.work, ex.id, 5000);
     expect(ex.work.id).toBe("ex-strawberry-bag");
     expect(c.id).toBe("p" + (5000).toString(36));
     expect([c.name, c.current, c.status, c.created, c.updatedAt]).toEqual(["딸기 가방", 0, "knitting", 5000, 5000]);
+    expect(c.fromExample).toBe("strawberry-bag"); expect(toExample(c).fromExample).toBeUndefined();
     c.moreColors![0].name = "x"; expect(ex.work.moreColors![0].name).toBe("흰색");
+  });
+});
+
+describe("뜨기 시작", () => {
+  const ex = readExample("strawberry-bag", toExample(work)), c = copyOf(ex.work, ex.id, 5000);
+  it("goes on with the copy that is not finished, and no other work", () => {
+    expect(knittingOf([work], "strawberry-bag")).toBeNull();
+    expect(knittingOf([work, { ...c, id: "new" }, c], "strawberry-bag")?.id).toBe("new");
+    expect(knittingOf([{ ...c, status: "paused" }], "strawberry-bag")?.id).toBe(c.id);
+    expect(knittingOf([{ ...c, status: "done" }], "strawberry-bag")).toBeNull();
+    expect(knittingOf([c], "cream-bag")).toBeNull();
   });
 });
 

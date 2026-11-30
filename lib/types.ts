@@ -216,6 +216,8 @@ export interface YarnColor { hex?: string; name?: string; no?: string; lot?: str
 export interface Project extends Draft {
   id: string;
   measuredH: number | null;
+  /** copied from an 예시 도안 (lib/examples): its id, so 뜨기 시작 there goes on with this work */
+  fromExample?: string;
   /** 뜨는 중 / 중단 / 완성; when it was paused; when it last changed (knitting progress included) */
   status?: "knitting" | "paused" | "done";
   pausedAt?: number | null;

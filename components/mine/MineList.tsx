@@ -368,7 +368,7 @@ export function MineList({ query, onNew, onImport, examples = NONE }: { query?: 
           </div>
         )) : shownEx.length ? null : <p className="mine-none">찾는 작품이 없습니다</p>}
       </div>
-      <ExampleShelf list={shownEx} cols={cols} onCopy={e => { const c = copyOf(e.work); addProject(c); setQ(""); setOpen(c.id); }} />
+      <ExampleShelf list={shownEx} cols={cols} onCopy={e => { const c = copyOf(e.work, e.id); addProject(c); setQ(""); setOpen(c.id); }} />
       {openP && <Detail p={openP} onClose={() => setOpen(null)} act={act(openP)} photos={photoN[openP.id]} />}
       {photoFor && <PhotoLog projectId={photoFor} name={projects.find(x => x.id === photoFor)?.name ?? ""} onClose={() => setPhotoFor(null)} onChange={loadPhotos} />}
       {undo && (

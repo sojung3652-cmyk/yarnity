@@ -33,7 +33,7 @@ export function Nav() {
   const mine = path === "/my" || path.startsWith("/my/") || path === "/mine" || path === "/library", gloss = path === "/glossary" || path.startsWith("/glossary/");
   const items: { label: string; on: boolean; go: () => void }[] = [
     // Home · My Page · Glossary · New Pattern · About (Kim)
-    { label: "Home", on: atHome, go: () => router.push("/") },
+    { label: "Home", on: atHome, go: () => { document.querySelector(".oh")?.scrollTo({ top: 0, behavior: "smooth" }); router.push("/"); } }, // (scrolled down to About: back up)
     { label: "My Page", on: mine, go: () => router.push("/my") },
     { label: "Handbook", on: gloss, go: () => router.push("/glossary") },
     { label: "New Pattern", on: false, go: book.newPattern },

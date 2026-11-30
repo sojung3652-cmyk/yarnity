@@ -17,6 +17,8 @@
 /* kept (Kim): the risen medallion and logo stay as the home's own, glinting; taps go through to the home, and the
    sheets the home opens (AI, ...) come over it */
 .pho.is-kept{pointer-events:none;z-index:5}
+/* the page scrolls under it now (About, Kim 11/30): it belongs to the page and scrolls with it (its height is held, PhoneOpening) */
+.pho.is-kept{position:absolute;inset:0 0 auto 0}
 .pho.is-kept .pho-stage{transition:none}
 /* the home's own (mode "home"): only the medallion and logo, fading in as the home's blocks arrive */
 .pho.is-home{background:transparent;opacity:0;transition:opacity .42s cubic-bezier(.22,.61,.36,1) .08s}

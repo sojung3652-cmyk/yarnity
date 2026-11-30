@@ -16,7 +16,7 @@ export const EXAMPLE_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
  *  public), are left out. 내 게이지 (mySt10 / myRows10) stays: the pattern is worked out from it. */
 export function toExample(p: Project): Project {
   const e = JSON.parse(JSON.stringify(p)) as Project;
-  for (const k of ["memo", "shop", "lot", "editOf", "tryMat", "pausedAt", "coverAuto"] as const) delete e[k];
+  for (const k of ["memo", "shop", "lot", "editOf", "tryMat", "pausedAt", "coverAuto", "fromExample"] as const) delete e[k];
   e.moreColors?.forEach(c => { delete c.lot; });
   return { ...e, current: 0, measuredH: null, measuredW: null, status: "knitting", updatedAt: e.updatedAt ?? e.created };
 }
@@ -48,8 +48,11 @@ export const readExample = (id: string, raw: Project, photo?: string): Example =
   return { id, work: { ...w, id: "ex-" + id, item: itemIdOf(w) }, ...(photo ? { photo } : {}) };
 };
 
-/** 내 도안으로 복사: a work of the reader's own, not started */
-export const copyOf = (w: Project, now = Date.now()): Project => ({
+/** 내 도안으로 복사 · 뜨기 시작: a work of the reader's own, not started; `from`: the example's id */
+export const copyOf = (w: Project, from: string, now = Date.now()): Project => ({
   ...(JSON.parse(JSON.stringify(w)) as Project), id: "p" + now.toString(36), current: 0, measuredH: null, measuredW: null,
-  status: "knitting", pausedAt: null, created: now, updatedAt: now,
+  status: "knitting", pausedAt: null, created: now, updatedAt: now, fromExample: from,
 });
+
+/** the reader's own copy of an example that is not finished yet (the newest) - 뜨기 시작 goes on with it */
+export const knittingOf = (projects: Project[], id: string): Project | null => projects.find(p => p.fromExample === id && p.status !== "done") ?? null;

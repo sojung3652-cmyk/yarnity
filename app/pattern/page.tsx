@@ -7,7 +7,8 @@ import { MobilePatternScreen } from "@/components/mobile/MobilePatternScreen";
 // numbered sections (01 바닥, 02 몸통...) as a ruled table, with notes in the margin where to measure.
 // The buttons (고치기 / 인쇄 / 뜨기 시작) sit above the sheet; printing shows the sheet alone (pattern.css).
 import { useRouter } from "next/navigation";
-import { copyOf, type Example } from "@/lib/examples";
+import type { Example } from "@/lib/examples";
+import { useExample } from "@/components/mine/useExample";
 import { DiaryIcon, StitchButton } from "@/components/diary/Diary";
 import { ClothLabel } from "@/components/newbook/ClothLabel";
 import { Fragment, useEffect, useState } from "react";
@@ -51,9 +52,9 @@ export default function PatternPage() {
 const STYLE_KEY = "iyarn.notation";
 // 단 목록 | 단계 카드 (Kim): which of the two the rows are shown as - kept on this device, the same key the knitting screen uses
 const VIEW_KEY = "iyarn.steps";
-/** `example`: an 예시 도안 (/example/<id>), read-only - 인쇄, 3D and 내 도안으로 복사 (then it is the reader's own work) */
+/** `example`: an 예시 도안 (/example/<id>), read-only - 인쇄, 3D, 내 도안으로 복사 and 뜨기 시작 (a copy is knitted: useExample) */
 export function PatternScreen({ example }: { example?: Example } = {}) {
-  const { ready, active, addProject } = useApp(), p = example?.work ?? active;
+  const { ready, active } = useApp(), p = example?.work ?? active, ex = useExample(example);
   const book = useBook();
   const router = useRouter();
   useEffect(() => { if (ready && !p) router.replace("/new"); }, [ready, p, router]);
@@ -112,9 +113,10 @@ export function PatternScreen({ example }: { example?: Example } = {}) {
           {!example && <StitchButton icon={DiaryIcon.pen} patch="/brand/btn_edit.webp" label="고치기" onClick={() => { startEdit3d(); book.editHere(p.id); }} />}
           <StitchButton icon={DiaryIcon.print} patch="/brand/btn_print.webp" label="인쇄" onClick={() => window.print()} />
           <YarnPreviewButton source={p} plan={pp} look="ps" onEdit={example ? undefined : () => { startEdit3d(); book.editHere(p.id); }} />
+          {example && <button type="button" className="ps-label" onClick={() => { ex.copy(); router.push("/pattern"); }}><span>내 도안으로 복사</span></button>}
           {/* 이어서 뜨기 on the site's linen label (Kim) */}
           <span id="startBtn" className="ps-start">{example
-            ? <ClothLabel side="next" type="button" onClick={() => { addProject(copyOf(p)); router.push("/pattern"); }}>내 도안으로 복사</ClothLabel>
+            ? <ClothLabel side="next" type="button" onClick={ex.start}>{ex.startText}</ClothLabel>
             : <ClothLabel side="next" href="/track">{p.current > 0 ? (p.current >= pp.rows.length ? "뜨기 기록 보기 →" : `이어서 뜨기 · ${pp.rows[p.current].label} →`) : "뜨기 시작 →"}</ClothLabel>}</span>
         </div>
       </div>

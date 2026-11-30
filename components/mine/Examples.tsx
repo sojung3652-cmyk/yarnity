@@ -1,7 +1,7 @@
 "use client";
 // 예시 도안 on 나의 도안집 (Kim; web only, not phones): a shelf of its own under the reader's books - not in the tabs'
 // counts, not picked by 선택 - with a small ivory cloth label on each cover (lower left: at the top it lay over the
-// name plate). A book opens a popup like a work's, read-only: 도안 보기 (/example/<id>), 3D로 보기, 내 도안으로 복사.
+// name plate). A book opens a popup like a work's, read-only: 도안 보기 (/example/<id>), 3D로 보기, 내 도안으로 복사, 뜨기 시작 (a copy is knitted: useExample).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookCover } from "@/components/BookCover";
 import { ClothPatch } from "@/components/diary/Diary";
@@ -10,6 +10,7 @@ import { ClothLabel } from "@/components/newbook/ClothLabel";
 import { ITEM, itemIdOf } from "@/lib/items";
 import { shownPlan } from "@/lib/knit";
 import type { Example } from "@/lib/examples";
+import { useExample } from "@/components/mine/useExample";
 import { useShot } from "@/lib/useShot";
 import { hookLabel, hookMmOf, yarnWeightText } from "@/lib/yarn";
 import { YarnPreviewButton } from "@/src/features/yarn3d/YarnPreviewButton";
@@ -55,7 +56,7 @@ export function ExampleShelf({ list, cols, onCopy }: { list: Example[]; cols: nu
 }
 
 function ExampleDetail({ e, rows, onClose, onCopy }: { e: Example; rows: number; onClose: () => void; onCopy: () => void }) {
-  const p = e.work, box = useRef<HTMLDivElement>(null), close = useRef(onClose);
+  const ex = useExample(e), p = e.work, box = useRef<HTMLDivElement>(null), close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null, body = document.body.style.overflow;
@@ -107,7 +108,8 @@ function ExampleDetail({ e, rows, onClose, onCopy }: { e: Example; rows: number;
         <div className="bk-pop-btns">
           <ClothPatch color="cream" href={`/example/${e.id}`}>도안 보기</ClothPatch>
           <YarnPreviewButton source={p} look="patch" />
-          <ClothLabel side="next" type="button" onClick={onCopy}>내 도안으로 복사</ClothLabel>
+          <ClothPatch color="cream" onClick={onCopy}>내 도안으로 복사</ClothPatch>
+          <ClothLabel side="next" type="button" onClick={ex.start}>{ex.startText}</ClothLabel>
         </div>
       </div>
     </div>

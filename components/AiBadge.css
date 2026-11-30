@@ -1,6 +1,6 @@
 /* AiBadge (Kim's spec, as given): a round linen badge, a thin gold ring inside its edge, the gold-thread star;
    the shadow to the lower left (light from the upper right) */
-.ai-badge{position:fixed;right:36px;bottom:34px;width:64px;height:64px;padding:0;border:0;border-radius:50%;cursor:pointer;z-index:60;
+.ai-badge{position:fixed;right:36px;bottom:34px;width:54px;height:54px;padding:0;border:0;border-radius:50%;cursor:pointer;z-index:60;
   background:
     radial-gradient(circle at 62% 32%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%,rgba(120,90,55,.08) 100%),
     url(/brand/ai_linen.jpg) center/140px;
@@ -42,7 +42,7 @@ body:has(.yw) .ai-badge{display:none}
 
 /* 단 카운터 (beside Yarni - Kim 11/29): Kim's embroidered patch (public/brand/counter_badge.webp: ivory linen, stitched
    edge, gold ring, tally marks in gold thread) as the whole button, as Yarni's is; 14px left of Yarni's on the web */
-.ct-badge{right:calc(36px + 64px + 14px);background:url(/brand/counter_badge.webp) center / 100% 100% no-repeat}
+.ct-badge{right:calc(36px + 54px + 12px);background:url(/brand/counter_badge.webp) center / 100% 100% no-repeat}
 /* a badge under the pointer comes to the front, so its name (Yarni에게 물어보기) is not hidden behind the other badge */
 .ai-badge:hover,.ai-badge:focus-visible{z-index:66}
 /* phones (Kim, 11/29: 우측 하단, 나의 도안집에서만): 52px at the lower right, just above the tab bar, on 나의 도안집 only

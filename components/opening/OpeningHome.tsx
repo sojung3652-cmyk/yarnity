@@ -5,7 +5,9 @@
 // At home the sentence raises the book onto 도안 만들기 step 1. A load or reload at / always plays the opening; coming
 // to / inside the site shows the home at once. Reduced motion: the home at once. A press anywhere (or Enter, Space,
 // Esc) while it plays goes to the home at once, by Start's own change (Kim).
-import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ScrollHint } from "@/components/home/ScrollHint";
 import { useBook } from "@/components/Book/BookProvider";
 import { makeOpeningHomeScene, OH_END, OH_SRC, type OHImages } from "./openingHomeScene";
 import { setHomeState } from "@/lib/homeState";
@@ -15,8 +17,11 @@ import "./openingHome.css";
 // the opening plays once per page load: the first showing of this screen; later ones (inside the site) are the home
 let playedThisLoad = false;
 
+// About under the home (Kim, 11/30: 웹도 한 번 그렇게), once the opening is over; the home's own box scrolls to it
+const AboutHome = dynamic(() => import("@/components/about/About").then(m => m.AboutHome), { ssr: false });
+
 export function OpeningHome() {
-  const book = useBook();
+  const book = useBook(), over = useSyncExternalStore(openingOver.subscribe, openingOver.get, () => false);
   const root = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), sv = useRef<HTMLCanvasElement>(null);
   const startBtn = useRef<HTMLButtonElement>(null);
   const [home, setHome] = useState(false), [instant, setInstant] = useState(false), [shown, setShown] = useState(false), [loaded, setLoaded] = useState(false), [narrow, setNarrow] = useState(false);
@@ -49,7 +54,8 @@ export function OpeningHome() {
       // the page held up for a moment: the effect goes on from where it was, nothing of it is skipped (Kim, 11/30)
       if (now - t0 < OH_END * 1000 && now - last > 50) t0 += now - last - 17;
       last = now;
-      const t = Math.max(0, (now - t0) / 1000); scene.frame(t);
+      const t = Math.max(0, (now - t0) / 1000);
+      if (r.scrollTop < r.clientHeight) scene.frame(t); // scrolled past it: nothing is drawn until it is back
       if (t >= OH_END && !done && !isHome) { done = true; setShown(true); bookSoon(250); }
       if (document.visibilityState === "visible") raf = requestAnimationFrame(tick);
     };
@@ -90,6 +96,7 @@ export function OpeningHome() {
 
   return (
     <div ref={root} className={"oh" + (home ? " home" : "") + (instant ? " instant" : "") + (narrow ? " narrow" : "")} id="view-home" onClick={() => { if (!home) ctl.current.now(); }}>
+      <div className="oh-first">
       <div className="oh-bgf" aria-hidden="true" />
       <canvas ref={sv} className="oh-sv" aria-hidden="true" />
       <div className="oh-veil" aria-hidden="true" />
@@ -98,6 +105,12 @@ export function OpeningHome() {
         {/* the opening: Start turns it into the home; at home the same words raise the book onto step 1 (Kim) */}
         <button ref={startBtn} type="button" className="oh-start" hidden={!shown && !home} onClick={e => { e.stopPropagation(); if (home) book.newPattern(); else ctl.current.now(); }}>Start making my own pattern book</button>
       </div>
+      {home && <ScrollHint box={() => root.current} to="wAbout" />}
+      </div>
+      {home && <section className="ab oh-about" id="wAbout" aria-labelledby="wAboutT">
+        <h2 className="ab-eye" id="wAboutT" lang="en">About Yarnity</h2>
+        {over && <AboutHome />}
+      </section>}
     </div>
   );
 }
