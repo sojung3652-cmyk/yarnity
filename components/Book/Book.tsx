@@ -2,11 +2,12 @@
 // The book. Uses the WebGL (React Three Fiber) book when the browser can render it, otherwise the
 // original CSS 3D book. The mode and the open/closed/wizard state come from BookProvider (root layout).
 import dynamic from "next/dynamic";
-import { Component, type ReactNode } from "react";
+import { Component, useState, useSyncExternalStore, type ReactNode } from "react";
 import "./Book.css";
 import { BookCSS } from "./BookCSS";
 import { useBook } from "./BookProvider";
 import { useMobile } from "@/components/mobile/useMobile";
+import { openingOver } from "@/lib/openingOver";
 
 // three.js touches window/WebGL at import time, so it is never server-rendered.
 const Book3D = dynamic(() => import("./three/Book3D"), { ssr: false, loading: () => null });
@@ -34,10 +35,14 @@ function Why() {
 
 export function Book() {
   const b = useBook(), m = useMobile();
+  // not while the opening plays (lib/openingOver) - unless the book is called; once there it stays
+  const over = useSyncExternalStore(openingOver.subscribe, openingOver.get, () => false);
+  const [begun, setBegun] = useState(false);
+  if (!begun && b.mode !== "pending" && (over || b.view !== "closed")) setBegun(true);
   const why = typeof location !== "undefined" && new URLSearchParams(location.search).get("book") === "why";
   // phones have no book (their own screens: components/mobile/MobileHomeScreen.tsx, MobileFlowWizard.tsx):
   // nothing here until the screen is known to be wide, so the three.js chunk is never even requested on a phone
-  if (b.mode === "pending" || m !== false) return null;
+  if (b.mode === "pending" || m !== false || !begun) return null;
   if (b.mode === "css") return <div className="book-css-slot">{why && <Why />}<BookCSS open={b.view === "home"} setOpen={v => (v ? b.open() : b.close())} /></div>;
   return (
     <Fallback onError={() => b.setMode("css")}>

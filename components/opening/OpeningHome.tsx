@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { useBook } from "@/components/Book/BookProvider";
 import { makeOpeningHomeScene, OH_END, OH_SRC, type OHImages } from "./openingHomeScene";
 import { setHomeState } from "@/lib/homeState";
+import { openingOver } from "@/lib/openingOver";
 import "./openingHome.css";
 
 // the opening plays once per page load: the first showing of this screen; later ones (inside the site) are the home
@@ -31,27 +32,32 @@ export function OpeningHome() {
     const first = firstRef.current;
     const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const r = root.current!, st = stage.current!, b = startBtn.current!;
-    let alive = true, raf = 0, t0 = 0, manual = false, manualT = 0, isHome = false, done = false;
+    let alive = true, raf = 0, t0 = 0, last = 0, over = 0, manual = false, manualT = 0, isHome = false, done = false;
     let scene: ReturnType<typeof makeOpeningHomeScene> | null = null;
     const img = {} as OHImages;
-    const load = (k: keyof typeof OH_SRC) => new Promise<void>(res => { const i = new Image(); i.onload = i.onerror = () => res(); i.src = OH_SRC[k]; img[k] = i; });
+    const load = (k: keyof typeof OH_SRC) => new Promise<void>(res => { const i = new Image(); i.onload = () => { i.decode().then(res, res); }; i.onerror = () => res(); i.src = OH_SRC[k]; img[k] = i; });
     const size = () => {
       if (!scene) return;
       const rc = r.getBoundingClientRect(), z = scene.size(rc.width, rc.height, window.devicePixelRatio || 1, 56); // 56: the NavBar over the home
       b.style.left = z.start.left + "px"; b.style.top = z.start.top + "px"; b.style.width = z.start.width + "px"; b.style.height = z.start.height + "px";
       st.style.transformOrigin = z.origin; r.style.setProperty("--home-t", z.homeT); setNarrow(z.narrow); // a class React keeps
     };
+    // the 3D book is made ready once nothing here moves any more (lib/openingOver)
+    const bookSoon = (ms: number) => { window.clearTimeout(over); over = window.setTimeout(openingOver.set, ms); };
     const tick = (now: number) => {
       if (!alive || manual || !scene) return;
-      const t = (now - t0) / 1000; scene.frame(t);
-      if (t >= OH_END && !done && !isHome) { done = true; setShown(true); }
+      // the page held up for a moment: the effect goes on from where it was, nothing of it is skipped (Kim, 11/30)
+      if (now - t0 < OH_END * 1000 && now - last > 50) t0 += now - last - 17;
+      last = now;
+      const t = Math.max(0, (now - t0) / 1000); scene.frame(t);
+      if (t >= OH_END && !done && !isHome) { done = true; setShown(true); bookSoon(250); }
       if (document.visibilityState === "visible") raf = requestAnimationFrame(tick);
     };
     // the canvas waits while the tab is hidden
     const vis = () => { if (document.visibilityState === "visible" && !manual && scene) { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); } };
     document.addEventListener("visibilitychange", vis);
     const goHome = (inst: boolean) => {
-      isHome = true; done = true; setInstant(inst); setHome(true); setHomeState({ home: true, instant: inst });
+      isHome = true; done = true; bookSoon(inst ? 250 : 1500); setInstant(inst); setHome(true); setHomeState({ home: true, instant: inst });
       if (inst) t0 = Math.min(t0, performance.now() - OH_END * 1000);
     };
     ctl.current = {
@@ -75,11 +81,11 @@ export function OpeningHome() {
         (window as unknown as { __ohSeek?: (t: number) => void }).__ohSeek = (t: number) => { manual = true; manualT = t; cancelAnimationFrame(raf); scene!.frame(t); };
       }
       const straightHome = !first || rm;
-      t0 = performance.now() - (straightHome ? OH_END * 1000 : 0);
+      t0 = performance.now() - (straightHome ? OH_END * 1000 : 0); last = performance.now();
       if (straightHome) goHome(true);
       raf = requestAnimationFrame(tick);
     });
-    return () => { alive = false; cancelAnimationFrame(raf); window.removeEventListener("keydown", key); ro.disconnect(); document.removeEventListener("visibilitychange", vis); setHomeState({ home: false, instant: false }); };
+    return () => { alive = false; window.clearTimeout(over); cancelAnimationFrame(raf); window.removeEventListener("keydown", key); ro.disconnect(); document.removeEventListener("visibilitychange", vis); setHomeState({ home: false, instant: false }); };
   }, []);
 
   return (

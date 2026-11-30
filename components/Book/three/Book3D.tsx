@@ -5,7 +5,7 @@
 // on the spread. Geometry: geometry.ts / meshes.ts. Materials: materials.ts. Cover art: ../coverArt.ts.
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { bookPause } from "@/src/features/yarn3d/pause";
 import { createPortal } from "react-dom";
 import * as THREE from "three";
@@ -760,6 +760,28 @@ function Scene({ want, shown, setShown, instant, onOpen, reduce, layer, web, ris
 // phone's GPU cannot take (a Pixel 10 Pro loses the context on load; /?book=why shows the record).
 const OFF = new Set(((typeof location !== "undefined" && new URLSearchParams(location.search).get("gl")) || "").split(",").flatMap(f => (f === "all" ? ["env", "contact", "shadow"] : f ? [f] : [])));
 
+/** The book's shaders put together before its first picture, in the driver's own thread where the browser can
+ *  (compileAsync): drawing with one not ready held the page until it was - 0.4-1.2s, measured (Kim, 11/30: 렉). */
+function Warm({ onDone }: { onDone: () => void }) {
+  const gl = useThree(s => s.gl), scene = useThree(s => s.scene), camera = useThree(s => s.camera);
+  useEffect(() => {
+    let live = true, t: ReturnType<typeof setTimeout> | undefined;
+    const end = () => { if (live) { live = false; clearTimeout(t); onDone(); } };
+    t = setTimeout(end, 4000); // never waited on for longer: drawn the usual way then
+    (async () => {
+      await gl.compileAsync(scene, camera);
+      // each one's first use asks the graphics card and waits for its answer: one a frame, while nothing is being
+      // drawn (between draws every answer waited for the draw before it, 20-130ms each)
+      for (const p of [...(gl.info.programs ?? [])] as unknown as { getUniforms(): unknown; getAttributes(): unknown }[]) {
+        if (!live) return;
+        p.getUniforms(); p.getAttributes(); await frames(1);
+      }
+    })().then(end, end);
+    return () => { live = false; clearTimeout(t); };
+  }, [gl, scene, camera, onDone]);
+  return null;
+}
+
 export default function Book3D({ onFail }: { onFail: (why?: string) => void }) {
   const b = useBook(), open = b.view === "home" || b.view === "wizard", phone = !!useMobile();
   // want: the spread the address asks for; shown: the one whose DOM is in the book (they differ during a turn)
@@ -771,6 +793,16 @@ export default function Book3D({ onFail }: { onFail: (why?: string) => void }) {
   const want = useMemo<Spread>(() => (page ? { view: "home", step: b.step, page } : { view: b.view, step: b.step, sheet: wizSheet }), [b.view, b.step, page, wizSheet]);
   const [shown, setShown] = useState<Spread>(want);
   const [ready, setReady] = useState(false);
+  // not drawn until its shaders are ready (Warm); then the first picture is asked for
+  const [warm, setWarm] = useState(false), onWarm = useCallback(() => setWarm(true), []), draw = useRef<(shadows: boolean) => void>(() => {});
+  // the first picture without the key light's shadow map, that a moment later: together, the shadow's own shader
+  // waited 0.2s behind the rest of the picture
+  useEffect(() => {
+    if (!warm) return;
+    let live = true;
+    (async () => { await frames(1); if (!live) return; draw.current(false); await frames(14); if (!live) return; draw.current(true); await frames(2); if (live) setReady(true); })();
+    return () => { live = false; };
+  }, [warm]);
   const [phoneGL] = useState(() => matchMedia("(max-width: 767.98px)").matches);
   const [gen, setGen] = useState(0);
   const reduceMotion = useReducedMotion();
@@ -800,13 +832,20 @@ export default function Book3D({ onFail }: { onFail: (why?: string) => void }) {
         // this when a click hits none of the objects with handlers (the book's meshes have one; the page
         // content is DOM above the canvas). The wizard's draft is saved on every change, so nothing is lost.
         onPointerMissed={() => { if (!page && (b.view === "home" || b.view === "wizard")) b.close(); }}
-        frameloop={paused ? "never" : "demand"}
+        frameloop={paused || !warm ? "never" : "demand"}
         shadows={OFF.has("shadow") ? false : { type: THREE.PCFShadowMap }}
         camera={{ fov: FOV, near: 20, far: 600, position: [0, 60, 80] }}
         // phones: no logarithmic depth (it writes depth per pixel, heavy for a phone's tile GPU) and the default
         // power preference. A Pixel 10 Pro (KakaoTalk, 2026-11) lost the context twice on load with them, after
         // which Chrome blocks WebGL for the site. Read once, when the context is made (useMobile is still null then).
-        gl={{ alpha: true, antialias: true, ...(phoneGL ? { powerPreference: "default" } : { powerPreference: "high-performance", logarithmicDepthBuffer: true }) }}
+        // the context is asked for first and used a moment later: the first question to a new one waits until it is
+        // there (0.15s, measured)
+        gl={async p => {
+          const o = { ...p, alpha: true, antialias: true, ...(phoneGL ? { powerPreference: "default" as const } : { powerPreference: "high-performance" as const, logarithmicDepthBuffer: true }) };
+          const context = (p.canvas as HTMLCanvasElement).getContext("webgl2", { alpha: true, depth: true, stencil: false, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: o.powerPreference, failIfMajorPerformanceCaveat: false });
+          if (context) await new Promise(res => setTimeout(res, 300));
+          return new THREE.WebGLRenderer({ ...o, ...(context ? { context } : {}) });
+        }}
         onCreated={({ gl, invalidate }) => {
           const t0 = performance.now(), info = () => {
             const c = gl.getContext(), d = c.getExtension("WEBGL_debug_renderer_info");
@@ -830,10 +869,12 @@ export default function Book3D({ onFail }: { onFail: (why?: string) => void }) {
             clearTimeout(lost); setGen(g => g + 1); invalidate();
             try { localStorage.setItem("book.fail", `${new Date().toISOString()}\nlost and restored ${((performance.now() - t0) / 1000).toFixed(1)}s after start; scene rebuilt\n${gpu}`); } catch {}
           });
-          requestAnimationFrame(() => setReady(true));
+          gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = false; // (R3F asked for one) from the first picture on (see warm above)
+          draw.current = on => { gl.shadowMap.autoUpdate = on; invalidate(); };
         }}
       >
         <Scene key={gen} want={want} shown={shown} setShown={setShown} instant={b.instant} onOpen={b.open} reduce={reduce} layer={layer} web={!phoneGL} rise={b.sinking ? "down" : b.floating ? "up" : null} />
+        {!warm && <Warm onDone={onWarm} />}
       </Canvas>
       {/* film grain over the book and the photo (not over any text: the page DOM and the hero copy sit above) */}
       <div className="book-grain" aria-hidden="true" />
