@@ -934,7 +934,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
   }
   function updateHolo(D: ItemData) { const a = holo!.userData.pos as THREE.BufferAttribute; for (let i = 0; i < D.P.length; i++) a.setXYZ(i, D.P[i].x, D.P[i].y, D.P[i].z); a.needsUpdate = true; }
 
-  let halos: THREE.Mesh[] = [], meshes: THREE.Mesh[] = [], fz: THREE.LineSegments | null = null, anim = 0, strapH = 0, strapEnds: THREE.Vector3[] = [];
+  let halos: THREE.Mesh[] = [], meshes: THREE.Mesh[] = [], fz: THREE.LineSegments | null = null, anim = 0, strapH = 0, wristX = -Infinity, strapEnds: THREE.Vector3[] = [];
   const yarnR = (D: ItemData) => {
     const R = pat.yarnMm / 2 / MM * st.thick * st.fill;
     // a big flat piece drawn every k-th stitch: its yarn stands for k strands
@@ -1209,7 +1209,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
       const m = new THREE.Mesh(g, mat); m.castShadow = true; group.add(m); meshes.push(m); geos.push(g);
     }
     if (over()) yield;
-    strapH = 0; strapEnds = [];
+    strapH = 0; wristX = -Infinity; strapEnds = [];
     addStand(D, R);
     { // the inside's shade (yarnMat): where the piece's middle, rim and bottom are
       const U = (mat.userData.inU ?? null) as { uIn: { value: THREE.Vector4 }; uInR: { value: THREE.Vector2 }; uInK: { value: THREE.Vector3 } } | null, top = D.C[D.C.length - 1];
@@ -1281,6 +1281,8 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
             return q.clone().addScaledVector(Nn, Math.cos(tw) * cr).addScaledVector(B, Math.sin(tw) * cr); });
           const g = buildYarn(pts, R * .95, { M, closed: true, color }), m = new THREE.Mesh(g, mat); m.castShadow = true; group.add(m); meshes.push(m); geos.push(g);
         }
+        // the loop is in view too (Kim, 11/30): how high it stands over the piece, how far it leans out to the right
+        const hi = boxOf(D).my; for (const q of sp) { strapH = Math.max(strapH, q.y + cr + R - hi); wristX = Math.max(wristX, q.x + cr + R); }
       } else {
       const arcs: [number, number, number][] = pat.strap === "long" ? [[0, .5, 0]] : [[.15, .35, 1], [.65, .85, 1]];
       for (const [a, b, lean] of arcs) {
@@ -2118,7 +2120,7 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     // the shape while it settles (its gold lines) is in view as well: it used to fill the page, cut off.
     // Later changes (a size dragged larger, a strap made longer) leave the camera where the reader has it,
     // so the piece is seen to grow (Kim) - unless it would leave the view or be lost in it
-    if (opts.fit) { strapH = 0; if (!framed || needsFit(IT.data)) fitAll(IT.data, viewDir()); }
+    if (opts.fit) { strapH = 0; wristX = -Infinity; if (!framed || needsFit(IT.data)) fitAll(IT.data, viewDir()); }
   }
   function fit() { const k = Math.max(1, (cam.aspect < .8 ? .95 : 1.45) / cam.aspect); cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target); ctl.update(); }
   // the prototype: 8 passes a frame for 150 frames (1200 passes). Past ~40k springs that took 150ms a frame
@@ -2152,10 +2154,11 @@ export function createYarnViewer(canvas: HTMLCanvasElement, first: YarnPattern, 
     D.P.forEach(q => { if (q.y > my) my = q.y; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); });
     return { my, x0, x1, z0, z1 };
   }
-  /** the piece's box as it is looked at: the cords' ends (끈 조이기) are in view too */
+  /** the piece's box as it is looked at: the cords' ends (끈 조이기) and a wrist loop are in view too */
   function viewBox(D: ItemData) {
     const b = boxOf(D);
     if (cordPad && pat.drawstring) { const one = pat.drawstring.cords === 1; if (wideX(b)) { b.x1 += cordPad; if (!one) b.x0 -= cordPad; } else { b.z1 += cordPad; if (!one) b.z0 -= cordPad; } }
+    if (pat.strap === "wrist") b.x1 = Math.max(b.x1, wristX);
     return b;
   }
   /** The camera along `dir`, as near as shows every corner of the piece's box (straps included) and the
