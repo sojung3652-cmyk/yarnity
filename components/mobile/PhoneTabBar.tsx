@@ -23,8 +23,8 @@ const ICONS = {
   pen: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5 9 19H5v-4Z" {...I} /><path d="M13.5 6.5 17.5 10.5" {...I} /></svg>,
   // a closed book with a ribbon
   handbook: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h11.5a.5.5 0 0 1 .5.5v14.5H7.5A1.5 1.5 0 0 1 6 18V4.5Z" {...I} /><path d="M6 18a1.5 1.5 0 0 1 1.5-1.5H18" {...I} /><path d="M14 4.5v5l-1.5-1-1.5 1v-5" {...I} /></svg>,
-  // Yarni, the bird of Kim's badge in a line
-  bird: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 9.1 5.6 8.2C6 6.1 7.6 4.8 9.5 4.8c2.1 0 3.6 1.3 4.1 3.2.3 1.1 1 1.8 2 2.4l5.2 3.5-1.2 2.1-3.1-1.1c-1.3 1.6-3.1 2.4-5.1 2.4-3.4 0-6-2.4-6-5.6 0-1.2.1-2.3.2-3.5" {...I} /><path d="M9.2 11.2c.6 2 2.4 2.9 4.9 1.6" {...I} /><path d="M8.8 8.2h.01" {...I} /></svg>,
+  // Yarni: one line and a wing (Kim, 12/1: 간소화)
+  bird: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 9.4 6.8 8.3A3.3 3.3 0 0 1 13.2 9c.4 1.5 1.2 2.3 2.5 2.9l4.6 2.2-3.5.7c-1 1.6-2.7 2.5-4.6 2.5a5.5 5.5 0 0 1-5.5-5.5c0-1.2 0-2.3.1-3.5" {...I} /><path d="M15.6 11.9c-2 .2-3.6 1.1-4.6 2.6" {...I} /></svg>,
 };
 
 export function PhoneTabBar() {
