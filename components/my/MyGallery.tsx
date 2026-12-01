@@ -150,7 +150,7 @@ export function MyGallery() {
   if (!ready) return null;
   return (
     <>
-      <MyHead title="갤러리" />
+      <MyHead title="갤러리" count={`${items.length}개`} />
       <input ref={file} type="file" accept="image/*" multiple hidden onChange={e => onFiles(e.target.files)} />
       <div className="my-split">
         <div className="my-split-list">

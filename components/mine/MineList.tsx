@@ -9,7 +9,7 @@ import Link from "next/link";
 import { startEdit3d } from "@/lib/edit3d";
 import { YarnPreviewButton } from "@/src/features/yarn3d/YarnPreviewButton";
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useApp, type Removed } from "@/components/AppProvider";
 import { useBook } from "@/components/Book/BookProvider";
 import { BookCover, GoldDefs, ProgressBar, tagOf, whereOf } from "@/components/BookCover";
@@ -175,7 +175,9 @@ function Detail({ p, onClose, act, photos }: { p: Project; onClose: () => void; 
 const NONE: Example[] = [];
 /** `onImport`: the new slot offers 만들기 · 가져오기 (Kim); `examples`: 예시 도안, a shelf of their own under 전체 - in no
  *  count, never picked */
-export function MineList({ query, onNew, onImport, examples = NONE }: { query?: string; onNew?: () => void; onImport?: () => void; examples?: Example[] } = {}) {
+export function MineList({ query, onNew, onImport, examples = NONE, head, top }: { query?: string; onNew?: () => void; onImport?: () => void; examples?: Example[];
+  /** My Page on wide screens: its head with the search in it, and what stands between the tabs and the shelves */
+  head?: (search: ReactNode) => ReactNode; top?: ReactNode } = {}) {
   const { ready, projects, setActive, updateProject, addProject, removeProjects, restoreProjects } = useApp();
   const router = useRouter(), book = useBook();
   const [ownQ, setQ] = useState(""), q = query ?? ownQ, [filter, setFilter] = useState<Filter>("all"), [sort, setSort] = useState<Sort>("recent");
@@ -263,16 +265,23 @@ export function MineList({ query, onNew, onImport, examples = NONE }: { query?: 
       <p>아직 도안이 없습니다 · 위의 &lsquo;새 도안&rsquo;으로 시작합니다</p>
     </section>
   );
+  const search = (
+    <label className="mine-find" htmlFor="mineSearch">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.4 10.4 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+      <span className="sr">작품 찾기</span>
+      <input id="mineSearch" className="mine-search" type="search" autoComplete="off" placeholder="찾기" value={q} onChange={e => setQ(e.target.value)} />
+    </label>
+  );
   return (
     <>
       <GoldDefs />
       {/* the title as on the glossary (Kim): My Patterns in script, the count on the right */}
-      <header className="mine-head">
+      {head ? head(search) : <header className="mine-head">
         {/* the My Patterns wordmark again (Kim), small: the glossary's title size */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <h1 className="mine-title"><span className="title-tag">나의 도안집</span></h1>
         <p className="mine-count">나의 도안집 · {counts.all}권</p>
-      </header>
+      </header>}
       <div className="mine-tools">
         {/* a small search box with a magnifier (Kim: the long underlined field was too big) */}
         <div className="mine-row">
@@ -301,18 +310,15 @@ export function MineList({ query, onNew, onImport, examples = NONE }: { query?: 
                   </ClothPatch>
                   <button type="button" className="mine-link" onClick={() => setPicking(true)}>선택</button>
                 </>}
-            {/* the small search box right after 고르기 (Kim): just 찾기 */}
-            <label className="mine-find" htmlFor="mineSearch">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.4 10.4 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-              <span className="sr">작품 찾기</span>
-              <input id="mineSearch" className="mine-search" type="search" autoComplete="off" placeholder="찾기" value={q} onChange={e => setQ(e.target.value)} />
-            </label>
+            {/* the small search box right after 고르기 (Kim): just 찾기 (wide screens: in the page's head) */}
+            {!head && search}
           </div>
         </div>
         {askMany && <DeleteAsk title={`고른 도안 ${picked.length}개를 삭제하시겠습니까?`}
           text={picked.some(id => imp.list.some(i => i.id === id)) ? "가져온 도안은 되돌릴 수 없습니다." : "삭제 후 6초 안에는 되돌릴 수 있습니다."}
           onCancel={() => setAskMany(false)} onDelete={() => { delPicked(); setPicked([]); setPicking(false); setAskMany(false); }} />}
       </div>
+      {top && filter === "all" && !q.trim() && <div className="my-hook-in-shelf">{top}</div>}
       <div ref={shelvesRef} className="bk-shelves" style={{ "--cols": cols } as React.CSSProperties}>
         {shelves.length ? shelves.map((row, i) => (
           <div key={i} className="bk-row">

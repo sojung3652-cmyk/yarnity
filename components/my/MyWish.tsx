@@ -217,7 +217,7 @@ export function MyWish() {
   );
   return (
     <>
-      <MyHead title="위시 보관함">{buttons}</MyHead>
+      <MyHead title="위시 보관함" count={`${counts.all}개`}>{buttons}</MyHead>
       <div className="mine my-shelf my-wish-shelf">
         <div className="mine-tools">
           <div className="mine-row">

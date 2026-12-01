@@ -11,6 +11,8 @@
 .dict .my-head{margin-bottom:30px}
 .dict-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 34px}
 .dict-filters-sep{width:1px;height:18px;margin:0 6px;background:rgba(141,131,122,.45)}
+/* (the count as the word itself; small on wide screens, myPage.css) */
+.dict-chip small{font:inherit}
 /* the filters as cloth labels (Kim): the ivory cloth patch of the buttons, the chosen one on the pink cloth */
 .dict-chip,.dict.my .gl-wide .gl-dict-tabs .gl-tab.gl-patch{min-height:0;height:auto;padding:0 6px;border-style:solid;border-width:10px;border-radius:0;
   border-image-source:url(/mobile/diary/patch_cream.webp);border-image-slice:62 fill;border-image-repeat:stretch;background:none;
@@ -251,24 +253,3 @@
 /* phones (Kim: 앱에서 실 도감이 겹친다): the yarn's page in one column - the photo, 실의 성격 and its tags, then the
    reading; the photo-row rule above kept two columns down to the narrowest screens */
 @media (max-width:767.98px){html body .dict-yarn-cols.has-photo{grid-template-columns:minmax(0,1fr);gap:0}html body .dict-yarn-photo{width:min(180px,60%)}html body .my-memo.my-memo-pop.dict-pop.is-yarn{padding:44px 22px 36px}}
-
-/* 용어집's head (Kim, 12/1, wide screens): the name and how many, the search at the right, a thin line; under it the
-   categories as plain words, the chosen one underlined. The list and the term under them as they were. */
-@media (min-width:768px){
-  .my-right:has(.gl-dict-head)>.my-head{display:none}
-  .gl-dict-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 28px;margin:30px 0 0;padding:0 0 20px;border-bottom:1px solid #E5DACF}
-  .gl-dict-head h1{display:flex;align-items:baseline;gap:10px;margin:0;font:600 25px/1.25 "Noto Serif KR",serif;color:#6B625B;white-space:nowrap}
-  .gl-dict-head h1 small{font:400 12.5px/1 "Noto Serif KR",serif;color:#998E89}
-  .dict.my .gl-dict-head .gl-search{flex:0 1 330px;height:36px;padding:0 13px;border:0;border-radius:4px;background:#FBF7EF;box-shadow:inset 0 0 0 1px #E5DACF}
-  .dict.my .gl-dict-head .gl-search:focus-within{box-shadow:inset 0 0 0 1px #A29A93}
-  .dict.my .gl-dict-head .gl-search input{font-size:12.5px}
-  .dict .gl-dict-tabs{margin:0 0 30px;border-bottom:1px solid #E5DACF}
-  .dict .gl-dict-tabs .gl-tabs{gap:0 21px}
-  .dict.my .gl-wide .gl-dict-tabs .gl-tab.gl-patch,.dict.my .gl-wide .gl-dict-tabs .gl-tab.gl-patch[aria-selected="true"]{align-items:baseline;gap:4px;margin:0 0 -1px;padding:15px 0 12px;border:0;border-image:none;border-bottom:1.5px solid transparent;background:none;filter:none;transform:none;
-    font-size:12.5px;font-weight:400;color:#7A7068;white-space:nowrap}
-  .dict.my .gl-wide .gl-dict-tabs .gl-tab.gl-patch:hover{transform:none;color:#6B625B}
-  .dict.my .gl-wide .gl-dict-tabs .gl-tab.gl-patch[aria-selected="true"]{border-bottom-color:#B98F92;font-weight:700;color:#6B625B}
-  .dict.my .gl-wide .gl-dict-tabs .gl-tab small{font-size:10.5px;color:#998E89}
-}
-/* (the search moved up: the list begins where it was) */
-@media (min-width:768px){.dict .gl-cols.is-dict .gl-section:first-child{margin-top:0;padding-top:4px}}

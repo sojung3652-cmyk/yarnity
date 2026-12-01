@@ -75,7 +75,7 @@ function Filters<T extends string>({ groups, value, onPick, label, names }: { gr
         <Fragment key={gi}>
           {gi > 0 && <span className="dict-filters-sep" aria-hidden="true" />}
           {names?.[gi] && <span className="dict-filters-name">{names[gi]}</span>}
-          {g.map(f => <button key={f.id} type="button" className={"dict-chip" + (value === f.id ? " is-on" : "")} aria-pressed={value === f.id} onClick={() => onPick(f.id)}>{f.label}{f.n !== undefined ? ` ${f.n}` : ""}</button>)}
+          {g.map(f => <button key={f.id} type="button" className={"dict-chip" + (value === f.id ? " is-on" : "")} aria-pressed={value === f.id} onClick={() => onPick(f.id)}>{f.label}{f.n !== undefined && <> <small>{f.n}</small></>}</button>)}
         </Fragment>
       ))}
     </div>
@@ -121,7 +121,7 @@ export function KnowhowScreen() {
   const next = cur ? (cur.next ? KNOWHOW.find(k => k.id === cur.next) : list[list.indexOf(cur) + 1]) ?? null : null;
   return (
     <>
-      <MyHead title="뜨개 상식" />
+      <MyHead title="뜨개 상식" count={`${KNOWHOW.length}편`} />
       <Filters label="주제" groups={[chips]} value={topic} onPick={t => { setTopic(t); setSel(null); }} />
       <div className="dict-know">
         <ol className="dict-toc">
@@ -189,7 +189,7 @@ export function YarnsScreen() {
   const shown = YARNS.filter(y => f === "all" ? true : f === "ss" ? y.seasons.some(s => SS.includes(s)) : f === "aw" ? y.seasons.some(s => AW.includes(s)) : y.group === f);
   return (
     <>
-      <MyHead title="실 도감" />
+      <MyHead title="실 도감" count={`${YARNS.length}종`} />
       <Filters label="거르기" value={f} onPick={setF} groups={[
         [{ id: "all", label: "전체", n: YARNS.length }, ...YARN_GROUPS.map(g => ({ id: g.id as YarnFilter, label: g.label }))],
         [{ id: "ss", label: "봄 · 여름" }, { id: "aw", label: "가을 · 겨울" }],
@@ -253,14 +253,18 @@ export function TroubleScreen() {
   const norm = (x: string) => x.replace(/s+/g, "").toLowerCase();
   const shown = TROUBLES.filter(t => (f === "all" || crafted(t.craft, f)) && (!q.trim() || norm([t.title, t.cause, t.why ?? "", ...(t.fixes ?? []), ...(t.related ?? []).map(id => termById(id)?.name ?? "")].join(" ")).includes(norm(q))));
   const ask = useAskYarni();
+  // the search: at the head's right, as the 용어집's (phones: where it was, over the questions)
+  const phone = !!usePhone(), find = (
+    <label className="dict-find is-faq"><span className="sr">질문 찾기</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+      <input type="search" value={q} placeholder="질문 찾기" onChange={e => setQ(e.target.value)} />
+    </label>
+  );
   return (
     <>
-      <MyHead title="FAQ" />
+      <MyHead title="FAQ" count={`${TROUBLES.length}개`}>{!phone && find}</MyHead>
       <Filters label="거르기" value={f} onPick={setF} groups={[[{ id: "all", label: "전체", n: TROUBLES.length }, { id: "crochet", label: "코바늘" }, { id: "knit", label: "대바늘" }]]} />
-      <label className="dict-find is-faq"><span className="sr">질문 찾기</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-        <input type="search" value={q} placeholder="질문 찾기" onChange={e => setQ(e.target.value)} />
-      </label>
+      {phone && find}
       {shown.length === 0 && <p className="dict-none">&lsquo;{q.trim()}&rsquo;에 맞는 질문이 없습니다. Yarni에게 물어보십시오.</p>}
       <ul className="dict-faq">
         {shown.map(t => (
@@ -370,7 +374,7 @@ export function TablesScreen() {
   const open = TABLES.find(t => t.id === id) ?? TABLES[0];
   return (
     <>
-      <MyHead title="기타" />
+      <MyHead title="기타" count={`${TABLES.length}개`} />
       <div className="dict-tabrow" role="tablist" aria-label="표 고르기">
         {TABLES.map(t => (
           <button key={t.id} type="button" role="tab" aria-selected={t.id === open.id} className={"dict-tablabel" + (t.id === open.id ? " is-on" : "")} onClick={() => setId(t.id)}><span>{t.title}</span></button>

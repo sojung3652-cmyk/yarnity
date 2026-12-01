@@ -5,10 +5,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useBook } from "@/components/Book/BookProvider";
-import { TERMS } from "@/lib/glossary";
-import { KNOWHOW } from "@/src/data/dictionary/knowhow";
-import { TROUBLES } from "@/src/data/dictionary/trouble";
-import { YARNS } from "@/src/data/dictionary/yarns";
 import { AboutFilm } from "./AboutFilm";
 import "./about.css";
 
@@ -52,7 +48,10 @@ function AboutBody({ film }: { film: React.ReactNode }) {
       <div className="ab-text">
         <p>Yarnity는 뜨개 도안을 만들고 관리하는 도안 스튜디오입니다. 실과 바늘, 완성 크기를 정하면 게이지를 바탕으로 코 수와 단 수를 계산하여 단별 설명과 기호 도안을 작성하고, 완성될 모습을 3D로 보여 줍니다.</p>
         <p>이미 가지고 있는 도안은 PDF나 사진으로 올려 나의 도안집에 보관합니다. 직접 만든 도안과 가져온 도안을 한곳에서 관리하며, 뜨는 중인 작품과 완성한 작품을 구분합니다. 뜨는 동안에는 단 카운터가 지금 뜨는 단을 기록합니다.</p>
-        <p>뜨개 사전에는 용어 {TERMS.length}개와 뜨개 상식 {KNOWHOW.length}편, 실 {YARNS.length}종, 자주 묻는 질문 {TROUBLES.length}개가 정리되어 있습니다. 작업 중에 막히는 단계는 AI 뜨개친구 Yarni에게 질문할 수 있습니다.</p>
+        {/* no counts (Kim, 12/1: they go on growing) */}
+        <p>뜨개 사전에는 뜨개 용어와 상식, 실의 종류, 자주 묻는 질문이 정리되어 있습니다.</p>
+        {/* Yarni the bird (Kim, 12/1) */}
+        <p>야니(Yarni)는 당신의 뜨개친구가 되어 줄, 반짝이는 실을 좋아하는 새입니다. 마음에 드는 실을 하나둘 물어다 모으던 야니는, 그 실이 바늘 끝에서 한 코씩 작품이 되는 모습을 보고 뜨개 곁에 머물게 되었습니다. 지금은 Yarnity의 AI 뜨개친구로서, 실과 바늘을 고를 때나 뜨다가 막힐 때 함께 답을 찾습니다.</p>
       </div>
       <section className="ab-feat" aria-labelledby="abFeat">
         <h2 className="ab-h2" id="abFeat">주요 기능</h2>
