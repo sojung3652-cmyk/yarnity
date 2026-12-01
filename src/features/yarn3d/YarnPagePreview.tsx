@@ -44,9 +44,8 @@ function PagePreview({ source, plan, fabric, caption, live, far, movable, bus }:
   useEffect(() => {
     if (!bus) return;
     const z = (e: Event) => viewer.current?.zoom((e as CustomEvent<number>).detail), h = () => { viewer.current?.home(); if (far) viewer.current?.zoom(far); };
-    const t = (e: Event) => viewer.current?.setTool((e as CustomEvent<"rotate" | "pan">).detail); // 옮기기 (three columns)
-    window.addEventListener("yc:zoom", z); window.addEventListener("yc:home", h); window.addEventListener("yc:tool", t);
-    return () => { window.removeEventListener("yc:zoom", z); window.removeEventListener("yc:home", h); window.removeEventListener("yc:tool", t); };
+    window.addEventListener("yc:zoom", z); window.addEventListener("yc:home", h);
+    return () => { window.removeEventListener("yc:zoom", z); window.removeEventListener("yc:home", h); };
   }, [bus, far]);
   const pattern = useMemo(() => { const p = toYarnPattern(source, plan); return p && fabric ? { ...p, focus: "fabric" as const } : p; }, [source, plan, fabric]);
   const box = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), viewer = useRef<YarnViewer | null>(null), shown = useRef<YarnPattern | null>(null);
