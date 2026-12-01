@@ -108,6 +108,7 @@ export function MyLayout({ children }: { children: ReactNode }) {
       <div className="my-bg" aria-hidden="true" />
       <div className="my-grid">
         <aside className="my-left">
+          <p className="my-over" lang="en">My Page</p>
           <Link href="/my/profile" className="my-me" aria-label="프로필 설정으로">
             <Avatar size={112} />
             <b className={prof.nickname ? "" : "is-empty"}>{prof.nickname || "닉네임 정하기"}</b>

@@ -455,3 +455,12 @@
 
 /* (Kim, 11/29: 배경 민자 테스트) My Page on phones on the plain ivory too, as the web's already is */
 @media (max-width:767.98px){html body:has(.my) .my-bg{display:none}}
+
+/* the page's name over the medallion (Kim, 12/1; My Page and the Handbook), small and apart; the menu as plain words, the
+   chosen one bolder. Wide screens only */
+.my-over{display:none}
+@media (min-width:1000px){
+  .my-over{display:block;margin:0 0 16px;font:500 11px/1 var(--font-cormorant),"Cormorant Garamond",Georgia,serif;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;text-align:center;color:#8B807B}
+  .my-left{margin-top:22px}
+}
+@media (min-width:768px){.my-mi>span{padding-left:0}.my-mi.is-on>span::before{display:none}}

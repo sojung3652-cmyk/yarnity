@@ -42,15 +42,15 @@ export function DictLayout({ children }: { children: ReactNode }) {
     <main className="my dict" id="view-dict">
       <div className="my-grid">
         <aside className="my-left dict-left">
+          <p className="my-over" lang="en">Handbook</p>
           {/* as My Page's avatar (Kim): the gold-thread spool and needle in the ivory lace oval (no name under it, Kim) */}
           <div className="my-me dict-me">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="dict-badge-img" src="/brand/dict_spool.webp" alt="뜨개 사전" width={112} height={147} />
           </div>
           <nav className="my-menu" aria-label="뜨개 사전">
-            {/* 용어집 first, right under the medallion (Kim), then the dictionary's own five */}
+            {/* 용어집 first, right under the medallion (Kim), with the others (12/1: 왜 따로 떨어져 있어) */}
             {item("/glossary/terms", "용어집", TERMS.length, onTerms)}
-            <hr className="dict-rule" />
             {DICT_MENU.map(it => item(it.href, it.label, it.n, path === it.href))}
           </nav>
         </aside>
