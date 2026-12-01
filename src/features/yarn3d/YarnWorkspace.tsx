@@ -20,7 +20,10 @@ import type { YarnInfo, YarnLook, YarnMaterial, YarnPattern, YarnRule, YarnViewe
 // (the structure view's step colours, as the engine draws them - kept here so the engine loads only with the 3D)
 const GUIDE_HEX = ["#B6944D", "#8FA68A", "#C0787E", "#6B5049"];
 import { bookPause } from "./pause";
+import { useWide } from "./useWide";
+import { WorkLeft, type WorkDesk } from "./WorkLeft";
 import "./yarn-work.css";
+import "./yarn-desk.css";
 
 export interface WorkExtra {
   title?: string; sub?: string;
@@ -49,7 +52,9 @@ export interface WorkExtra {
     /** what is not picked yet, shown in a short notice when the button is pressed */
     missing?: string;
     /** the bar over the column (Kim): the parts of the work - 실 설정, 모양 - to go between */
-    tabs?: { label: string; on: boolean; onClick: () => void }[] };
+    tabs?: { label: string; on: boolean; onClick: () => void }[];
+    /** wide screens (Kim, 12/1): what the left column, the sizes on the stage and the foot say */
+    desk?: WorkDesk };
   /** 단추 / 라벨 dragged on the 3D and let go: where (Kim: moved freely) */
   onExtraMove?: (kind: string, across: number, up: number) => void;
   /** 고치기 (Kim: from 나의 도안집's 3D): the work opened to be changed - this screen closes first */
@@ -137,6 +142,27 @@ function Binder({ b, name }: { b: NonNullable<WorkExtra["binder"]>; name?: WorkE
   );
 }
 
+/** the sizes on the stage (three columns): a thin line with its ends marked, and a small label - the size the pattern
+ *  is made for, and its own stitches or rows where it has that count. (TODO: 손잡이 is not drawn - the 3D does not say
+ *  where the handle stands on the screen) */
+function Sizes({ rules, cm, counts, dim, cnt, el }: { rules: YarnRule[]; cm: (i: number) => number | undefined; counts: WorkDesk["counts"]; dim: boolean; cnt: boolean; el: React.RefObject<HTMLCanvasElement | null> }) {
+  const W = el.current?.clientWidth ?? 0, H = el.current?.clientHeight ?? 0;
+  return (
+    <svg className="yd-sizes" aria-hidden="true">
+      {rules.map((r, i) => {
+        const up = Math.abs(r.y2 - r.y1) > Math.abs(r.x2 - r.x1), name = i === 0 ? "가로" : up ? "높이" : "세로";
+        const t = [dim ? `${name} ${cm(i) ?? r.cm}cm` : "", cnt ? counts[i] ?? "" : ""].filter(Boolean).join(" · ");
+        if (!t) return null;
+        const L = Math.hypot(r.x2 - r.x1, r.y2 - r.y1) || 1, nx = -(r.y2 - r.y1) / L * 6, ny = (r.x2 - r.x1) / L * 6;
+        const w = [...t].reduce((n, c) => n + (/[가-힣]/.test(c) ? 12 : /[0-9a-z]/.test(c) ? 7.4 : 5), 0) + 20, mx = (r.x1 + r.x2) / 2, my = (r.y1 + r.y2) / 2;
+        const x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, up ? Math.max(r.x1, r.x2) + 12 + w / 2 : mx)), y = Math.max(18, Math.min(H - (W < 590 ? 112 : 70), my));
+        return <g key={i}><line x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} /><line x1={r.x1 - nx} y1={r.y1 - ny} x2={r.x1 + nx} y2={r.y1 + ny} /><line x1={r.x2 - nx} y1={r.y2 - ny} x2={r.x2 + nx} y2={r.y2 + ny} />
+          <rect x={x - w / 2} y={y - 12} width={w} height="24" rx="4" /><text x={x} y={y + 4.5} textAnchor="middle">{t}</text></g>;
+      })}
+    </svg>
+  );
+}
+
 export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: YarnPattern; onClose: () => void; extra?: WorkExtra }) {
   const root = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), backRef = useRef<HTMLSpanElement>(null), viewer = useRef<YarnViewer | null>(null);
   const shown = useRef<YarnPattern>(pattern), latest = useRef(pattern); latest.current = pattern;
@@ -146,6 +172,14 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
   const leaveT = useRef(0), overPick = useRef(false);
   const { setChat } = useApp();
   const [tool, setTool] = useState<Tool>("rotate"), [ruler, setRuler] = useState(false);
+  // 도안 만들기 on wide screens (Kim, 12/1): three columns - the list, the stage, the inputs (yarn-desk.css)
+  const wide = useWide(), dk = wide ? extra?.making?.desk : undefined, deskOn = !!dk;
+  // there, 치수 and 코 · 단 수 are written on the piece, each on or off at the left
+  const [dimOn, setDimOn] = useState(true), [cntOn, setCntOn] = useState(true);
+  const wantRule = deskOn ? dimOn || cntOn : ruler, wantRuleRef = useRef(wantRule); wantRuleRef.current = wantRule;
+  // 옮기기: dragging moves the piece instead of turning it (as Space held does), until pressed again
+  const panRef = useRef(false), [panOn, setPanOn] = useState(false);
+  const togglePan = () => { const on = !panRef.current, t = on ? "pan" : "rotate"; panRef.current = on; setPanOn(on); setTool(t); viewer.current?.setTool(t); window.dispatchEvent(new CustomEvent("yc:tool", { detail: t })); };
   // 크기 틀: the piece's box on the screen, and the pull on it while a handle is dragged
   const [frameOn, setFrameOn] = useState(false), [box, setBox] = useState<[number, number, number, number] | null>(null), [pull, setPull] = useState<{ fx: number; fy: number } | null>(null);
   const resize = useRef(extra?.onResize); resize.current = extra?.onResize;
@@ -166,6 +200,7 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
   const [view, setView] = useState<"yarn" | "holo">("yarn");
   const [info, setInfo] = useState<YarnInfo | null>(null);
   const [rules, setRules] = useState<YarnRule[] | null>(null);
+  useEffect(() => { viewer.current?.setRuler(wantRule); if (!wantRule) setRules(null); }, [wantRule]);
   const [noGL, setNoGL] = useState(false);
   const [builtMs, setBuiltMs] = useState<number | null>(null), [busy, setBusy] = useState(true);
   // the yarn check first - unless the yarn is set already (opened again from 확인: straight to the shape)
@@ -181,12 +216,18 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
   // dark); the reader can still pick either, until the yarn's colour changes again
   const yarnDark = lum(pattern.colors?.[0]) < .22;
   const [dark, setDark] = useState(!yarnDark);
-  useEffect(() => { setDark(!yarnDark); }, [yarnDark]);
-  const pickBg = (d: boolean) => setDark(d);
+  // (three columns: what was picked there is kept, and stands for every piece)
+  const bgKept = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (bgKept.current === undefined) { try { bgKept.current = localStorage.getItem("iyarn.yw.bg"); } catch { bgKept.current = null; } }
+    setDark(deskOn && bgKept.current ? bgKept.current === "dark" : !yarnDark);
+  }, [yarnDark, deskOn]);
+  const pickBg = (d: boolean) => { setDark(d); if (!deskOn) return; bgKept.current = d ? "dark" : "light"; try { localStorage.setItem("iyarn.yw.bg", bgKept.current); } catch {} };
   // the stage's bar (Kim, 시안 A: 앞 옆 위 뒤 and the magnifiers in one line, the rest under ⋯, moved by its grip):
   // where it was put (shares of the free room across and down; none: the top right corner), the ⋯ list, and the
   // keys line shown once, the first time a piece is on the stage
-  const bar = useRef<HTMLDivElement>(null), [barAt, setBarAt] = useState<[number, number] | null>(() => { try { const v = JSON.parse(localStorage.getItem("iyarn.yw.bar") || "null"); return Array.isArray(v) && v.length === 2 ? [v[0], v[1]] : null; } catch { return null; } });
+  const barKey = deskOn ? "iyarn.yw.dbar" : "iyarn.yw.bar";
+  const bar = useRef<HTMLDivElement>(null), [barAt, setBarAt] = useState<[number, number] | null>(() => { try { const v = JSON.parse(localStorage.getItem(barKey) || "null"); return Array.isArray(v) && v.length === 2 ? [v[0], v[1]] : null; } catch { return null; } });
   const [barMore, setBarMore] = useState(false), [keysOn, setKeysOn] = useState(false);
   const barGrab = (e: React.PointerEvent) => {
     const el = bar.current, par = el?.offsetParent as HTMLElement | null; if (!el || !par) return;
@@ -194,11 +235,11 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
     const pr = par.getBoundingClientRect(), r = el.getBoundingClientRect(), x0 = r.left - pr.left, y0 = r.top - pr.top, sx = e.clientX, sy = e.clientY;
     const free = () => [Math.max(1, pr.width - r.width), Math.max(1, pr.height - r.height)];
     const move = (ev: PointerEvent) => { const [fw, fh] = free(); setBarAt([Math.max(0, Math.min(1, (x0 + ev.clientX - sx) / fw)), Math.max(0, Math.min(1, (y0 + ev.clientY - sy) / fh))]); };
-    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); setBarAt(v => { try { localStorage.setItem("iyarn.yw.bar", JSON.stringify(v)); } catch {} return v; }); };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); setBarAt(v => { try { localStorage.setItem(barKey, JSON.stringify(v)); } catch {} return v; }); };
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
   };
-  const barHome = () => { setBarAt(null); try { localStorage.removeItem("iyarn.yw.bar"); } catch {} };
-  useEffect(() => { if (!barMore) return; const f = (e: PointerEvent) => { if (!bar.current?.contains(e.target as Node)) setBarMore(false); }; window.addEventListener("pointerdown", f); return () => window.removeEventListener("pointerdown", f); }, [barMore]);
+  const barHome = () => { setBarAt(null); try { localStorage.removeItem(barKey); } catch {} };
+  useEffect(() => { if (!barMore) return; const f = (e: PointerEvent) => { if (!bar.current?.contains(e.target as Node)) setBarMore(false); }; window.addEventListener("pointerdown", f, true); return () => window.removeEventListener("pointerdown", f, true); }, [barMore]); // (in the capture: the screen keeps presses to itself)
   // the yarn is set (Kim: the yarn first, then what to make): the page is told, and asks what to make
   const yarnSet = () => window.dispatchEvent(new Event("yw:yarnset"));
   // a section brought into view inside the right column only (scrollIntoView moved the page under this screen too)
@@ -244,7 +285,7 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
     // Space held = move (as in drawing tools); not while typing
     const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
     const spaceDown = (e: KeyboardEvent) => { if (e.code !== "Space" || typing(e.target)) return; e.preventDefault(); if (!e.repeat) { viewer.current?.setTool("pan"); setTool("pan"); } };
-    const spaceUp = (e: KeyboardEvent) => { if (e.code !== "Space") return; viewer.current?.setTool("rotate"); setTool("rotate"); };
+    const spaceUp = (e: KeyboardEvent) => { if (e.code !== "Space") return; const t = panRef.current ? "pan" : "rotate"; viewer.current?.setTool(t); setTool(t); };
     window.addEventListener("keydown", onKey, true); window.addEventListener("keydown", spaceDown); window.addEventListener("keyup", spaceUp);
     return () => { cancelAnimationFrame(focusF); window.removeEventListener("keydown", onKey, true); window.removeEventListener("keydown", spaceDown); window.removeEventListener("keyup", spaceUp); document.body.style.overflow = prev; bookPause.set(false); window.scrollTo(sx, sy); requestAnimationFrame(() => window.scrollTo(sx, sy)); };
   }, [onClose]);
@@ -276,6 +317,8 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
         onExtraGrab: () => { setPickEx(null); setSwap(false); } }) : null;
       if (!v) { setNoGL(true); return; }
       viewer.current = v; shown.current = p;
+      if (wantRuleRef.current) v.setRuler(true);
+      if (panRef.current) v.setTool("pan");
     });
     return () => { gone = true; viewer.current?.dispose(); viewer.current = null; };
   }, [hold]);
@@ -311,6 +354,12 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
   const [secOn, setSecOn] = useState<string | null>(null);
   const curSec = mk && mk.sections.some(x => x.id === secOn) ? secOn : mk?.sections[0]?.id ?? null;
   useEffect(() => { setSecOn(null); }, [secIds]);
+  const toSection = (id: string) => { setSecOn(id); body.current?.scrollTo({ top: 0 }); };
+  // a place in the yarn's section, or the needle's (the gauge): the section first, then down to it
+  const downTo = (sel: string) => { const col = body.current, all = col?.querySelectorAll<HTMLElement>(sel), el = all?.[all.length - 1]; if (col && el) col.scrollTo({ top: col.scrollTop + el.getBoundingClientRect().top - col.getBoundingClientRect().top - 12, behavior: "smooth" }); };
+  const toPlace = (sec: string, sel: string, wait = 0) => setTimeout(() => { setSecOn(sec); setTimeout(() => downTo(sel), 80); }, wait);
+  const shapeNow = !!mk?.tabs?.[1]?.on;
+  const toGauge = () => { if (shapeNow) mk?.tabs?.[0]?.onClick(); toPlace("needle", ".nb-mygauge", shapeNow ? 260 : 0); };
   const say = (t: string) => { setNote(t); clearTimeout(noteT.current); noteT.current = window.setTimeout(() => setNote(""), 1800); };
   // the index shows which section is being read (the column scrolls; the index stays)
   const body = useRef<HTMLDivElement>(null), [cur, setCur] = useState(0), [more, setMore] = useState(false);
@@ -334,7 +383,7 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
 
   return createPortal(<>
     <div className="yw-dim" aria-hidden="true" />
-    <div ref={root} className={"yw" + (mk ? " yw-mk" : "")} role="dialog" aria-modal="true" aria-label="3D 작업 화면" data-built-ms={builtMs ?? undefined}
+    <div ref={root} className={"yw" + (mk ? " yw-mk" : "") + (dk ? " yw-desk" : "")} role="dialog" aria-modal="true" aria-label="3D 작업 화면" data-built-ms={builtMs ?? undefined}
       onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()} onSubmit={e => e.stopPropagation()}>
       <div className="yw-top">
         {/* with the binder, the piece's name is written on its own tab (Kim: the binder's title) */}
@@ -346,10 +395,15 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
               {/* what it is, beside a given name only (Kim: no name - just "작품 이름", faint) */}
               {extra.sub && extra.name.value.trim() && extra.name.value.trim() !== extra.sub && <small>{extra.sub}</small>}</label>
           : <p className="yw-name">{extra?.title ?? "3D 미리 보기"}{extra?.sub && <small>{extra.sub}</small>}</p>}
+        {/* three columns: the two steps in the middle of the top bar */}
+        {dk && mk?.tabs && <nav className="yd-steps" aria-label="단계">{mk.tabs.map((t, i) => (
+          <button key={t.label} type="button" aria-current={t.on ? "step" : undefined} onClick={t.onClick}><b aria-hidden="true">{i + 1}</b>{t.label}</button>
+        ))}</nav>}
         {/* the way back as a plain X at the right end (Kim), 도안 수정하기 beside it; the view tools are on the stage */}
         <span ref={backRef} className="yw-x">
           {extra?.onEdit && <button type="button" className="yw-act yw-edit" onClick={editNow}><Ic s={18} d={EDIT_D} />도안 수정하기</button>}
-          <button type="button" aria-label={(extra?.backLabel ?? "돌아가기").replace(/[←\s]+/, "").trim() + " 돌아가기"} title="닫기 (Esc)" onClick={tryClose}><Ic s={22} d="M6 6l12 12M18 6L6 18" /></button>
+          {dk ? <button type="button" className="yd-back" title="닫기 (Esc)" onClick={tryClose}>책으로 돌아가기</button>
+            : <button type="button" aria-label={(extra?.backLabel ?? "돌아가기").replace(/[←\s]+/, "").trim() + " 돌아가기"} title="닫기 (Esc)" onClick={tryClose}><Ic s={22} d="M6 6l12 12M18 6L6 18" /></button>}
         </span>
       </div>
 
@@ -371,7 +425,21 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
           </div>
         </div>
       )}
+      {dk && mk && <WorkLeft desk={dk} sections={mk.sections} cur={curSec} onSection={toSection} shape={shapeNow} onGauge={toGauge}
+        canSize={!empty && !intro && !noGL} dim={dimOn} cnt={cntOn} onDim={() => setDimOn(v => !v)} onCnt={() => setCntOn(v => !v)} />}
       <div className={"yw-stage" + (dark ? " is-dark" : "")}>
+        {dk && <>
+          <p className="yd-what">{intro ? "지금까지의 도안 3D" : "완성 모양 3D"}</p>
+          <div className="yd-view">
+            <button type="button" className="yd-moon" aria-label={dark ? "배경 밝게" : "배경 어둡게"} title={dark ? "배경 밝게" : "배경 어둡게"} onClick={() => pickBg(!dark)}>
+              <Ic s={16} d={dark ? "M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" : "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"} /></button>
+            {/* the yarn as it knits up, or the piece itself: the two 3D views the screen has */}
+            <div className="yd-seg" role="group" aria-label="3D 보기">
+              <button type="button" aria-pressed={intro} onClick={() => setIntro(true)}>지금까지의 도안</button>
+              <button type="button" aria-pressed={!intro} disabled={empty} title={empty ? "모양에서 뜰 것을 고르면 볼 수 있습니다" : undefined} onClick={() => setIntro(false)}>완성 모양</button>
+            </div>
+          </div>
+        </>}
         {intro && extra?.intro && (
           <div className="yw-intro">
             {extra.intro}
@@ -412,10 +480,11 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
         {/* the lower right (Kim): 제작 시뮬레이션 (the piece made round by round) just left of Yarni */}
         <div className="yw-corner">
           {!noGL && !empty && !intro && <button type="button" className="yw-act yw-sim" title="한 단씩 떠 올라가는 모습을 보여 드립니다" onClick={() => { setIntro(false); viewer.current?.playDraw(); }}><Ic s={18} d="M7 4.5v15l12-7.5z" />제작 시뮬레이션</button>}
-          <button type="button" className="ai-badge yw-badge" aria-label="Yarni에게 물어보기" onClick={() => setChat(c => ({ ...c, open: true }))}>
+          {!dk && <button type="button" className="ai-badge yw-badge" aria-label="Yarni에게 물어보기" onClick={() => setChat(c => ({ ...c, open: true }))}>
             <span className="ai-badge__label" aria-hidden="true">Yarni에게 물어보기</span>
-          </button>
+          </button>}
         </div>
+        {dk && <button type="button" className="yd-btn yd-yarni" onClick={() => setChat(c => ({ ...c, open: true }))}>Yarni에게 물어보기</button>}
         {/* the stage's bar (Kim, 시안 A): its grip, the four directions, the magnifiers and ⋯ in one line; under ⋯ how
             it is shown, the background, 실 설정, 치수, 크기 틀, the look inside and the bar's own place back. Moved by
             its grip and kept where it was let go */}
@@ -423,23 +492,25 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
           <div ref={bar} className={"yw-dock yw-bar" + (barAt ? " is-moved" : "") + (barAt && barAt[1] > .5 ? " is-low" : "")} style={barAt ? { left: `${barAt[0] * 100}%`, top: `${barAt[1] * 100}%`, right: "auto", translate: `${-barAt[0] * 100}% ${-barAt[1] * 100}%` } : undefined}>
             <div className="yw-dock-tools yw-barrow" role="toolbar" aria-label="3D 보기">
               <button type="button" className="yw-grip" aria-label="막대 옮기기" title="끌어서 옮기기" onPointerDown={barGrab}><Ic s={16} d="M7.6 6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M13.6 6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M7.6 12a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M13.6 12a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M7.6 18a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M13.6 18a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0" /></button>
-              {!empty && !intro && <>
+              {!dk && !empty && !intro && <>
                 <Opt onClick={() => look("front")}>앞</Opt><Opt onClick={() => look("side")}>옆</Opt><Opt onClick={() => look("top")}>위</Opt><Opt onClick={() => look("back")}>뒤</Opt>
                 <i className="yw-views-sep" aria-hidden="true" />
               </>}
-              <Opt label="확대" onClick={() => zoomBy(.8)}><Ic s={16} d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5l5 5M10.5 8v5M8 10.5h5" /></Opt>
-              <Opt label="축소" onClick={() => zoomBy(1.25)}><Ic s={16} d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5l5 5M8 10.5h5" /></Opt>
-              <Opt label="처음 각도로" onClick={() => { if (intro) window.dispatchEvent(new Event("yc:home")); else viewer.current?.home(); }}><Ic s={16} d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></Opt>
-              <i className="yw-views-sep" aria-hidden="true" />
-              <Opt on={barMore} label="더 보기" onClick={() => setBarMore(v => !v)}><Ic s={16} d="M3.9 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M16.9 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0" /></Opt>
+              {dk && <Opt on={panOn} onClick={togglePan}>옮기기</Opt>}
+              <Opt label="확대" onClick={() => zoomBy(.8)}>{dk ? "확대" : <Ic s={16} d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5l5 5M10.5 8v5M8 10.5h5" />}</Opt>
+              <Opt label="축소" onClick={() => zoomBy(1.25)}>{dk ? "축소" : <Ic s={16} d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5l5 5M8 10.5h5" />}</Opt>
+              <Opt label="처음 각도로" onClick={() => { if (intro) window.dispatchEvent(new Event("yc:home")); else viewer.current?.home(); }}>{dk ? "처음 각도로" : <Ic s={16} d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</Opt>
+              {!dk && <i className="yw-views-sep" aria-hidden="true" />}
+              <Opt on={barMore} label="더 보기" onClick={() => setBarMore(v => !v)}>{dk ? "더 보기" : <Ic s={16} d="M3.9 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M16.9 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0" />}</Opt>
             </div>
             {barMore && (
               <div className="yw-dock-tools yw-barmenu" role="group" aria-label="더 보기">
+                {dk && !empty && !intro && <Group name="보는 방향" plain><Opt onClick={() => look("front")}>앞</Opt><Opt onClick={() => look("side")}>옆</Opt><Opt onClick={() => look("top")}>위</Opt><Opt onClick={() => look("back")}>뒤</Opt></Group>}
                 <Group name="보기"><Opt on={view === "yarn"} onClick={() => show("yarn")}>실</Opt><Opt on={view === "holo"} onClick={() => show("holo")}>구조</Opt></Group>
-                <Group name="배경"><Opt on={!dark} onClick={() => pickBg(false)}>밝게</Opt><Opt on={dark} onClick={() => pickBg(true)}>어둡게</Opt></Group>
+                {!dk && <Group name="배경"><Opt on={!dark} onClick={() => pickBg(false)}>밝게</Opt><Opt on={dark} onClick={() => pickBg(true)}>어둡게</Opt></Group>}
                 <div className="yw-acts" role="group" aria-label="도구">
                   {/* (실 설정 left out - Kim: 모양's 실 설정으로 돌아가기 and the 실 설정 tab are the way there) */}
-                  <button type="button" className="yw-act" aria-pressed={ruler} onClick={toggleRuler}><Ic s={18} d="M3.5 8h17a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM6.5 8v3M10.5 8v4M14.5 8v3M18.5 8v4" />치수</button>
+                  {!dk && <button type="button" className="yw-act" aria-pressed={ruler} onClick={toggleRuler}><Ic s={18} d="M3.5 8h17a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM6.5 8v3M10.5 8v4M14.5 8v3M18.5 8v4" />치수</button>}
                   {extra?.onResize && !empty && <button type="button" className="yw-act" aria-pressed={frameOn} title="크기 틀 (Ctrl+T)" onClick={toggleFrame}><Ic s={18} d="M5 5h14v14H5zM3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z" />크기 틀</button>}
                   {!empty && !intro && <button type="button" className="yw-act" onClick={() => { look("inside"); setBarMore(false); }}>안쪽 보기</button>}
                   {barAt && <button type="button" className="yw-act" onClick={barHome}>막대 처음 자리로</button>}
@@ -449,7 +520,7 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
             {keysOn && !empty && !intro && !ruler && !frameOn && <p className="yw-hint yw-keys"><span><kbd>드래그</kbd> 돌리기</span><span><kbd>스크롤</kbd> 확대</span><span><kbd>스페이스+드래그</kbd> 옮기기</span></p>}
           </div>
         )}
-        {!noGL && !empty && !intro && (ruler || frameOn) && <p className="yw-hint">{frameOn ? "틀의 옆 손잡이는 가로, 위 손잡이는 높이, 모서리는 전체 크기를 바꿉니다" : ruler ? "가로와 높이를 cm로 보여 드립니다" : HINT}</p>}
+        {!noGL && !empty && !intro && ((ruler && !dk) || frameOn) && <p className="yw-hint">{frameOn ? "틀의 옆 손잡이는 가로, 위 손잡이는 높이, 모서리는 전체 크기를 바꿉니다" : ruler ? "가로와 높이를 cm로 보여 드립니다" : HINT}</p>}
         {box && frameOn && !empty && !intro && (() => {
           const [l, t, r, b] = box, cx = (l + r) / 2, w = (r - l) / 2 * (pull?.fx ?? 1), h = (b - t) * (pull?.fy ?? 1), st = { left: cx - w, top: b - h, width: w * 2, height: h };
           return (
@@ -460,7 +531,8 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
             </div>
           );
         })()}
-        {rules && ruler && !empty && (
+        {dk && rules && wantRule && !empty && !intro && <Sizes rules={rules} cm={i => extra?.dims?.[i]} counts={dk.counts} dim={dimOn} cnt={cntOn} el={cv} />}
+        {!dk && rules && ruler && !empty && (
           <svg className="yw-rules" aria-hidden="true">
             {rules.map((r, i) => {
               const mx = (r.x1 + r.x2) / 2, my = (r.y1 + r.y2) / 2, t = `${extra?.dims?.[i] ?? r.cm}cm`, w = t.length * 8 + 16;
@@ -482,8 +554,8 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
               onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFolded(v => !v); } }}><i aria-hidden="true" /></button>
             {mk.tabs ? mk.tabs.map((t, i) => <a key={t.label} href="#" className="yw-tab" aria-current={t.on ? "step" : undefined} onClick={e => { e.preventDefault(); setFolded(false); t.onClick(); }}><b>{i + 1}</b>{t.label}</a>) : mk.sections.map((x, i) => <a key={x.id} href={"#yw-" + x.id} aria-current={i === cur ? "location" : undefined} onClick={e => { e.preventDefault(); toSec("#yw-" + x.id); }}><b>{i + 1}</b>{x.title}</a>)}
           </nav>
-          {mk.sections.length > 1 && <nav className="yw-subtabs" aria-label="소제목">
-            {mk.sections.map(x => <button key={x.id} type="button" className="yw-subtab" aria-current={x.id === curSec ? "true" : undefined} onClick={() => { setSecOn(x.id); body.current?.scrollTo({ top: 0 }); }}>{x.title}</button>)}
+          {(mk.sections.length > 1 || dk) && <nav className="yw-subtabs" aria-label="소제목">
+            {mk.sections.map(x => <button key={x.id} type="button" className="yw-subtab" aria-current={x.id === curSec ? "true" : undefined} onClick={() => toSection(x.id)}>{x.title}{dk && x.note && x.id !== "draw" && <small>{x.note}</small>}</button>)}
           </nav>}
           <div className="yw-mkbody" ref={body}>
             {mk.sections.map((x, i) => (
@@ -497,6 +569,7 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
           </div>
           <div className={"yw-mkfoot" + (extra?.sum ? " has-sum" : "")}>
             {/* Kim (11/25: 쓸데없는 말 없애, 다 알아): no "다 정하셨으면 ..." under the button; only what is missing */}
+            {dk && !shapeNow && <span className="yd-links">{dk.links.map(l => <button key={l.label} type="button" onClick={() => { l.run?.(); toPlace("yarn", l.to); }}>{l.label}</button>)}</span>}
             <span className="yw-mknote">{mk.blocked ? "정하지 않은 항목이 있습니다." : ""}</span>
             {extra?.sum && <span className="yw-mksum">{extra.sum}</span>}
             <ClothLabel side="next" type="submit" blocked={mk.blocked}>{mk.doneLabel}</ClothLabel>

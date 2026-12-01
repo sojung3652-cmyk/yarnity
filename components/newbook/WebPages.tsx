@@ -8,7 +8,7 @@
 //   가방 모양    - body, flap, handle as tiles (bags only; NewBook.tsx builds it)
 //   무늬         - a knitted item's stitch pattern as chart tiles (WebStitch)
 // Phones keep YarnStep.tsx's pages as they are.
-import { memo, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Draft, YarnColor } from "@/lib/types";
 import { SmoothRange } from "./SmoothRange";
 import { ColorStudio } from "./ColorStudio";
@@ -233,7 +233,9 @@ export function PanelYarn({ draft, patch }: { draft: Draft; patch: Patch }) {
 
 // ---------------------------------------------------------------- 실
 /** `noColor`: the work screen has its own 색 section (ColorStudio), so the colour row is left out there */
-export function WebYarn({ draft, patch, tried, noColor, sub, soft }: { draft: Draft; patch: Patch; tried: boolean; noColor?: boolean; sub?: boolean; soft?: ReactNode }) {
+/** `desk`: the three-column work screen - eight materials and the rest behind one press, 털 and 브러싱 folded away */
+export function WebYarn({ draft, patch, tried, noColor, sub, soft, desk }: { draft: Draft; patch: Patch; tried: boolean; noColor?: boolean; sub?: boolean; soft?: ReactNode; desk?: boolean }) {
+  const [etc, setEtc] = useState(false);
   const [open, toggle] = useOneOpen();
   const [mmRaw, setMmRaw] = useState(draft.yarnMm != null ? String(draft.yarnMm) : "");
   const [more, setMore] = useState(false), [adding, setAdding] = useState(false), [own, setOwn] = useState("");
@@ -254,7 +256,8 @@ export function WebYarn({ draft, patch, tried, noColor, sub, soft }: { draft: Dr
     if (m === "수세미실" && on) { setMmRaw("1"); patch({ materials: [...mats, m], yarnMm: 1, weight: weightFromMm(1), yarnMode: "mm" }); return; }
     patch({ materials: on ? [...mats, m] : mats.filter(x => x !== m), ...(m === "혼방" && !on ? { blend: "" } : {}), ...(isMetalYarn([m]) && !on ? { plies: undefined } : {}) });
   };
-  const listed = more ? MATERIALS_WEB : WEB_MATERIALS, customMats = mats.filter(m => !MATERIALS_WEB.includes(m));
+  const first = desk ? WEB_MATERIALS.filter((m, i) => i < 8 || mats.includes(m)).concat(mats.filter(m => MATERIALS_WEB.includes(m) && !WEB_MATERIALS.includes(m))) : WEB_MATERIALS;
+  const listed = more ? MATERIALS_WEB : first, customMats = mats.filter(m => !MATERIALS_WEB.includes(m));
   const addOwn = () => { const c = clean(own); if (c && !mats.includes(c)) patch({ materials: [...mats, c] }); setOwn(""); setAdding(false); };
   const preset = draft.color ? COLORS.find(([n, hex]) => hex === draft.color && n === draft.colorName) : undefined;
   const extra = draft.moreColors ?? [];
@@ -308,19 +311,26 @@ export function WebYarn({ draft, patch, tried, noColor, sub, soft }: { draft: Dr
       </div>}
 
       <div className="nb-wg">
-        <Head note={<><button type="button" className="nb-link" disabled={!mats.length} onClick={() => patch({ materials: [], blend: "", plies: undefined })}>초기화</button><button type="button" className="nb-link" onClick={() => setMore(m => !m)}>{more ? "접기" : "더 보기"}</button>{!adding && <button type="button" className="nb-link" onClick={() => setAdding(true)}>직접 입력</button>}</>}>재질 <em className="nb-wsoft">여러 개 고를 수 있습니다</em></Head>
-        <div className={"nb-matbox" + (more ? "" : " is-short")}>
+        <Head note={<><button type="button" className="nb-link" disabled={!mats.length} onClick={() => patch({ materials: [], blend: "", plies: undefined })}>초기화</button>{!desk && <button type="button" className="nb-link" onClick={() => setMore(m => !m)}>{more ? "접기" : "더 보기"}</button>}{!adding && <button type="button" className="nb-link" onClick={() => setAdding(true)}>직접 입력</button>}</>}>재질 <em className="nb-wsoft">여러 개 고를 수 있습니다</em></Head>
+        <div className={"nb-matbox" + (more || desk ? "" : " is-short")}>
           <div className="nb-tiles nb-tiles-4" role="group" aria-label="재질 (여러 개)">
             {listed.map(m => <button key={m} type="button" className="nb-tile" aria-pressed={mats.includes(m)} onClick={() => toggleMat(m)}>{m}</button>)}
             {customMats.map(m => <button key={m} type="button" className="nb-tile" aria-pressed="true" aria-label={`${m} 지우기`} onClick={() => toggleMat(m)}>{m}<small>지우기 ×</small></button>)}
           </div>
-          {!more && <button type="button" className="nb-matmore" aria-label="재질 더 보기" onClick={() => setMore(true)} />}
+          {!more && !desk && <button type="button" className="nb-matmore" aria-label="재질 더 보기" onClick={() => setMore(true)} />}
         </div>
+        {desk && <button type="button" className="yd-more" aria-expanded={more} onClick={() => setMore(m => !m)}>{more ? "재질 접기" : `재질 ${MATERIALS_WEB.length - first.length}개 더 보기`}</button>}
         {!sub && <MetalPlies draft={draft} patch={patch} />}
         {/* 기타 조절 (Kim): 탄성 체크 first, then the hairs */}
-        <p className="nb-wsubhead nb-etc">기타 조절</p>
-        {soft}
-        <HairSliders draft={draft} patch={patch} />
+        {desk ? <>
+          {soft && <div className="nb-etc">{soft}</div>}
+          <button type="button" className="yd-more" aria-expanded={etc} onClick={() => setEtc(v => !v)}>{etc ? "기타 조절 접기" : "기타 조절"}<small>털 양 · 털 길이 · 브러싱</small></button>
+          {etc && <HairSliders draft={draft} patch={patch} />}
+        </> : <>
+          <p className="nb-wsubhead nb-etc">기타 조절</p>
+          {soft}
+          <HairSliders draft={draft} patch={patch} />
+        </>}
         {adding && (
           <div className="nb-wrow nb-wsub">
             <span className="nb-box nb-box-text"><input autoFocus aria-label="재질 직접 입력" maxLength={MAX_TEXT} value={own} onChange={e => setOwn(e.target.value)}
@@ -334,7 +344,7 @@ export function WebYarn({ draft, patch, tried, noColor, sub, soft }: { draft: Dr
         )}
       </div>
 
-      <LabelInfo draft={draft} patch={patch} />
+      <LabelInfo draft={draft} patch={patch} main={!sub} />
 
       {/* 실 추가 (Kim: 갈색 울 + 흰색 앙고라): another yarn, set just as the main one - colour, thickness, material,
           its hairs, its label - and held together with it (합사) or worked on its own for colourwork (배색) */}
@@ -359,7 +369,7 @@ export function WebYarn({ draft, patch, tried, noColor, sub, soft }: { draft: Dr
                 options={[["held", "합사", "본 실과 같이 뜨기"], ["own", "배색", "따로 바꿔 뜨기"]]} />
               <p className="nb-wsubhead">색</p>
               <ColorStudio draft={asDraft} patch={back} />
-              <WebYarn key={"xy" + i} draft={asDraft} patch={back} tried={false} noColor sub />
+              <WebYarn key={"xy" + i} draft={asDraft} patch={back} tried={false} noColor sub desk={desk} />
             </section>
           );
         })}
@@ -373,10 +383,12 @@ export function WebYarn({ draft, patch, tried, noColor, sub, soft }: { draft: Dr
 
 /** what the yarn's label says (Kim: where to write it must be plain to see, and before 실 추가): its own card, the
  *  boxes in view, every one optional */
-function LabelInfo({ draft, patch }: { draft: Draft; patch: Patch }) {
+function LabelInfo({ draft, patch, main }: { draft: Draft; patch: Patch; main?: boolean }) {
   const num = (k: "skeinG" | "skeinM" | "skeins") => (raw: string) => { const v = parseNum(raw); patch({ [k]: Number.isFinite(v) ? v : null } as Partial<Draft>); };
   // a toggle, closed at first (Kim): only its name and what is written so far, until opened
   const [open, setOpen] = useState(false);
+  // the work screen's 실 라벨 정보 at its foot opens it (the main yarn's)
+  useEffect(() => { if (!main) return; const f = () => setOpen(true); window.addEventListener("yw:label", f); return () => window.removeEventListener("yw:label", f); }, [main]);
   const sum = [draft.yarn, draft.colorNo, draft.lot ? `LOT ${draft.lot}` : "", draft.skeins ? `${draft.skeins}타래` : ""].filter(Boolean).join(" · ");
   return (
       <div className={"nb-wg nb-labelbox" + (open ? " is-open" : "")}>

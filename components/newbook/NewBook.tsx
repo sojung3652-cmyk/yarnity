@@ -52,6 +52,8 @@ import { canTurn, snapshot, startTurn, type Snapshot, type Turn } from "./pageTu
 import { useMobile, usePhone } from "@/components/mobile/useMobile";
 import { useBook, type WizStep } from "@/components/Book/BookProvider";
 import { AskAiLine } from "@/components/AskAiLine";
+import { useWide } from "@/src/features/yarn3d/useWide";
+import type { WorkDesk } from "@/src/features/yarn3d/WorkLeft";
 import { partsOf, useYarn3D, YarnPreviewButton } from "@/src/features/yarn3d/YarnPreviewButton";
 import { YarnPagePreview } from "@/src/features/yarn3d/YarnPagePreview";
 import { bookPause } from "@/src/features/yarn3d/pause";
@@ -182,6 +184,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
   const book = useBook(), step = inBook ?? book.step, phone = useMobile();
   // phones take the web's way too (Kim, 11/25): no 3D book there, but the same first page, 3D work screen and
   // 확인 - "staged" is the 3D book's, or a phone's one page
+  const wide = useWide();
   const onPhone = usePhone() === true, staged = inBook != null || onPhone;
   // wide screens (Kim): step 3 is up to three spreads, the yarn (sheet 0), the hook and the size (sheet 1)
   // and, for a bag, its shape (sheet 2: body, flap, handle); the 3D book turns its page between them
@@ -662,6 +665,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
   // the web's right page from step 2 on: everything that was on the left page (the 3D is there now)
   let rightWeb: ReactNode = null;
   // the work screen's sections (3D로 보면서 만들기: everything on one screen, Kim), filled where they are built
+  let rail: [string, string, boolean][] = [], railNow = ""; // the parts of the shape, for the work screen's left column
   let oneAsm: ReactNode = null, oneYarn: ReactNode = null, oneSize: ReactNode = null, oneShape: ReactNode = null, oneHook: ReactNode = null, oneStitch: ReactNode = null, oneDraw: ReactNode = null;
     // the web (Kim: like Photoshop's new-document window): every item at once as tiles, kinds as tabs
     // 직접 그리기 (Kim): the last tile opens a pad; what is drawn becomes the pattern's rounds and the 3D at once
@@ -973,7 +977,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
       </div>
     );
     // 탄성 체크 (Kim): under 기타 조절 in the yarn, above the hairs
-    oneYarn = <WebYarn draft={draft} patch={patch} tried={tried} noColor soft={softRowOf("탄성 체크")} />;
+    oneYarn = <WebYarn draft={draft} patch={patch} tried={tried} noColor soft={softRowOf(wide ? "탄성" : "탄성 체크")} desk={wide} />;
     const craftNow = draft.craft ?? (knitNow ? "knit" : "crochet");
     oneHook = (
       <div className="nb-web">
@@ -1062,6 +1066,7 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
       ? [["bottom", "바닥", true], ["body", "몸통", true], ["handle", "손잡이", draft.handle !== "none"], ["top", "입구", hasFlap || closureNow !== "open" || !!exNow.zipper], ["stitch", "무늬", !!(draft.motif || draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))], ["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)]]
       : [["size", coasterWeb ? "모양" : "크기", true], ["stitch", "무늬", !!(draft.motif || draft.crochetChart || (draft.crochetStitch && draft.crochetStitch !== "sc"))], ["extra", "장식", !!(exNow.button || exNow.label || exNow.items?.length)]];
     const partNow = railParts.some(([k]) => k === asmPart) ? asmPart : railParts[0][0];
+    if (picked && !repick && !draft.free && !draft.paint) { rail = railParts; railNow = partNow; }
     const setBody = (f: Partial<typeof form>) => apply(bodyPatch(draft, { ...form, ...f }));
     const setBottom = (k: "a" | "b" | "h", v0: number) => { const v = snapOf(draft, k, v0), nd = { ...draft, [k]: v }; apply({ [k]: v, ...(draft.asm && (draft.asm.belly >= .03 || k === "a") ? bodyPatch(nd, draft.asm.belly < .03 && draft.topA == null ? { ...draft.asm, top: nd.a } : draft.asm) : {}) }); };
     const ra = rng("a", [6, 40]), rb = rng("b", [4, 30]), rh = rng("h", [5, 40]);
@@ -1341,7 +1346,30 @@ export function useNewBook(inBook?: WizStep, inSheet?: number): NewBookView {
   // the work screen (3D로 보면서 만들기, Kim: "all of this is deciding the shape"): every section on one screen -
   // 뜰 것, 색, 실, 바늘과 크기, then the bag's shape and opening (or the knitted stitch) - and one way on, to 확인
   // the yarn-check swatch: a small piece in the picked yarn, hook and stitch, seen close up
+  // what the three-column screen says beside the inputs (Kim, 12/1): each section in a few words, the gauge as worked
+  // with, the parts, and the counts that are the pattern's own (a round piece: the stitches once round)
+  const desk = (): WorkDesk => {
+    const mats = draft.materials ?? [], knit = (draft.craft ?? (isKnit({ item: item.id }) ? "knit" : "crochet")) === "knit", hookMm = draft.hook ? hookMmOf(draft) : NaN;
+    const notes = picked ? new Map(partsOf(pp, undefined, item.id)) : new Map<string, string>(), first = pp.rows.find(r => r.part === "rows");
+    const plain = picked && !kit && !draft.free && !draft.paint && !draft.build && !isKnit({ item: item.id });
+    return {
+      sum: {
+        yarn: { text: [draft.colorName || draft.color?.toUpperCase(), mats.length ? mats[0] + (mats.length > 1 ? ` 외 ${mats.length - 1}` : "") : ""].filter(Boolean).join(" · ") || "고르지 않음", dot: draft.color },
+        needle: { text: Number.isFinite(hookMm) ? `${knit ? "대바늘" : "코바늘"} ${hookLabel(hookMm)}` : "고르지 않음" },
+        stitch: { text: draft.motif ? "모티프" : draft.pattern && PATTERN_BY_ID[draft.pattern] ? PATTERN_BY_ID[draft.pattern].ko : draft.crochetChart ? "그린 무늬" : isKnit({ item: item.id }) ? stitchOf(draft.stitch).ko : CROCHET[draft.crochetStitch ?? "sc"].ko },
+      },
+      gauge: { st: draft.mySt10 ? `내 게이지 ${draft.mySt10}코` : `${Math.round(10 / pp.g.w)}코`, rows: draft.myRows10 ? `내 게이지 ${draft.myRows10}단` : `${Math.round(10 / pp.g.h)}단` },
+      parts: rail.map(([k, t, on]) => ({ key: k, name: t, note: notes.get(t), on: railNow === k, off: !on, pick: () => setAsmPart(k) })),
+      counts: plain && (input.object === "bag" || input.object === "tube") ? [`둘레 ${pp.last}코`, `${pp.bodyRows}단`]
+        : input.object === "rows" && picked && !kit && !draft.free && !draft.paint && first ? [`${first.n}코`, `${pp.bodyRows}단`] : [undefined, undefined],
+      links: [
+        { label: "실 추가", to: ".xy-card", run: () => { const ex = draft.moreColors ?? []; if (ex.length < 4) patch({ moreColors: [...ex, { held: true }] }); } },
+        { label: "실 라벨 정보", to: ".nb-web > .nb-labelbox", run: () => window.dispatchEvent(new Event("yw:label")) },
+      ],
+    };
+  };
   const making = web && (step === 2 || step === 3) ? {
+    desk: wide ? desk() : undefined,
     // two parts (Kim: 무늬 테스트까지가 한 섹션): first the yarn - 실 (with its colour), 바늘, 무늬 테스트해보기 -
     // and on to 모양 만들기; then the shape alone, the parts put together. 실 다시 정하기 goes back.
     sections: !yarnSet ? [
