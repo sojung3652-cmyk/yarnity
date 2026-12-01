@@ -48,8 +48,8 @@ export function Avatar({ size }: { size: number }) {
     <span className={"my-avatar" + (url ? " has-photo" : "")} style={{ width: size, height: Math.round(size * 1345 / 1026) }} aria-hidden="true">
       {/* eslint-disable @next/next/no-img-element */}
       {url
-        ? <><img className="my-avatar-pic" src={url} alt="" /><img className="my-avatar-frame" src="/brand/avatar_lace.webp" alt="" /></>
-        : <img className="my-avatar-bird" src="/brand/avatar_bird.webp" alt="" />}
+        ? <><img className="my-avatar-pic" src={url} alt="" /><img className="my-avatar-frame" src="/brand/avatar_lace.webp" alt="" loading="lazy" /></>
+        : <img className="my-avatar-bird" src="/brand/avatar_bird.webp" alt="" loading="lazy" />}
       {/* eslint-enable @next/next/no-img-element */}
     </span>
   );

@@ -10,11 +10,13 @@ import { useEffect, useRef, useState } from "react";
 import { useBook } from "./Book/BookProvider";
 import { useMobile, usePhone } from "./mobile/useMobile";
 import { useHomeState } from "@/lib/homeState";
+import { useAhead } from "./useAhead";
 import "./nav.css";
 
 export function Nav() {
   const path = usePathname(), book = useBook(), m = useMobile(), router = useRouter(), hs = useHomeState(), phone = usePhone();
   const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null);
+  useAhead(true); // (phones too: this is in every page, bar or not)
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
     if (!open) return;

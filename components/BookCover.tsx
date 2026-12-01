@@ -52,7 +52,8 @@ export function BookCover({ p, w, over }: { p: Project; w?: number; over?: React
       // every cover the same height (Kim: a line on the shelf matters more than the width): the widest picture
       // fills the given width, a narrower one is narrower by its own proportions
       <span className={"mm-cover is-diary" + (dc.dark ? " is-dark" : "")} style={{ width: w ? Math.round(w * dc.ar / COVER_AR_MAX) : `${(dc.ar / COVER_AR_MAX) * 100}%` }} aria-hidden="true">
-        <img className="dc-img" src={coverSrc(dc.id)} alt="" />
+        {/* lazy: a change of page is not held until every cover has come (React waits for pictures that are not) */}
+        <img className="dc-img" src={coverSrc(dc.id)} alt="" loading="lazy" />
         <span className={"mm-tag" + (going ? " is-going" : "")}>{tagOf(p)}</span>
         <span className="dc-plate" style={{ left: `${l}%`, top: `${t}%`, width: `${pw}%`, height: `${ph}%` }}>
           <svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMid meet"><text x="50" y="15" dominantBaseline="central" textAnchor="middle" fontSize={fs}>{p.name}</text></svg>
