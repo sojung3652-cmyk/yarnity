@@ -21,7 +21,11 @@ h1,h2,h3{font-weight:300;margin:0;text-wrap:balance;letter-spacing:-.03em}
 /* readable long lines everywhere, web and app (Kim): Korean breaks between words, never inside one (a long word or
    address still breaks rather than overflow); paragraphs avoid a lone last word, short lines are balanced */
 body{word-break:keep-all;overflow-wrap:break-word}
-p,li,dd,dt,blockquote,figcaption,label,small,summary{text-wrap:pretty}
+dt,label,summary{text-wrap:pretty}
+/* what is read (Kim, 12/1: 단어가 길어졌다고 다음 줄로 내리면 안 돼): a line is filled to its end, a word goes on in the next line.
+   Names, buttons and labels keep their words whole. */
+p,li,dd,blockquote,figcaption,small{word-break:normal;text-wrap:wrap}
+:is(p,li,dd,blockquote,figcaption,small) :is(button,a,h1,h2,h3,h4,h5,h6,label,summary,th),:is(button,a,label,summary,h1,h2,h3,h4,h5,h6) :is(p,small){word-break:keep-all}
 h4,h5,h6,legend,caption{text-wrap:balance}
 p{margin:0}
 button,input,select{font:inherit;color:inherit}

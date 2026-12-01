@@ -173,3 +173,8 @@ html body .dlace{width:auto;min-width:min(var(--lw, 300px), 100%);height:auto;mi
   filter:drop-shadow(-1.5px 2px 1.5px rgba(88,62,46,.14));color:#6B625B}
 html body .dlace .dlace-satin{position:static;inset:auto}
 html body .dlace.is-fill{min-width:0}
+
+/* Korean paragraphs (Kim, 12/1): filled to both sides, the words going on in the next line; the first letter set in on About only */
+html body :is(.ab-text p,.my-memo-text,.my-data>p,.dict-body,.dict-summary,.dict-fixes li,.dict-faq-text b,.gl-summary,.gl-d-line,.gl-note,.gl-mistake,.gl-steps p,.ps-small,.flag,.tk-how,.tk-l-how,.ps-note td,.md p,.md li,.del-sheet p,.bk-pop p,.nb-help){word-break:normal;text-wrap:wrap}
+html body :is(.ab-text p,.my-memo-text,.my-data>p,.dict-body,.dict-summary,.dict-fixes li,.gl-summary,.gl-note,.gl-mistake,.gl-steps p,.ps-small,.flag,.md p,.md li){text-align:justify}
+html body .ab-text p{text-indent:1em}

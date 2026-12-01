@@ -51,7 +51,7 @@ function AboutBody({ film }: { film: React.ReactNode }) {
         {/* no counts (Kim, 12/1: they go on growing) */}
         <p>뜨개 사전에는 뜨개 용어와 상식, 실의 종류, 자주 묻는 질문이 정리되어 있습니다.</p>
         {/* Yarni the bird (Kim, 12/1) */}
-        <p>야니(Yarni)는 당신의 뜨개친구가 되어 줄, 반짝이는 실을 좋아하는 새입니다. 마음에 드는 실을 하나둘 물어다 모으던 야니는, 그 실이 바늘 끝에서 한 코씩 작품이 되는 모습을 보고 뜨개 곁에 머물게 되었습니다. 지금은 Yarnity의 AI 뜨개친구로서, 실과 바늘을 고를 때나 뜨다가 막힐 때 함께 답을 찾습니다.</p>
+        <p>야니(Yarni)는 당신의 뜨개친구가 되어 줄, 반짝이는 실을 좋아하는 새입니다. 마음에 드는 실을 하나둘 물어다 모으던 야니는, 그 실이 바늘 끝에서 한 코씩 작품이 되는 모습을 보고 뜨개 곁에 머물게 되었습니다. 실과 바늘을 고를 때나 뜨다가 막힐 때 함께 답을 찾아줍니다.</p>
       </div>
       <section className="ab-feat" aria-labelledby="abFeat">
         <h2 className="ab-h2" id="abFeat">주요 기능</h2>

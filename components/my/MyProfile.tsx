@@ -87,7 +87,7 @@ export function MyProfile() {
         <aside className="my-prof-side">
           <section className="my-data" aria-labelledby="myData">
             <h2 id="myData" className="my-h2">내 데이터</h2>
-            <p>작품, 사진, 위시는 이 브라우저에만 있습니다. 다른 기기로 옮기려면 파일로 내보내십시오.</p>
+            <p>작품, 사진, 위시는 이 브라우저에만 있습니다.</p>
             <div className="my-data-btns">
               <button type="button" className="my-btn" disabled={!!busy} onClick={exportAll}>{busy === "export" ? "만드는 중" : "내보내기"}</button>
               <button type="button" className="my-btn is-sub" disabled={!!busy} onClick={() => fileIn.current?.click()}>가져오기</button>
@@ -96,7 +96,7 @@ export function MyProfile() {
             {bad && <p className="my-hint">Yarnity에서 내보낸 파일이 아닙니다.</p>}
             {bigNote && <p className="my-hint" role="status">{bigNote}</p>}
           </section>
-          <p className="my-login">로그인 · 준비 중 — 나중에 로그인하면 여러 기기에서 같이 쓸 수 있습니다.</p>
+          <p className="my-login">로그인 · 준비 중</p>
         </aside>
       </div>
       {pending && sum && (
