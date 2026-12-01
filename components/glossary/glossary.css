@@ -78,7 +78,8 @@ body:has(.gl){background:#F7EEEE}
 .gl-step-no{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pale);color:var(--deep);font:700 13px/1 "Noto Serif KR",serif}
 .gl-steps p{margin:3px 0 0;font-size:14.5px;line-height:1.7}
 .gl-step-img{display:block;width:92px;height:70px;border-radius:10px;object-fit:cover}
-.gl-step-img.is-empty{background:repeating-linear-gradient(135deg,#EFE8E6 0 8px,#E8E1DF 8px 16px)}
+/* a step without a picture has no box for one (Kim, 12/1): its words take the width */
+.gl-steps li.is-plain,:is(.gl-phone,.glf) .gl-steps li.is-plain{grid-template-columns:24px minmax(0,1fr)}
 .gl-mistake{margin:0;padding:6px 8px;font-size:14px;line-height:1.75}
 .gl-related{display:flex;flex-wrap:wrap;gap:8px}
 .gl-chip{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;font-size:13.5px;cursor:pointer;filter:drop-shadow(-1px 1.5px 1.5px rgba(88,62,46,.1))}

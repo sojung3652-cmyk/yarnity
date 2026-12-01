@@ -139,11 +139,11 @@ export function TermDetail({ term, onGo }: { term: GlossTerm; onGo: (t: GlossTer
           <LaceTitle>뜨는 방법</LaceTitle>
           <ol className="gl-steps">
             {term.steps.map((st, i) => (
-              <li key={i}>
+              <li key={i} className={st.image ? undefined : "is-plain"}>
                 <span className="gl-step-no" aria-hidden="true">{i + 1}</span>
                 <p>{st.text}</p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {st.image ? <img className="gl-step-img" src={st.image} alt={`${i + 1}단계 그림`} /> : <span className="gl-step-img is-empty" aria-hidden="true" />}
+                {st.image && <img className="gl-step-img" src={st.image} alt={`${i + 1}단계 그림`} />}
               </li>
             ))}
           </ol>
