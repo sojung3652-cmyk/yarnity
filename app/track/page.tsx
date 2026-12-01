@@ -296,7 +296,7 @@ export function TrackScreen() {
               <p className="ms-go-sub">{done ? "다 떴습니다" : nx ? `다음 ${nx.label} · ${nx.n}코` : "마지막 단"}</p>
             </div>
             {/* Yarni right beside 한 단 끝 (Kim): the AI badge patch, the lace shorter by its width */}
-            <StitchButton icon={null} patch="/brand/ai_badge.webp" label="Yarni" aria-label="Yarni와 상의하기" onClick={() => setChat(c => ({ ...c, open: true }))} />
+            <StitchButton icon={null} patch="/brand/yarni_badge.webp" label="Yarni" aria-label="Yarni와 상의하기" onClick={() => setChat(c => ({ ...c, open: true }))} />
           </div>
         </div>
         {bigChart && (

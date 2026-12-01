@@ -1,6 +1,6 @@
 /* "AI와 상의" (components/newbook/AiPanel.tsx): a chat app's structure in Yarnity's own look (Kim) - the blush
    page #F7EDEB, ivory #FFFDF8, words #3F3532 / #6B5D55, baby pink #E2A9B3 for what is chosen (Kim: no lavender left), mocha #4A3830 for
-   the send button, the gold-thread star, cloth patches; Noto Serif KR / Noto Sans KR. Light from the upper
+   the send button, Yarni's bird badge, cloth patches; Noto Serif KR / Noto Sans KR. Light from the upper
    right: shadows fall to the lower left. Type never under 11px; touch areas 44 x 44 on phones; the box 16px. */
 .aic-root{--ink:#6B625B;--ink2:#6A5D56;--ink3:#8B7E75;--ivory:#FFFDF8;--blush:#F6EDEB;--lav:#DEAAB3;--mocha:#493831;--line:rgba(136,114,90,.3);
   position:fixed;inset:0;z-index:140;font-family:"Noto Serif KR",serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
@@ -8,7 +8,7 @@
 .aic-root .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .aic-dim{position:fixed;inset:0;background:rgba(59,42,35,.3);animation:aic-fade .2s ease}
 .aic-panel{position:absolute;display:flex;overflow:hidden;background:var(--blush)}
-.aic-star{flex:none;display:block;object-fit:contain;filter:drop-shadow(-1px 1px 1px rgba(88,60,23,.3))}
+.aic-yarni{flex:none;display:block;object-fit:contain;filter:drop-shadow(-1px 1px 1px rgba(88,60,23,.22))}
 .aic-icon{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:none;cursor:pointer;color:var(--ink2)}
 .aic-icon svg{width:21px;height:21px}
 .aic-icon:hover{background:rgba(108,83,81,.08);color:var(--ink)}
@@ -122,9 +122,9 @@
 .aic-edit button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:#EEE6DD;font-size:13px;cursor:pointer}
 .aic-edit .is-go{background:var(--mocha);color:#ffffff}
 .aic-edit .is-go:disabled{opacity:.4}
-/* the AI: no bubble, the whole width, the star at the upper left */
+/* the AI: no bubble, the whole width, Yarni at the upper left */
 .aic-ai{display:flex;gap:12px;align-items:flex-start}
-.aic-ai>.aic-star{margin-top:2px}
+.aic-ai>.aic-yarni{margin-top:0}
 .aic-ai-body{flex:1;min-width:0}
 .md{font-size:15px;line-height:1.75;color:var(--ink)}
 .md p{margin:0 0 10px}
@@ -161,7 +161,7 @@
 .aic-prop-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .aic-prop-done{margin:8px 0 0;font-size:13px;font-weight:600;color:#5F794F}
 
-/* a new conversation: the star, the question, the box in the middle */
+/* a new conversation: Yarni, the question, the box in the middle */
 .aic-fresh{display:flex;flex-direction:column;align-items:center;margin:auto 0;padding:24px 0 8vh;text-align:center}
 .aic-fresh.is-sheet{padding:4px 0 8px;margin-top:0}
 .aic-fresh h2{margin:12px 0 22px;font:700 22px/1.4 "Noto Serif KR",serif;color:var(--ink)}
@@ -330,22 +330,109 @@
 .aic-send:disabled{opacity:.45}
 .aic-root.is-phone .aic-send,.aic-root.is-win .aic-send{width:32px;height:32px}
 .aic-root.is-phone .aic-send{width:36px;height:36px}
-/* the first screen's gold star breathes (Kim): a little brighter (+15%) and back every 2.4s, its size unchanged */
+/* the first screen's badge breathes (Kim): a little brighter (+15%) and back every 2.4s, its size unchanged */
 .aic-glint{position:relative;display:inline-block;line-height:0}
-.aic-glint .aic-star{animation:aic-breathe 2.4s ease-in-out infinite}
-@keyframes aic-breathe{0%,100%{filter:drop-shadow(-1px 1px 1px rgba(88,60,23,.3)) brightness(1)}50%{filter:drop-shadow(-1px 1px 1px rgba(88,60,23,.3)) brightness(1.15)}}
-@media (prefers-reduced-motion:reduce){.aic-glint .aic-star{animation:none}}
+.aic-glint .aic-yarni{animation:aic-breathe 2.4s ease-in-out infinite}
+@keyframes aic-breathe{0%,100%{filter:drop-shadow(-1.5px 3px 3px rgba(79,58,42,.22)) brightness(1)}50%{filter:drop-shadow(-1.5px 3px 3px rgba(79,58,42,.22)) brightness(1.06)}}
+@media (prefers-reduced-motion:reduce){.aic-glint .aic-yarni{animation:none}}
 /* ...and three tiny gold crosses around it wink in turn (Kim): each on for 0.6s, one after another */
 .aic-wink{position:absolute;fill:#D7BC7E;opacity:0;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(253,236,184,.9));animation:aic-wink 1.8s ease-in-out infinite}
-.aic-wink.w0{width:9px;height:9px;left:-8px;top:-2px;animation-delay:0s}
-.aic-wink.w1{width:7px;height:7px;right:-9px;top:6px;animation-delay:.6s}
-.aic-wink.w2{width:8px;height:8px;right:-2px;bottom:-7px;animation-delay:1.2s}
+.aic-wink.w0{width:9px;height:9px;left:-10px;top:0;animation-delay:0s}
+.aic-wink.w1{width:7px;height:7px;right:-10px;top:2px;animation-delay:.6s}
+.aic-wink.w2{width:8px;height:8px;right:-4px;bottom:-4px;animation-delay:1.2s}
 @keyframes aic-wink{0%,40%,100%{opacity:0;transform:scale(.4)}17%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.aic-wink{animation:none;opacity:0}}
-/* ...and a soft streak of light across the star every 3.5s (0.9s), masked to its shape - dimmer than first tried (Kim) */
+/* ...and a soft streak of light across the bird every 3.5s (0.9s), masked to its shape - dimmer than first tried (Kim) */
 .aic-glint::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(115deg,transparent 0 38%,rgba(255,250,230,.45) 50%,transparent 62%) no-repeat;background-size:250% 100%;background-position:150% 0;
-  -webkit-mask:url(/mobile/diary/star.webp) center / contain no-repeat;mask:url(/mobile/diary/star.webp) center / contain no-repeat;
+  -webkit-mask:url(/brand/yarni_bird.webp) center / contain no-repeat;mask:url(/brand/yarni_bird.webp) center / contain no-repeat;
   mix-blend-mode:screen;animation:aic-sweep 3.5s ease-in-out infinite}
 @keyframes aic-sweep{0%{background-position:150% 0}26%,100%{background-position:-50% 0}}
 @media (prefers-reduced-motion:reduce){.aic-glint::after{animation:none;opacity:0}}
+
+/* ---- the site's own look (Kim, 12/1: 대화창 디자인도 점검): the pages' plain ivory in place of the blush, thin lines, small
+   corners, no pills, no weave; the dusty rose only for what is chosen. Places and sizes as they were. ---- */
+.aic-root{--ivory:#FFFDF8;--blush:#F9F4EA;--lav:#C9A9A6;--mocha:#7A7068;--line:#E1D6C8;--ink2:#7A7068;--ink3:#897E76}
+.aic-root.is-win .aic-panel{border-radius:10px;background:#FBF7EF;box-shadow:0 0 0 1px #E5DACF,-14px 20px 40px -18px rgba(59,42,35,.32)}
+.aic-root.is-phone .aic-panel{border-radius:12px 12px 0 0}
+.aic-root.is-phone.is-page .aic-panel{border-radius:0}
+.aic-root.is-win .aic-bar{border-bottom-color:#E5DACF}
+.aic-title{font-weight:600;color:var(--ink)}
+.aic-title:disabled{color:var(--ink)}
+.aic-icon:hover,.aic-title:not(:disabled):hover,.aic-acts button:hover:not(:disabled),.aic-row-more:hover{background:rgba(149,138,129,.12)}
+/* the conversations */
+.aic-side{background:#F6F0E5;border-right-color:#E5DACF}
+.aic-root.is-phone .aic-row-main{background:#F6F0E5}
+.aic-root.is-win .aic-drawer-dim,.aic-root.is-win .aic-drawer{border-radius:0}
+.aic-search{border-radius:4px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E1D6C8}
+.aic-search:focus-within{box-shadow:inset 0 0 0 1.5px #A29A93}
+.aic-row,.aic-row-main,.aic-newrow,.aic-archbtn,.aic-arch-head{border-radius:4px}
+.aic-row.is-on .aic-row-main,.aic-root.is-phone .aic-row.is-on .aic-row-main{border-left-color:#B98F92;border-radius:0 4px 4px 0;background:#FFFDF8}
+.aic-linkdot{background:#B98F92}
+.aic-pop{border-radius:5px;box-shadow:0 0 0 1px #E5DACF,-4px 8px 18px -8px rgba(59,42,35,.28)}
+.aic-pop button{border-radius:3px}.aic-pop button:hover{background:#F6F0E5}
+.aic-row-acts .is-arch{background:#EFE6D8;color:#7A7068}
+/* what is said */
+.aic-me-bubble{border-radius:8px;background:#F1E8DB}
+.aic-root.is-win .aic-me-bubble{border-radius:8px}
+.aic-edit{border-radius:8px;box-shadow:inset 0 0 0 1px #C9BBAA}
+.aic-edit button,.aic-notice button{border-radius:4px}
+.aic-edit .is-go{background:#8B6064}
+.aic-date::before,.aic-date::after{background:#E5DACF}
+.aic-notice{border-radius:5px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E5DACF}
+.md th{background:#F6F0E5}.md th,.md td{border-color:#E5DACF}
+.aic-ai{gap:11px}
+.aic-chips button,.aic-starters button{border-radius:4px;border-color:#E1D6C8;background:#FFFDF8;color:#6B625B}
+.aic-chips button:hover:not(:disabled),.aic-starters button:hover:not(:disabled){border-color:#A29A93;background:#FAF3EF}
+/* the proposal: the 3D screen's card - ivory, a thin line; small plain buttons (Kim: no big cloth ones) */
+.aic-prop-btns{gap:7px;margin-top:12px}
+.aic-prop-btns button{min-height:32px;padding:0 13px;border:0;border-radius:4px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #CCBFB5;font-size:12.5px;color:#6B625B;cursor:pointer}
+.aic-prop-btns .is-go{background:#8B6064;box-shadow:none;color:#FFFDF8}
+.aic-prop{padding:14px 16px 14px;border:0;border-image:none;border-radius:5px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E1D6C8;filter:none}
+.aic-prop-kick{color:#897E76}
+/* the box */
+.aic-box,.aic-root.is-win .aic-box{border-radius:8px;box-shadow:-2px 4px 10px -8px rgba(69,48,35,.25)}
+.aic-box:focus-within{border-color:#A29A93}
+.aic-plus{border-radius:4px}
+.aic-ctag,.aic-ptag{border-radius:4px;background:#F1E8DB;color:#7A7068}
+.aic-ctag button{border-radius:3px;color:#7A7068}.aic-ctag button:hover{background:rgba(149,138,129,.18)}
+.aic-thumbs img{border-radius:5px}
+.aic-down{border-radius:50%;border-color:#E1D6C8}
+.aic-offline{border-radius:4px}
+/* sheets and the question */
+.aic-menu{background:#FBF7EF;border-radius:12px 12px 0 0}
+.aic-mi,.aic-link button{border-bottom-color:#E5DACF}
+.aic-link button[aria-pressed="true"] b{color:#8B6064}
+.aic-ask{border-radius:8px;background:#FFFDF8;box-shadow:0 0 0 1px #E5DACF,-6px 10px 26px -10px rgba(59,42,35,.3)}
+.aic-ask button{border-radius:4px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #CCBFB5}
+.aic-ask button.danger{background:#FFFDF8;color:#A94242;box-shadow:inset 0 0 0 1px #D9B3B0}
+@media (min-width:768px){.aic-menu{border-radius:8px}}
+/* 새 대화 */
+.aic-fresh h2{margin:20px 0 24px;font-size:20px;font-weight:600}
+.aic-root.is-win .aic-fresh h2{margin:16px 0 18px;font-size:16px;font-weight:600}
+/* 수정 and 복사 under my message stand in the gap below it: kept unseen they left twice the gap before the answer */
+.aic-me{position:relative}
+.aic-me-acts{position:absolute;right:0;top:100%;margin-top:0;white-space:nowrap}
+.aic-root.is-phone .aic-me-acts{position:static}
+/* 보내기: plain, the site's dusty rose - no cloth, no stitched ring */
+.aic-send,.aic-send.is-stop{border-radius:6px;background:#8B6064;color:#FFFDF8;box-shadow:none}
+.aic-send.is-stop{background:#A29A93}
+.aic-send::after{content:none}
+.aic-send:disabled{background:#D9CDC2;opacity:1}
+/* phones: the box and what is pressed, smaller and plainer (Kim, 12/1: 앱 버튼은 너무 거대하니 간소화) */
+.aic-root.is-phone .aic-send,.aic-root.is-phone .aic-plus{width:30px;height:30px}
+.aic-root.is-phone .aic-send svg,.aic-root.is-phone .aic-plus svg{width:15px;height:15px}
+.aic-plus{box-shadow:none}.aic-plus:hover{box-shadow:none;background:rgba(149,138,129,.12)}
+.aic-root.is-phone .aic-box{padding:10px 10px 8px 14px}
+.aic-root.is-phone .aic-box textarea{line-height:22px;min-height:24px}
+.aic-root.is-phone .aic-box-row{margin-top:4px}
+.aic-root.is-phone .aic-chips button,.aic-root.is-phone .aic-starters button{min-height:34px;padding:0 12px;font-size:12.5px}
+.aic-root.is-phone .aic-chips,.aic-root.is-phone .aic-starters{gap:7px}
+.aic-root.is-phone .md,.aic-root.is-phone .aic-me-bubble p,.aic-root.is-phone .aic-thinking{font-size:14px;line-height:1.7}
+.aic-root.is-phone .aic-me-bubble{padding:8px 12px}
+.aic-root.is-phone .aic-title{font-size:13.5px}
+.aic-root.is-phone .aic-bar .aic-icon svg{width:18px;height:18px}
+.aic-root.is-phone .aic-fresh h2{margin:16px 0 20px;font-size:17px}
+.aic-root.is-phone .aic-drawer .aic-row-title,.aic-root.is-phone .aic-newrow{font-size:13.5px}
+.aic-root.is-phone .aic-newrow{min-height:44px}
+.aic-root.is-phone .aic-prop ul{font-size:13px}

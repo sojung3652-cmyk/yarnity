@@ -1,5 +1,5 @@
 "use client";
-// The one AI button (Kim): a round linen badge with a gold-thread star, fixed at the lower right, web and phones.
+// The one AI button (Kim): a round linen badge with Yarni, the gold-thread bird (Kim, 12/1), fixed at the lower right, web and phones.
 // It opens the AI as before (web: the 400px window; phones: the AI sheet) and hides while the AI is open.
 // Not shown on the phone home (its AI와 상의 tile stays), the opening, inside the book (the web 3D book, 도안 만들기 on both) or on /ai; there the book's own
 // AI tab is the way in. Phones: it floats 12px above a screen's fixed foot (뜨기 시작, 한 단 끝 ...) when there is

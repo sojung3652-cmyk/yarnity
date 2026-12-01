@@ -18,7 +18,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { usePathname, useRouter } from "next/navigation";
 import { useBook } from "@/components/Book/BookProvider";
 import { useApp } from "@/components/AppProvider";
-import { ClothPatch } from "@/components/diary/Diary";
 import { FoilLogo } from "@/components/FoilLogo";
 import { ask } from "@/components/ai/ask";
 import { Markdown } from "@/components/ai/Markdown";
@@ -111,7 +110,9 @@ function diffLines(base: Draft, p: Proposal): { k: string; from?: string; to: st
   return out.length ? out : p.labels.map(l => ({ k: "", to: l }));
 }
 
-const Star = ({ size = 22 }: { size?: number }) => <img className="aic-star" src="/mobile/diary/star.webp" alt="" aria-hidden="true" style={{ width: size, height: size }} />; // eslint-disable-line @next/next/no-img-element
+/** Yarni, the gold-thread bird alone (Kim, 12/1: 채팅창에도 뱃지 동그란 거 턱 놓지마) - no round badge in the window */
+// eslint-disable-next-line @next/next/no-img-element
+const Yarni = ({ size = 24 }: { size?: number }) => <img className="aic-yarni" src="/brand/yarni_bird.webp" alt="" aria-hidden="true" style={{ width: size, height: size }} />;
 const I = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const Ic = {
   dots: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="18.5" cy="12" r="1.6" fill="currentColor" /></svg>,
@@ -453,10 +454,8 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
         <>
           {arch ? (
             <button type="button" className="aic-arch-head" onClick={() => setArch(false)}>{Ic.back}<b>보관함</b><span>{archN}</span></button>
-          ) : phone
-            ? <ClothPatch color="yellow" small className="aic-new" onClick={() => go(null)}>+ 새 대화</ClothPatch>
-            // wide screens: a quiet row in place of the big yellow patch (Kim)
-            : <button type="button" className="aic-newrow" onClick={() => go(null)}>{Ic.pen}<span>새 대화</span></button>}
+          ) : // a quiet row in place of the big patch (Kim; phones too, 12/1)
+            <button type="button" className="aic-newrow" onClick={() => go(null)}>{Ic.pen}<span>새 대화</span></button>}
           <label className="aic-search"><span className="sr">대화 찾기</span>{Ic.search}
             <input ref={searchRef} type="search" value={q} placeholder="대화 찾기" onChange={e => setQ(e.target.value)} />
           </label>
@@ -566,7 +565,7 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
               {x.retry && i === conv.msgs.length - 1 && <button type="button" disabled={!!busy} onClick={() => again(i)}>다시 시도</button>}</p>
           ) : (
             <div className="aic-ai">
-              <Star />
+              <Yarni />
               <div className="aic-ai-body">
                 <Markdown text={x.text} />
                 {x.stopped && <p className="aic-stopped">여기서 멈췄습니다</p>}
@@ -584,7 +583,7 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
       {busy && busy.id === conv.id && (
         <div className="aic-item">
           <div className="aic-ai is-live">
-            <Star />
+            <Yarni />
             <div className="aic-ai-body" aria-live="polite">
               {busy.text ? <Markdown text={busy.text} /> : <p className="aic-thinking">생각하는 중 <span className="aic-dots" aria-hidden="true"><i /><i /><i /></span></p>}
             </div>
@@ -596,9 +595,9 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
   const starters = step > 0 && !stepOff ? STEP_CHIPS[step] ?? STARTERS : STARTERS;
   const fresh = (
     <div className={"aic-fresh" + (sheet ? " is-sheet" : "")}>
-      {/* the gold star breathes (Kim): a touch brighter and back every 2.4s; three tiny glints around it wink in turn */}
+      {/* Yarni breathes (Kim, as the star did): a touch brighter and back every 2.4s; three tiny glints around it wink in turn */}
       <span className="aic-glint" aria-hidden="true">
-        <Star size={40} />
+        <Yarni size={46} />
         {[0, 1, 2].map(i => <svg key={i} className={"aic-wink w" + i} viewBox="0 0 10 10"><path d="M5 0 5.9 4.1 10 5 5.9 5.9 5 10 4.1 5.9 0 5 4.1 4.1Z" /></svg>)}
       </span>
       <h2>오늘은 무엇을 떠 보시겠습니까?</h2>
@@ -759,13 +758,13 @@ function ProposalCard({ lines, done, shape, onApply, onKeep }: { lines: { k: str
         {/* 모양 (Kim): asked, not taken by itself - on to the next step as it is, or more talk first */}
         <p className="aic-prop-ask">이대로 적용하고 다음 단계로 넘어가시겠습니까, 아니면 더 이야기를 나누시겠습니까?</p>
         <div className="aic-prop-btns">
-          <ClothPatch color="yellow" small onClick={onApply}>이대로 적용하고 다음 단계로</ClothPatch>
-          <ClothPatch color="cream" small onClick={onKeep}>더 이야기하기</ClothPatch>
+          <button type="button" className="is-go" onClick={onApply}>이대로 적용하고 다음 단계로</button>
+          <button type="button" onClick={onKeep}>더 이야기하기</button>
         </div>
       </> : (
         <div className="aic-prop-btns">
-          <ClothPatch color="yellow" small onClick={onApply}>이 값으로 바꾸기</ClothPatch>
-          <ClothPatch color="cream" small onClick={onKeep}>그대로 두겠습니다</ClothPatch>
+          <button type="button" className="is-go" onClick={onApply}>이 값으로 바꾸기</button>
+          <button type="button" onClick={onKeep}>그대로 두겠습니다</button>
         </div>
       )}
     </div>

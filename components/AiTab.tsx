@@ -70,7 +70,7 @@ export function AiTab({ variant }: { variant: "menu" | "page" | "phone" }) {
         </g>
       </svg>
       {/* the gold-thread star (Girl's Diary), as on the phone's AI와 상의 */}
-      <img className="ai-ftab-star" src="/mobile/diary/star.webp" alt="" aria-hidden="true" />
+      <img className="ai-ftab-star" src="/brand/yarni_bird.webp" alt="" aria-hidden="true" />
       <span className="ai-ftab-tip" aria-hidden="true">Yarni와 상의</span>
     </button>
   );

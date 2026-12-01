@@ -23,8 +23,8 @@ const ICONS = {
   pen: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5 9 19H5v-4Z" {...I} /><path d="M13.5 6.5 17.5 10.5" {...I} /></svg>,
   // a closed book with a ribbon
   handbook: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h11.5a.5.5 0 0 1 .5.5v14.5H7.5A1.5 1.5 0 0 1 6 18V4.5Z" {...I} /><path d="M6 18a1.5 1.5 0 0 1 1.5-1.5H18" {...I} /><path d="M14 4.5v5l-1.5-1-1.5 1v-5" {...I} /></svg>,
-  // the gold star (always gold)
-  star: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 13.9 10.1 20.8 12 13.9 13.9 12 20.8 10.1 13.9 3.2 12 10.1 10.1Z" {...I} /></svg>,
+  // Yarni, the bird of Kim's badge in a line
+  bird: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 9.1 5.6 8.2C6 6.1 7.6 4.8 9.5 4.8c2.1 0 3.6 1.3 4.1 3.2.3 1.1 1 1.8 2 2.4l5.2 3.5-1.2 2.1-3.1-1.1c-1.3 1.6-3.1 2.4-5.1 2.4-3.4 0-6-2.4-6-5.6 0-1.2.1-2.3.2-3.5" {...I} /><path d="M9.2 11.2c.6 2 2.4 2.9 4.9 1.6" {...I} /><path d="M8.8 8.2h.01" {...I} /></svg>,
 };
 
 export function PhoneTabBar() {
@@ -51,9 +51,8 @@ export function PhoneTabBar() {
       {/* (About is under the home, scrolled to - Kim, 11/30: 언더바 너무 지저분) */}
       <button type="button" className="ptab-t ptab-yarni" aria-current={yarni ? "page" : undefined} aria-label="Yarni에게 물어보기"
         onClick={() => setChat(c => ({ ...c, open: true }))}>
-        {/* Yarni: Kim's embroidered gold star (public/mobile/star_square.webp - diary/star.webp set on a square, not stretched) */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="ptab-star" src="/mobile/star_square.webp" alt="" width={26} height={26} /><span className="sr" lang="en">Yarni</span></button>
+        {/* Yarni is a bird (Kim, 12/1), drawn as the bar's other icons are, as small (Kim: 앱 버튼은 너무 거대하니 간소화) */}
+        {ICONS.bird}<span className="sr" lang="en">Yarni</span></button>
     </nav>
   );
 }

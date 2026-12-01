@@ -146,7 +146,7 @@ export function MobilePatternScreen() {
             <p className="ms-go-sub">{started ? `${pp.rows[cur].label}부터` : "1단부터"} · 화면이 꺼지지 않습니다</p>
           </div>
           {/* Yarni right beside it (Kim), as on 따라 뜨기; the floating badge stays off this screen */}
-          <StitchButton icon={null} patch="/brand/ai_badge.webp" label="Yarni" aria-label="Yarni와 상의하기" onClick={() => setChat(c => ({ ...c, open: true }))} />
+          <StitchButton icon={null} patch="/brand/yarni_badge.webp" label="Yarni" aria-label="Yarni와 상의하기" onClick={() => setChat(c => ({ ...c, open: true }))} />
         </div>
       </div>
 
