@@ -230,13 +230,13 @@ export function GlossaryScreen({ id, inDict = false }: { id?: string; inDict?: b
       {/* the heading as on My Page (Kim): 뜨개 사전 (it was 용어집) on the slim ivory lace in the middle, nothing under it */}
       <header className="gl-whead"><h1 className="gl-whead-title">뜨개 사전</h1></header>
       {/* in the 뜨개 사전 the categories are its filter row, over the list and the term (the room is narrower) */}
-      {/* (Kim, 12/1) wide screens: the name and how many, the search at the right, a thin line; the categories as plain words */}
-      {inDict && !phone && <header className="gl-dict-head"><h1>용어집<small>{TERMS.length}개</small></h1><Search s={s} /></header>}
+      {/* (Kim, 12/1; phones too) the name and how many, the search at the right, a thin line; the categories as plain words */}
+      {inDict && <header className="gl-dict-head"><h1>용어집<small>{TERMS.length}개</small></h1><Search s={s} /></header>}
       {inDict && <div className="gl-dict-tabs"><Tabs s={s} /></div>}
       <div className={"gl-cols" + (inDict ? " is-dict" : "")}>
         {!inDict && <aside className="gl-col-tabs"><Tabs s={s} column /></aside>}
         <div className="gl-col-list">
-          {(!inDict || phone) && <Search s={s} />}
+          {!inDict && <Search s={s} />}
           <div className="gl-list-scroll"><Rows s={s} selected={term?.id ?? null} onPick={pick} inline={phone ? t => <TermDetail term={t} onGo={x => pick(x)} /> : undefined} /></div>
         </div>
         {/* wide screens (Kim): the term comes up from below like a memo slip; nothing chosen, no panel at all */}

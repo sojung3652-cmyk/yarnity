@@ -465,11 +465,10 @@
 }
 @media (min-width:768px){.my-mi>span{padding-left:0}.my-mi.is-on>span::before{display:none}}
 
-/* every page's head the same (Kim, 12/1: 마이페이지와 핸드북 모든 소제목에 동일한 레이아웃; wide screens): the name large and
+/* every page's head the same (Kim, 12/1: 마이페이지와 핸드북 모든 소제목에 동일한 레이아웃; phones too): the name large and
    how many, what belongs to it at the right, a thin line; under it the row of words - plain, the chosen one underlined.
-   What is under them stays as it was. Phones keep their labels. */
-.my-count{display:none}
-@media (min-width:768px){
+   What is under them stays as it was. */
+@media all{
   html body .my-right:has(.gl-dict-head)>.my-head{display:none}
   html body .my .my-head,html body .gl-dict-head{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;box-sizing:border-box;min-height:68px;margin:32px 0 0;padding:0 0 24px;border-bottom:1px solid #E5DACF;text-align:left}
   html body .my .my-head .my-title.my-title,html body .gl-dict-head h1{display:flex;align-items:baseline;justify-content:flex-start;gap:13px;width:auto;min-width:0;min-height:0;aspect-ratio:auto;margin:0;padding:0;background:none;filter:none;
@@ -507,3 +506,26 @@
   html body .my .my-wish-shelf{margin-top:0}
 }
 @media (min-width:768px) and (max-width:1080px){html body .dict .gl-cols.is-dict{gap:28px}}
+/* phones: the same, smaller; the search on a line of its own, the words in one line that slides */
+@media (max-width:767.98px){
+  html body .my-over{display:block;margin:0 0 -4px;font:500 10px/1 var(--font-cormorant),"Cormorant Garamond",Georgia,serif;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;text-align:center;color:#8B807B}
+  html body .my .my-head,html body .gl-dict-head{flex-wrap:wrap;gap:14px 20px;min-height:0;margin:30px 0 0;padding:0 0 18px}
+  html body .my .my-head .my-title.my-title,html body .gl-dict-head h1{gap:9px;font-size:20px}
+  html body .my .my-head .my-count,html body .gl-dict-head h1 small{font-size:11.5px}
+  html body .my .my-head-end:has(label),html body .dict.my .my-head-end,html body .dict.my .gl-dict-head .gl-search{flex:1 0 100%;width:100%}
+  html body .dict.my .my-head .dict-find,html body .my .my-head-end .mine-find,html body .my .my-head-end .mine-find:focus-within{flex:1 1 auto;width:100%;box-sizing:border-box}
+  html body .dict .gl-dict-tabs,html body .dict .dict-filters,html body .dict .dict-tabrow{margin-bottom:28px}
+  html body .dict .gl-dict-tabs,html body .dict .dict-filters,html body .dict .dict-tabrow,html body .my .mine-tabs{flex-wrap:nowrap;gap:0 19px;padding:0;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+  html body .dict .gl-dict-tabs .gl-tabs{flex-wrap:nowrap;gap:0 19px;width:max-content}
+  html body :is(.dict .gl-dict-tabs,.dict .dict-filters,.dict .dict-tabrow,.my .mine-tabs)::-webkit-scrollbar{display:none}
+  html body .dict.my .gl-wide .gl-dict-tabs .gl-tab.gl-patch,html body .dict.my .gl-wide .gl-dict-tabs .gl-tab.gl-patch[aria-selected="true"],html body .dict .dict-chip,html body .dict .dict-chip.is-on,
+  html body .dict .dict-tabrow .dict-tablabel,html body .dict .dict-tabrow .dict-tablabel.is-on,html body .my .mine-tabs .mine-tab{flex:none;margin:0;padding:15px 0 13px}
+  html body .dict .dict-filters-sep{flex:none}
+  html body .my .mine-row{display:block;margin-bottom:8px;border-bottom:0}
+  html body .my .mine-tabs{border-bottom:1px solid #E5DACF}
+  html body .my .mine-right{display:flex;justify-content:flex-end;margin-top:10px}
+  html body .my .my-hook-in-shelf{margin-bottom:26px}
+  html body .dict .gl-cols.is-dict{gap:0}
+}
+/* (the Handbook's oval has no gap over it; its list began under the search that is now in the head) */
+@media (max-width:767.98px){html body .dict .my-over{margin-bottom:12px}html body .dict .gl-cols.is-dict .gl-col-list{padding-top:0}html body .dict .gl-cols.is-dict .gl-section:first-child{padding-top:0}}

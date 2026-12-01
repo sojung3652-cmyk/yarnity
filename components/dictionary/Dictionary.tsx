@@ -253,8 +253,8 @@ export function TroubleScreen() {
   const norm = (x: string) => x.replace(/s+/g, "").toLowerCase();
   const shown = TROUBLES.filter(t => (f === "all" || crafted(t.craft, f)) && (!q.trim() || norm([t.title, t.cause, t.why ?? "", ...(t.fixes ?? []), ...(t.related ?? []).map(id => termById(id)?.name ?? "")].join(" ")).includes(norm(q))));
   const ask = useAskYarni();
-  // the search: at the head's right, as the 용어집's (phones: where it was, over the questions)
-  const phone = !!usePhone(), find = (
+  // the search: in the head, as the 용어집's
+  const find = (
     <label className="dict-find is-faq"><span className="sr">질문 찾기</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
       <input type="search" value={q} placeholder="질문 찾기" onChange={e => setQ(e.target.value)} />
@@ -262,9 +262,8 @@ export function TroubleScreen() {
   );
   return (
     <>
-      <MyHead title="FAQ" count={`${TROUBLES.length}개`}>{!phone && find}</MyHead>
+      <MyHead title="FAQ" count={`${TROUBLES.length}개`}>{find}</MyHead>
       <Filters label="거르기" value={f} onPick={setF} groups={[[{ id: "all", label: "전체", n: TROUBLES.length }, { id: "crochet", label: "코바늘" }, { id: "knit", label: "대바늘" }]]} />
-      {phone && find}
       {shown.length === 0 && <p className="dict-none">&lsquo;{q.trim()}&rsquo;에 맞는 질문이 없습니다. Yarni에게 물어보십시오.</p>}
       <ul className="dict-faq">
         {shown.map(t => (

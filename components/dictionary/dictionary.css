@@ -11,8 +11,6 @@
 .dict .my-head{margin-bottom:30px}
 .dict-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 34px}
 .dict-filters-sep{width:1px;height:18px;margin:0 6px;background:rgba(141,131,122,.45)}
-/* (the count as the word itself; small on wide screens, myPage.css) */
-.dict-chip small{font:inherit}
 /* the filters as cloth labels (Kim): the ivory cloth patch of the buttons, the chosen one on the pink cloth */
 .dict-chip,.dict.my .gl-wide .gl-dict-tabs .gl-tab.gl-patch{min-height:0;height:auto;padding:0 6px;border-style:solid;border-width:10px;border-radius:0;
   border-image-source:url(/mobile/diary/patch_cream.webp);border-image-slice:62 fill;border-image-repeat:stretch;background:none;

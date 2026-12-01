@@ -9,7 +9,7 @@ import Link from "next/link";
 import { startEdit3d } from "@/lib/edit3d";
 import { YarnPreviewButton } from "@/src/features/yarn3d/YarnPreviewButton";
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useApp, type Removed } from "@/components/AppProvider";
 import { useBook } from "@/components/Book/BookProvider";
 import { BookCover, GoldDefs, ProgressBar, tagOf, whereOf } from "@/components/BookCover";
@@ -53,6 +53,15 @@ const SORT_KO: Record<Sort, string> = { recent: "최근에 뜬 순", created: "�
 
 /** everything a search can match: name, item, yarn, materials, colour (+ number), LOT */
 const haystack = (p: Project) => [p.name, ITEM[itemIdOf(p)].name, p.yarn, ...(p.materials ?? []), p.blend, p.colorName, p.colorNo, p.lot].filter(Boolean).join(" ").toLowerCase();
+
+/** the search: what is typed shows at once, the shelves follow when the typing rests (every letter drew them all again) */
+function SearchBox({ value, onValue }: { value: string; onValue: (v: string) => void }) {
+  const [t, setT] = useState(value), timer = useRef(0);
+  useEffect(() => { setT(value); }, [value]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return <input id="mineSearch" className="mine-search" type="search" autoComplete="off" placeholder="찾기" value={t}
+    onChange={e => { const v = e.target.value; setT(v); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => startTransition(() => onValue(v)), v ? 160 : 0); }} />;
+}
 
 /** books per shelf from the shelves' width: 5, then 4, then 3 */
 function useColumns() {
@@ -269,7 +278,7 @@ export function MineList({ query, onNew, onImport, examples = NONE, head, top }:
     <label className="mine-find" htmlFor="mineSearch">
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10.4 10.4 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
       <span className="sr">작품 찾기</span>
-      <input id="mineSearch" className="mine-search" type="search" autoComplete="off" placeholder="찾기" value={q} onChange={e => setQ(e.target.value)} />
+      <SearchBox value={q} onValue={setQ} />
     </label>
   );
   return (
