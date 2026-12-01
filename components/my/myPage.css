@@ -455,3 +455,31 @@
 
 /* (Kim, 11/29: 배경 민자 테스트) My Page on phones on the plain ivory too, as the web's already is */
 @media (max-width:767.98px){html body:has(.my) .my-bg{display:none}}
+
+/* wide screens as the app (Kim, 12/1: 로고를 가운데 배치하고 소제목을 일렬로, 앱처럼): the oval in the middle, the nickname's label
+   under it, the screens' names in one row from the left (Kim: 중앙 말고 좌측, 간격, 살짝 볼드) over a thin line, the chosen one underlined; the screen under it takes the
+   whole width (1096px). My Page and the Handbook (.dict). Phones keep their own (app/phone-web.css). */
+@media (min-width:768px){
+  html body .my-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  html body .my .my-left{position:static;flex-direction:column;align-items:center;gap:0;margin-top:24px;overflow:visible}
+  html body .my-me{flex-direction:column;gap:0}
+  html body .my-me .my-avatar{width:84px!important;height:110px!important} /* (over the size it is drawn with) */
+  html body .dict-me .dict-badge-img{width:84px}
+  html body .my-me b{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:120px;height:42px;margin-top:10px;padding:0 28px;
+    background:url(/brand/label_title.webp) center / 100% 100% no-repeat;filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.16));
+    font:700 15px/1 "Noto Serif KR",serif;color:#6B625B;white-space:nowrap}
+  html body .my-me b.is-empty{font-size:13px;font-weight:600;color:#8B807B}
+  html body .my-me small{display:block;margin-top:8px}
+  html body .my .my-menu{align-self:stretch;flex-direction:row;justify-content:flex-start;align-items:flex-end;gap:48px;margin:26px 0 0;border-bottom:1px solid #E7DED5}
+  html body .my-menu .dict-rule{display:none}
+  html body .my-mi,html body .my-mi.is-on,html body .my-mi.my-mi-btn{flex:none;justify-content:center;gap:7px;width:auto;min-height:0;margin-bottom:-1px;padding:4px 0 10px;border-bottom:1.5px solid transparent;border-radius:0;background:none;
+    font-size:14.5px;font-weight:600;white-space:nowrap}
+  html body .my-mi:hover{background:none;color:#6B625B}
+  html body .my-mi.is-on,html body .my-mi.is-on:hover{border-bottom-color:#8D837A;font-weight:800}
+  html body .my-mi>span{padding-left:0}
+  html body .my-mi>span::before{display:none}
+  html body .my-mi em{font-size:12px}
+}
+/* the cards keep about the size they had beside the menu: one more to a row now there is the width for it */
+@media (min-width:1000px){html body .dict .dict-grid.is-4,html body .my .my-gal{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1100px){html body .dict .dict-grid.is-4,html body .my .my-gal{grid-template-columns:repeat(5,minmax(0,1fr))}}
