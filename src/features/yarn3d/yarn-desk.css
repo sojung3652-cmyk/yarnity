@@ -130,3 +130,111 @@
 }
 /* (no room for the three in one line: the tools above the two buttons) */
 @media (max-width:1080px){.yw.yw-desk .yw-dock.yw-bar:not(.is-moved){bottom:62px}}
+
+/* ---- room round every item, smaller words (Kim 12/1: 모든 항목에 여백을 좀 주고 글자 크기 줄여서 고급스럽게). The right
+   column is drawn at .86: its sizes here are a little larger than they look ---- */
+.yw-desk .yd-steps button{gap:9px;font-size:12.5px!important;letter-spacing:.02em}
+.yw-desk .yd-steps b{width:20px;height:20px;font-size:11px}
+.yd-steps button+button::before{width:64px;margin:0 16px 0 12px}
+.yw.yw-desk .yw-x .yd-back,.yw.yw-desk .yd-btn{height:32px;padding:0 16px;font-size:12px;letter-spacing:.01em}
+.yw-desk .yw-tabname,.yw-desk .yw-name-in input{font-size:13px!important}
+.yw-desk .yw-name small{font-size:11.5px}
+/* left */
+.yw-desk .yd-left{padding:30px 22px 32px}
+.yw-desk .yd-grp+.yd-grp{margin-top:38px}
+.yw-desk .yd-grp h3{margin:0 0 12px;font-size:11.5px;letter-spacing:.06em;color:#897A73}
+.yw.yw-desk .yd-list button{min-height:46px;padding:8px 14px;font-size:12.5px}
+.yw-desk .yd-list em{gap:7px;font-size:11.5px;color:#897A73}
+.yw-desk .yd-list em i{width:10px;height:10px}
+.yw.yw-desk .yd-list button[aria-pressed="true"]{font-weight:600}
+.yw.yw-desk .yd-switch{min-height:40px;font-size:12.5px}
+.yd-switch i{width:30px;height:17px}.yd-switch i::after{width:13px;height:13px}
+.yd-switch[aria-checked="true"] i::after{translate:13px 0}
+/* stage */
+.yw-desk .yd-what{left:24px;top:20px;font-size:11.5px;line-height:32px;letter-spacing:.04em}
+.yw-desk .yd-view{right:22px;top:20px;gap:10px}
+.yw.yw-desk .yd-moon{height:32px}
+.yw.yw-desk .yd-seg button{height:32px;min-width:104px;font-size:12px}
+.yw.yw-desk .yd-seg button[aria-pressed="true"]{font-weight:600}
+.yw-desk .yd-yarni{left:24px;bottom:22px}
+.yw-desk .yw-corner{right:22px;bottom:22px}
+.yw-desk .yw-corner .yw-sim{height:32px!important;padding:0 14px!important;font-size:12px!important}
+.yw.yw-desk .yw-dock.yw-bar:not(.is-moved){bottom:22px}
+.yw.yw-desk .yw-barrow .yw-grip{height:32px;width:24px}
+.yw.yw-desk .yw-barrow .yw-opt{height:32px;padding:0 17px;font-size:12px}
+.yw.yw-desk .yw-bar .yw-barmenu{gap:16px 22px;padding:16px 18px!important}
+.yw.yw-desk .yw-barmenu .yw-opt,.yw.yw-desk .yw-barmenu .yw-act{font-size:12px}
+.yw.yw-desk .yw-barmenu .yw-grp{gap:8px}
+.yw.yw-desk .yw-barmenu .yw-grp-n{font-size:11px}
+.yw-desk .yd-sizes text{font-size:11.5px}
+.yw-desk .yw-stat{padding:0 24px;font-size:12px}
+.yw-desk .yw-stat b{font-weight:500}
+/* right */
+.yw-desk .yw-mkr .yw-subtabs{gap:28px;padding:0 30px}
+.yw.yw-desk .yw-subtab{min-height:58px;font-size:14px}
+.yw.yw-desk .yw-subtab[aria-current="true"]{font-weight:600}
+.yw-desk .yw-subtab small{font-size:11.5px}
+.yw-desk .yw-mkbody{padding:0 30px 20px}
+.yw-desk .yw-sec{padding:30px 0 34px}
+.yw-desk .yw-mkbody .nb-web{font-size:13px}
+.yw-desk .yw-mkbody .nb-wg{gap:14px;margin-bottom:34px}
+.yw-desk .yw-mkbody .nb-wh{font-size:13px;font-weight:600}
+.yw-desk .yw-mkbody .nb-wh small,.yw-desk .yw-mkbody .nb-link,.yw-desk .yw-mkbody .nb-wnote{font-size:12.5px}
+.yw-desk .yw-mkbody .nb-wsubhead{margin:24px 0 12px;font-size:13px}
+.yw-desk .yw-mkbody .nb-tile{min-height:44px;font-size:13px}
+.yw-desk .yw-mkbody .nb-tile small{font-size:11.5px}
+.yw-desk .yw-mkbody .nb-tiles{gap:10px}
+.yw-desk .yw-mkbody .nb-matbox .nb-tiles{gap:1.5px}
+.yw-desk .yw-mkbody .nb-slide{font-size:13px}
+.yw-desk .yw-mkbody .nb-slide output{font-size:12.5px}
+.yw-desk .yw-mkbody .nb-sliders{gap:14px}
+.yw-desk .yw-mkbody .nb-box input{font-size:13.5px}
+.yw-desk .yw-mkbody .nb-wtag{font-size:12px}
+.yw-desk .yw-mkbody .yw-sub{margin-top:34px;padding-top:34px}
+.yw-desk .cs{gap:18px}
+.yw-desk .cs-field{height:150px}
+.yw-desk .cs-hex input,.yw-desk .cs-save,.yw-desk .cs-tool,.yw-desk .cs-lb,.yw-desk .cs-favtoggle,.yw-desk .cs-none{font-size:12.5px}
+.yw-desk .cs-tool{padding:0 12px}
+.yw-desk .cs-row{gap:10px}
+.yw-desk .cs-tools{gap:8px}
+.yw.yw-desk .yd-more{margin-top:16px;font-size:12.5px}
+.yw-desk .yd-more small{font-size:11.5px}
+.yw-desk .nb-etc{margin:26px 0 0;padding-top:26px}
+.yw-desk .nb-soft-ends{font-size:11.5px}
+.yw-desk .nb-labelbox{padding:14px 16px}
+.yw-desk .nb-labeltoggle b{font-size:13px}.yw-desk .nb-labeltoggle small{font-size:11.5px}
+.yw-desk .xy-add{min-height:56px;font-size:13px}.yw-desk .xy-add small{font-size:11.5px}
+.yw-desk .nb-pats{gap:12px!important}
+.yw-desk .nb-pat{padding:8px 8px 11px;font-size:12px}.yw-desk .nb-pat small{font-size:11px}
+.yw-desk .nb-famtabs{margin:12px 0 20px;row-gap:12px}
+.yw-desk .yw-mkbody .nb-tabs button{font-size:12.5px}
+.yw-desk .nb-needle button{height:38px;font-size:13px}
+/* 모양 */
+.yw.yw-desk .asm-top{gap:7px;margin:0 0 22px}
+.yw.yw-desk .asm-top .asm-btn{height:32px;padding:0 9px;font-size:11.5px}
+.yw-desk .asm-build{margin-bottom:26px}
+.yw-desk .asm-all{margin-bottom:26px}
+.yw-desk .asm-all .nb-slide span{font-weight:600}
+.yw.yw-desk .asm-card{padding:22px 20px 24px!important;gap:18px}
+.yw.yw-desk .asm-card>h3,.yw.yw-desk .asm-sum h3{font-size:13.5px;font-weight:600}
+.yw-desk .asm-card h3 small{font-size:11.5px!important}
+.yw.yw-desk .asm-sum{margin-top:22px;padding:20px 20px 18px!important}
+.yw-desk .asm-sum ul{margin-top:12px;font-size:12.5px;line-height:2.1}
+.yw-desk .yw-mkfoot{height:80px;padding:0 28px}
+.yw.yw-desk .yd-links button{font-size:12.5px}
+.yw-desk .yw-mknote{font-size:12.5px}
+.yw-desk .yw-mkfoot .cloth-face{height:42px;padding:0 24px;font-size:13px}
+@media (max-width:1100px){
+  .yw-desk .yd-left{padding:24px 14px}
+  .yw.yw-desk .yd-list button{padding:8px 11px}
+  .yw-desk .yd-what{left:16px;top:62px;line-height:1.4}
+  .yw.yw-desk .yd-view{left:14px;right:14px}
+  .yw.yw-desk .yd-seg button{min-width:0;padding:0 10px;font-size:11.5px}
+  .yw-desk .yd-yarni{left:14px}.yw-desk .yw-corner{right:14px}
+  .yw.yw-desk .yd-btn,.yw-desk .yw-corner .yw-sim{padding:0 9px!important;font-size:11.5px!important}
+  .yw.yw-desk .yw-barrow .yw-opt{padding:0 9px;font-size:11.5px}
+  .yd-steps button+button::before{width:24px;margin:0 10px 0 6px}
+  .yw-desk .yw-mkr .yw-subtabs,.yw-desk .yw-mkbody{padding-left:22px;padding-right:22px}
+  .yw-desk .yw-mkfoot{padding:0 18px}
+}
+@media (max-width:1080px){.yw.yw-desk .yw-dock.yw-bar:not(.is-moved){bottom:64px}}

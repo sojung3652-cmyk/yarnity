@@ -154,8 +154,8 @@ function Sizes({ rules, cm, counts, dim, cnt, el }: { rules: YarnRule[]; cm: (i:
         const t = [dim ? `${name} ${cm(i) ?? r.cm}cm` : "", cnt ? counts[i] ?? "" : ""].filter(Boolean).join(" · ");
         if (!t) return null;
         const L = Math.hypot(r.x2 - r.x1, r.y2 - r.y1) || 1, nx = -(r.y2 - r.y1) / L * 6, ny = (r.x2 - r.x1) / L * 6;
-        const w = [...t].reduce((n, c) => n + (/[가-힣]/.test(c) ? 12 : /[0-9a-z]/.test(c) ? 7.4 : 5), 0) + 20, mx = (r.x1 + r.x2) / 2, my = (r.y1 + r.y2) / 2;
-        const x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, up ? Math.max(r.x1, r.x2) + 12 + w / 2 : mx)), y = Math.max(18, Math.min(H - (W < 590 ? 112 : 70), my));
+        const w = [...t].reduce((n, c) => n + (/[가-힣]/.test(c) ? 10.8 : /[0-9a-z]/.test(c) ? 6.6 : 4.6), 0) + 24, mx = (r.x1 + r.x2) / 2, my = (r.y1 + r.y2) / 2;
+        const x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, up ? Math.max(r.x1, r.x2) + 12 + w / 2 : mx)), y = Math.max(18, Math.min(H - (W < 590 ? 118 : 78), my));
         return <g key={i}><line x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} /><line x1={r.x1 - nx} y1={r.y1 - ny} x2={r.x1 + nx} y2={r.y1 + ny} /><line x1={r.x2 - nx} y1={r.y2 - ny} x2={r.x2 + nx} y2={r.y2 + ny} />
           <rect x={x - w / 2} y={y - 12} width={w} height="24" rx="4" /><text x={x} y={y + 4.5} textAnchor="middle">{t}</text></g>;
       })}
