@@ -17,17 +17,20 @@ export interface CounterState {
   own: OwnCount[];
   /** the one of them being counted (null: a work of 나의 도안집, or counting on its own) */
   cur: string | null;
+  /** a 가져온 도안 of 나의 도안집 being counted (Kim, 12/2): its own 지금 뜨는 단 is the count */
+  imp: string | null;
 }
 export interface OwnCount { id: string; name: string; n: number }
 const KEY = "iyarn.counter";
-export const EMPTY: CounterState = { n: 0, link: null, st: 0, wake: false, own: [], cur: null };
+export const EMPTY: CounterState = { n: 0, link: null, st: 0, wake: false, own: [], cur: null, imp: null };
 
 export function readCounter(): CounterState {
   const s = store.get<Partial<CounterState>>(KEY, {});
   const own = (Array.isArray(s.own) ? s.own : []).filter(o => o && typeof o.id === "string" && typeof o.name === "string")
     .map(o => ({ id: o.id, name: o.name.slice(0, 30), n: Math.max(0, Math.round(Number(o.n) || 0)) }));
   const cur = typeof s.cur === "string" && own.some(o => o.id === s.cur) ? s.cur : null;
-  return { n: Math.max(0, Math.round(s.n ?? 0)), link: cur ? null : s.link ?? null, st: Math.max(0, Math.round(s.st ?? 0)), wake: !!s.wake, own, cur };
+  const imp = !cur && typeof s.imp === "string" ? s.imp : null;
+  return { n: Math.max(0, Math.round(s.n ?? 0)), link: cur || imp ? null : s.link ?? null, st: Math.max(0, Math.round(s.st ?? 0)), wake: !!s.wake, own, cur, imp };
 }
 export const writeCounter = (s: CounterState) => store.set(KEY, s);
 
@@ -56,7 +59,7 @@ export function addOwn(s: CounterState, name: string, now = Date.now()): Counter
   const nm = name.replace(/\s+/g, " ").trim().slice(0, 30);
   if (!nm) return s;
   const o: OwnCount = { id: "c" + now.toString(36), name: nm, n: 0 };
-  return { ...s, own: [...s.own, o], cur: o.id, link: null, st: 0 };
+  return { ...s, own: [...s.own, o], cur: o.id, link: null, imp: null, st: 0 };
 }
 /** one of them taken away (its count goes with it); counting on its own if it was the one counted */
 export const dropOwn = (s: CounterState, id: string): CounterState =>

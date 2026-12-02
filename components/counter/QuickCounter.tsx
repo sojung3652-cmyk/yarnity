@@ -5,12 +5,14 @@
 // moves the work's progress (as 따라 뜨기 does). Kept in this browser (lib/counter). 초기화 asks in a sheet inside
 // the screen (no confirm window) and can be undone for 10 seconds. Presses at least 48px; a short buzz where the
 // phone can. 화면 켜 두기 only where the browser has Wake Lock.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { ProgressBar } from "@/components/BookCover";
 import { GoldX } from "@/components/GoldX";
 import { ItemArt } from "@/components/newbook/ItemArt";
 import { itemIdOf } from "@/lib/items";
+import { useImported, updateImported, type Imported } from "@/lib/imported";
+import { statusOf } from "@/lib/status";
 import { shots } from "@/lib/shots";
 import { shownPlan } from "@/lib/knit";
 import { logRow } from "@/lib/knitLog";
@@ -26,6 +28,14 @@ function Thumb({ p }: { p: Project }) {
   return <span className="qc-thumb" aria-hidden="true">{u ? <img src={u} alt="" /> : <ItemArt id={itemIdOf(p)} line stroke="#A88A55" />}</span>;
 }
 
+/** a 가져온 도안's small picture: its first page */
+function ImpThumb({ p }: { p: Imported }) {
+  const [u, setU] = useState<string | null>(null);
+  useEffect(() => { const x = URL.createObjectURL(p.coverBlob); setU(x); return () => URL.revokeObjectURL(x); }, [p.coverBlob]);
+  // eslint-disable-next-line @next/next/no-img-element
+  return <span className="qc-thumb" aria-hidden="true">{u && <img src={u} alt="" />}</span>;
+}
+
 const buzz = () => { try { navigator.vibrate?.(12); } catch { /* not on this device */ } };
 
 /** `work`: tie it to this work at once (else the address's ?work=, else as it was); `onClose`: a 닫기 X at the top
@@ -36,7 +46,7 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
   // opened from a work (나의 도안집's 단 세기: /count?work=id): tied to it at once, its own progress as the count
   useEffect(() => {
     const st = readCounter(), w = work !== undefined ? work : new URLSearchParams(location.search).get("work");
-    const next = w && w !== st.link ? { ...st, link: w, cur: null, st: 0 } : st;
+    const next = w && w !== st.link ? { ...st, link: w, cur: null, imp: null, st: 0 } : st;
     setS(next); if (next !== st) writeCounter(next); setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -46,14 +56,22 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
   const p: Project | null = useMemo(() => (s.link ? projects.find(x => x.id === s.link) ?? null : null), [s.link, projects]);
   const pp = useMemo(() => (p ? shownPlan(p) : null), [p]);
   const total = pp?.rows.length ?? 0;
-  // a work added here by its name (Kim, 12/2): its own count
+  // a work added here by its name (Kim, 12/2): its own count; a 가져온 도안: its own 지금 뜨는 단
   const mine = !p && s.cur ? s.own.find(o => o.id === s.cur) ?? null : null;
-  const n = p ? Math.min(p.current || 0, total) : mine ? mine.n : s.n;
+  const imp = useImported(), ip = !p && !mine && s.imp ? imp.list.find(x => x.id === s.imp) ?? null : null;
+  const n = p ? Math.min(p.current || 0, total) : mine ? mine.n : ip ? ip.row : s.n;
   const row = pp && n < total ? pp.rows[n] : null;
   const step = row ? stitchStep(row) : 1;
 
   // a work that is gone from 나의 도안집: count on its own again
   useEffect(() => { if (ready && loaded && s.link && !p) save({ ...s, link: null, st: 0 }); }, [ready, loaded, s, p, save]);
+  useEffect(() => { if (imp.ready && loaded && s.imp && !ip) save({ ...s, imp: null, st: 0 }); }, [imp.ready, loaded, s, ip, save]);
+  // a 가져온 도안's row set as 따라 뜨기 does it (its status, when it was started and left)
+  const impRow = useCallback((x: Imported, v: number) => {
+    const now = Date.now();
+    void updateImported(x.id, { row: v, leftAt: now, ...(v > 0 && x.status === "new" ? { status: "knitting", startedAt: x.startedAt ?? now } : {}) });
+    logRow("imported:" + x.id, v - x.row, false);
+  }, []);
 
   const setCount = useCallback((to: number) => {
     const v = Math.max(0, p ? Math.min(total, to) : to);
@@ -63,8 +81,9 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
       logRow(p.id, v - n, v >= total);
       updateProject(p.id, { current: v, status: v >= total ? "done" : "knitting", pausedAt: null });
     }
-    save(p ? { ...s, n: v, st: 0 } : setOwnN(s, v));
-  }, [p, total, n, s, save, updateProject]);
+    if (ip) impRow(ip, v);
+    save(p || ip ? { ...s, n: v, st: 0 } : setOwnN(s, v));
+  }, [p, ip, impRow, total, n, s, save, updateProject]);
 
   // 초기화: asked in a sheet; undone for 10 seconds from the note at the top
   const [asking, setAsking] = useState(false), [undo, setUndo] = useState<{ n: number; st: number } | null>(null), undoT = useRef(0);
@@ -73,14 +92,16 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
     const was = { n, st: s.st };
     buzz();
     if (p) updateProject(p.id, { current: 0, status: "knitting", pausedAt: null });
-    save(p ? { ...s, n: 0, st: 0 } : setOwnN(s, 0));
+    if (ip) impRow(ip, 0);
+    save(p || ip ? { ...s, n: 0, st: 0 } : setOwnN(s, 0));
     setUndo(was); clearTimeout(undoT.current); undoT.current = window.setTimeout(() => setUndo(null), 10_000);
   };
   const restore = () => {
     if (!undo) return;
     buzz();
     if (p) updateProject(p.id, { current: Math.min(total, undo.n), status: undo.n >= total ? "done" : "knitting" });
-    save(p ? { ...s, n: undo.n, st: undo.st } : { ...setOwnN(s, undo.n), st: undo.st });
+    if (ip) impRow(ip, undo.n);
+    save(p || ip ? { ...s, n: undo.n, st: undo.st } : { ...setOwnN(s, undo.n), st: undo.st });
     setUndo(null); clearTimeout(undoT.current);
   };
   useEffect(() => () => clearTimeout(undoT.current), []);
@@ -89,10 +110,17 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
   const [picking, setPicking] = useState(false), [naming, setNaming] = useState(""), [adding, setAdding] = useState(false);
   const link = (id: string | null) => {
     setPicking(false);
-    save({ ...s, link: id, cur: null, st: 0 });
+    save({ ...s, link: id, cur: null, imp: null, st: 0 });
   };
+  const pickImp = (id: string) => { setPicking(false); save({ ...s, imp: id, link: null, cur: null, st: 0 }); };
+  // the shelf (Kim, 12/2): what has been started comes first by itself, then the rest of 나의 도안집, both kinds
+  const shelf = useMemo(() => {
+    const all = [...projects.map(w => ({ y: w as Project, i: null as Imported | null, t: w.updatedAt ?? w.created, go: (w.current || 0) > 0 && statusOf(w) !== "done" })),
+      ...imp.list.map(x => ({ y: null as Project | null, i: x, t: x.updatedAt, go: x.row > 0 && x.status !== "done" }))].sort((a, b) => b.t - a.t);
+    return { going: all.filter(x => x.go), rest: all.filter(x => !x.go) };
+  }, [projects, imp.list]);
   // 작품 추가: by a name alone; another added work, or one taken out
-  const pickOwn = (id: string) => { setPicking(false); save({ ...s, cur: id, link: null, st: 0 }); };
+  const pickOwn = (id: string) => { setPicking(false); save({ ...s, cur: id, link: null, imp: null, st: 0 }); };
   const addNamed = () => { const nm = naming.trim(); if (!nm) return; save(addOwn(s, nm)); setNaming(""); setAdding(false); setPicking(false); };
   const [dropping, setDropping] = useState<string | null>(null);
 
@@ -138,6 +166,13 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
             <span>{undo.n}단을 0단으로 되돌렸습니다</span>
             <button type="button" onClick={restore}>되살리기</button>
           </div>
+        )}
+
+        {ip && (
+          <button type="button" className="qc-work" onClick={() => setPicking(true)} aria-label={`${ip.title}, 작품 바꾸기`}>
+            <ImpThumb p={ip} />
+            <span className="qc-work-text"><b>{ip.title}</b><span>가져온 도안 · {n}단까지 떴습니다</span></span>
+          </button>
         )}
 
         {mine && (
@@ -186,7 +221,7 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
         <div className="qc-acts">
           <button type="button" className="qc-btn" disabled={n <= 0} onClick={() => setCount(n - 1)}>− 하나 빼기</button>
           <button type="button" className="qc-btn" disabled={n <= 0 && s.st === 0} onClick={() => setAsking(true)}>초기화</button>
-          <button type="button" className="qc-btn" onClick={() => setPicking(true)}>{p || mine ? "작품 바꾸기" : "작품 고르기"}</button>
+          <button type="button" className="qc-btn" onClick={() => setPicking(true)}>{p || mine || ip ? "작품 바꾸기" : "작품 고르기"}</button>
         </div>
       </div>
 
@@ -194,7 +229,7 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
         <div className="qc-dim" onClick={e => { if (e.target === e.currentTarget) setAsking(false); }}>
           <div className="qc-bottom" role="alertdialog" aria-modal="true" aria-labelledby="qcAskT">
             <p id="qcAskT" className="qc-bottom-q">처음부터 다시 셀까요?</p>
-            <p className="qc-bottom-sub">{n}단을 0단으로 되돌립니다.{p || mine ? " 이 작품의 뜬 기록도 0단이 됩니다." : ""}</p>
+            <p className="qc-bottom-sub">{n}단을 0단으로 되돌립니다.{p || mine || ip ? " 이 작품의 뜬 기록도 0단이 됩니다." : ""}</p>
             <div className="qc-bottom-acts">
               <button type="button" className="qc-btn" autoFocus onClick={() => setAsking(false)}>그대로 두기</button>
               <button type="button" className="qc-btn is-main" onClick={reset}>0단으로 되돌리기</button>
@@ -208,19 +243,28 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
           <div className="qc-bottom" role="dialog" aria-modal="true" aria-labelledby="qcPickT">
             <p id="qcPickT" className="qc-bottom-q">어느 작품의 단을 세시겠습니까?</p>
             <div className="qc-picks">
-              {projects.length > 0 && <>
-                <p className="qc-group">나의 도안집</p>
-                <ul className="qc-list">
-                  {projects.map(w => (
-                    <li key={w.id}>
-                      <button type="button" className={"qc-pick" + (w.id === s.link ? " is-on" : "")} onClick={() => link(w.id)}>
-                        <Thumb p={w} />
-                        <span className="qc-work-text"><b>{w.name || "이름 없는 작품"}</b><span>{(w.current || 0)}단까지 떴습니다</span></span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </>}
+              {([["뜨는 중", shelf.going], ["나의 도안집", shelf.rest]] as const).map(([g, list]) => list.length > 0 && (
+                <Fragment key={g}>
+                  <p className="qc-group">{g}</p>
+                  <ul className="qc-list">
+                    {list.map(x => x.y ? (
+                      <li key={x.y.id}>
+                        <button type="button" className={"qc-pick" + (x.y.id === s.link ? " is-on" : "")} onClick={() => link(x.y!.id)}>
+                          <Thumb p={x.y} />
+                          <span className="qc-work-text"><b>{x.y.name || "이름 없는 작품"}</b><span>{statusOf(x.y) === "done" ? "완성" : (x.y.current || 0) > 0 ? `${x.y.current}단까지 떴습니다` : "아직 시작 전"}</span></span>
+                        </button>
+                      </li>
+                    ) : (
+                      <li key={x.i!.id}>
+                        <button type="button" className={"qc-pick" + (x.i!.id === s.imp ? " is-on" : "")} onClick={() => pickImp(x.i!.id)}>
+                          <ImpThumb p={x.i!} />
+                          <span className="qc-work-text"><b>{x.i!.title}</b><span>가져온 도안 · {x.i!.status === "done" ? "완성" : x.i!.row > 0 ? `${x.i!.row}단까지 떴습니다` : "아직 시작 전"}</span></span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </Fragment>
+              ))}
               {/* works not in 나의 도안집, added here by a name (Kim, 12/2) */}
               {s.own.length > 0 && <>
                 <p className="qc-group">추가한 작품</p>
@@ -253,7 +297,7 @@ export function QuickCounter({ work, onClose }: { work?: string | null; onClose?
               </form>
             ) : <button type="button" className="qc-btn qc-add-btn" onClick={() => setAdding(true)}>+ 작품 추가</button>}
             <div className="qc-bottom-acts">
-              {(p || mine) && <button type="button" className="qc-btn" onClick={() => link(null)}>작품 없이 그냥 세기</button>}
+              {(p || mine || ip) && <button type="button" className="qc-btn" onClick={() => link(null)}>작품 없이 그냥 세기</button>}
               <button type="button" className="qc-btn" onClick={() => { setPicking(false); setAdding(false); }}>닫기</button>
             </div>
           </div>
