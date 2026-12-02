@@ -430,6 +430,8 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
               <Opt label="확대" onClick={() => zoomBy(.8)}><Ic s={16} d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5l5 5M10.5 8v5M8 10.5h5" /></Opt>
               <Opt label="축소" onClick={() => zoomBy(1.25)}><Ic s={16} d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5l5 5M8 10.5h5" /></Opt>
               <Opt label="처음 각도로" onClick={() => { if (intro) window.dispatchEvent(new Event("yc:home")); else viewer.current?.home(); }}><Ic s={16} d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></Opt>
+              {/* 치수 on the bar itself (Kim, 12/2: 치수 버튼이 사라졌어 - under ⋯ it was not found) */}
+              <Opt on={ruler} label="치수" onClick={toggleRuler}><Ic s={16} d="M3.5 8h17a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM6.5 8v3M10.5 8v4M14.5 8v3M18.5 8v4" /></Opt>
               <i className="yw-views-sep" aria-hidden="true" />
               <Opt on={barMore} label="더 보기" onClick={() => setBarMore(v => !v)}><Ic s={16} d="M3.9 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M16.9 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0" /></Opt>
             </div>
@@ -439,7 +441,6 @@ export default function YarnWorkspace({ pattern, onClose, extra }: { pattern: Ya
                 <Group name="배경"><Opt on={!dark} onClick={() => pickBg(false)}>밝게</Opt><Opt on={dark} onClick={() => pickBg(true)}>어둡게</Opt></Group>
                 <div className="yw-acts" role="group" aria-label="도구">
                   {/* (실 설정 left out - Kim: 모양's 실 설정으로 돌아가기 and the 실 설정 tab are the way there) */}
-                  <button type="button" className="yw-act" aria-pressed={ruler} onClick={toggleRuler}><Ic s={18} d="M3.5 8h17a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM6.5 8v3M10.5 8v4M14.5 8v3M18.5 8v4" />치수</button>
                   {extra?.onResize && !empty && <button type="button" className="yw-act" aria-pressed={frameOn} title="크기 틀 (Ctrl+T)" onClick={toggleFrame}><Ic s={18} d="M5 5h14v14H5zM3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z" />크기 틀</button>}
                   {!empty && !intro && <button type="button" className="yw-act" onClick={() => { look("inside"); setBarMore(false); }}>안쪽 보기</button>}
                   {barAt && <button type="button" className="yw-act" onClick={barHome}>막대 처음 자리로</button>}

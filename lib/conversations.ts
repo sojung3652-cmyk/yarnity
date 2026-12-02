@@ -16,6 +16,8 @@ export interface CMsg {
   img?: string;
   /** what the AI proposes (only applied with 이 값으로 바꾸기); `done` once applied or declined */
   proposal?: Proposal; done?: "applied" | "kept";
+  /** where a proposal goes when the talk is on no work and outside 도안 만들기 (Kim, 12/2): a new pattern, or asked */
+  target?: "new" | "pick";
   /** quick answers under an AI reply */
   chips?: string[];
   /** an answer stopped before its end (what had come is kept) */

@@ -13,13 +13,21 @@ export interface CounterState {
   st: number;
   /** keep the screen on while counting (Wake Lock) */
   wake: boolean;
+  /** works counted here that are not in 나의 도안집 (Kim, 12/2: 이름만 정하고 추가): each keeps its own count */
+  own: OwnCount[];
+  /** the one of them being counted (null: a work of 나의 도안집, or counting on its own) */
+  cur: string | null;
 }
+export interface OwnCount { id: string; name: string; n: number }
 const KEY = "iyarn.counter";
-export const EMPTY: CounterState = { n: 0, link: null, st: 0, wake: false };
+export const EMPTY: CounterState = { n: 0, link: null, st: 0, wake: false, own: [], cur: null };
 
 export function readCounter(): CounterState {
   const s = store.get<Partial<CounterState>>(KEY, {});
-  return { n: Math.max(0, Math.round(s.n ?? 0)), link: s.link ?? null, st: Math.max(0, Math.round(s.st ?? 0)), wake: !!s.wake };
+  const own = (Array.isArray(s.own) ? s.own : []).filter(o => o && typeof o.id === "string" && typeof o.name === "string")
+    .map(o => ({ id: o.id, name: o.name.slice(0, 30), n: Math.max(0, Math.round(Number(o.n) || 0)) }));
+  const cur = typeof s.cur === "string" && own.some(o => o.id === s.cur) ? s.cur : null;
+  return { n: Math.max(0, Math.round(s.n ?? 0)), link: cur ? null : s.link ?? null, st: Math.max(0, Math.round(s.st ?? 0)), wake: !!s.wake, own, cur };
 }
 export const writeCounter = (s: CounterState) => store.set(KEY, s);
 
@@ -42,3 +50,17 @@ export const rowNo = (n: number) => `${n + 1}단`;
 export const openCounter = (work: string | null = null) => {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("yarnity:counter", { detail: { work } }));
 };
+
+/** 작품 추가 (Kim, 12/2): a work counted by its name alone, from 0, and counted at once */
+export function addOwn(s: CounterState, name: string, now = Date.now()): CounterState {
+  const nm = name.replace(/\s+/g, " ").trim().slice(0, 30);
+  if (!nm) return s;
+  const o: OwnCount = { id: "c" + now.toString(36), name: nm, n: 0 };
+  return { ...s, own: [...s.own, o], cur: o.id, link: null, st: 0 };
+}
+/** one of them taken away (its count goes with it); counting on its own if it was the one counted */
+export const dropOwn = (s: CounterState, id: string): CounterState =>
+  ({ ...s, own: s.own.filter(o => o.id !== id), cur: s.cur === id ? null : s.cur });
+/** the count of what is counted now set to v: that work's own, or the plain one */
+export const setOwnN = (s: CounterState, v: number): CounterState =>
+  s.cur ? { ...s, own: s.own.map(o => (o.id === s.cur ? { ...o, n: v } : o)), st: 0 } : { ...s, n: v, st: 0 };

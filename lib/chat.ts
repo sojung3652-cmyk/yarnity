@@ -23,7 +23,13 @@ ${itemLines}
 절대 규칙: 코 수나 단 수는 쓰지 마. 계산은 앱의 공식이 해.
 사진을 받으면: 작품 사진이면 품목·모양·대략의 크기를, 실 라벨 사진이면 실 굵기·권장 바늘·무게·길이·색 번호를 읽어 줘. 보이지 않는 부분은 짐작이라고 밝혀.
 JSON 하나로만 답해: {"reply":"2~4문장","set":{"item":"id","shape":"circle|oval|rect","a":0,"b":0,"h":0,"circ":0,"depth":0,"topA":0,"flapCm":0,"handleCm":0,"yarnMm":0,"hookMm":0,"colorName":"","color":"#rrggbb","name":"작품 이름"},"chips":["사용자가 누를 짧은 답 2~4개"]}
-set에는 이번에 새로 제안하는 값만 넣고, 나머지 키는 빼.`;
+set에는 이번에 새로 제안하는 값만 넣고, 나머지 키는 빼.
+무엇에 대한 이야기인지(about)도 JSON에 꼭 넣어:
+- "general": 특정 도안이 아닌 그냥 뜨개질 질문(용어, 방법, 실 관리, 실수 고치기 등). 가볍게 2~3문장으로 답하고 set은 비워.
+- "work": 사용자의 기존 작품 이야기. "work":"작품 이름"을 (지금 상태)의 '사용자의 작품' 목록에 있는 이름 그대로 넣어.
+- "new": 새로 만들 도안 이야기.
+- "unclear": 도안 값을 정하려는데 기존 작품인지 새 도안인지 모를 때. 그때는 reply에서 한 번만 짧게 물어보고, chips에 작품 이름 몇 개와 "새 도안"을 넣어. set은 비워.
+(지금 상태)가 '연결된 작품'이거나 '도안 만들기 n단계'면 그 도안 이야기이니 묻지 말고 about은 "work" 또는 "new"로 해.`;
 
 export interface ChatReply {
   reply: string;
@@ -31,6 +37,10 @@ export interface ChatReply {
   chips: string[];
   /** a short title for the conversation (asked for with the first answer only) */
   title?: string;
+  /** what the talk is about (Kim, 12/2): a plain knitting question, one of the user's works (by its name), a new
+   *  pattern, or not known yet (Yarni asks) */
+  about?: "general" | "work" | "new" | "unclear";
+  work?: string;
 }
 
 export interface ChatRequest {
@@ -99,5 +109,7 @@ function normalize(o: Record<string, unknown>): ChatReply {
     set: o.set && typeof o.set === "object" && !Array.isArray(o.set) ? (o.set as Record<string, unknown>) : {},
     chips: Array.isArray(o.chips) ? o.chips.map(String) : [],
     ...(typeof o.title === "string" && o.title.trim() ? { title: o.title.trim().slice(0, 20) } : {}),
+    ...(o.about === "general" || o.about === "work" || o.about === "new" || o.about === "unclear" ? { about: o.about } : {}),
+    ...(typeof o.work === "string" && o.work.trim() ? { work: o.work.trim().slice(0, 40) } : {}),
   };
 }

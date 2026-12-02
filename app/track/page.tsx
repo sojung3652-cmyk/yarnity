@@ -327,12 +327,12 @@ export function TrackScreen() {
       <article className="tk-sheet-page" aria-labelledby="trTitle">
         <header className="tk-head">
           <div className="tk-head-l">
-            {/* back to 나의 도안집 (web /my; Kim: there was no way back) */}
-            <Link className="tk-back" href="/my"><span aria-hidden="true">‹</span> 나의 도안집</Link>
             <p className="tk-kicker" lang="en">Yarnity · Knitting{" "}along</p>
             <h1 id="trTitle">{p.name}</h1>
           </div>
           <div className="tk-head-r">
+            {/* back to 나의 도안집 (web /my; Kim: there was no way back), at the right (Kim, 12/2) */}
+            <Link className="tk-back" href="/my"><span aria-hidden="true">‹</span> 나의 도안집</Link>
             <span className="tk-wake" id="wakeNote">{wakeOn ? "화면 켜짐 유지 중" : ""}</span>
             <Link className="ps-label tk-label" href="/pattern"><span>도안 보기</span></Link>
             <YarnPreviewButton source={p} plan={pp} look="ps" />

@@ -20,3 +20,12 @@ describe("safeParseReply", () => {
     expect(safeParseReply("no json here")).toBeNull();
   });
 });
+
+// which pattern the talk is about (Kim, 12/2)
+describe("about", () => {
+  it("is read when it is one of the four, with the work's name", () => {
+    const r = safeParseReply('{"reply":"네","set":{},"chips":[],"about":"work","work":" 딸기 가방 "}');
+    expect([r?.about, r?.work]).toEqual(["work", "딸기 가방"]);
+    expect(safeParseReply('{"reply":"네","about":"maybe"}')?.about).toBeUndefined();
+  });
+});

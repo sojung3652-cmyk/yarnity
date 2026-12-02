@@ -26,7 +26,8 @@ import { useMobile, usePhone } from "@/components/mobile/useMobile";
 import { proposalFrom, type Proposal } from "@/lib/aiApply";
 import type { ChatRequest } from "@/lib/chat";
 import { apiTurns, dateLine, dayGroup, sameDay, turnsOf, type CMsg, type Conversation } from "@/lib/conversations";
-import { ITEM, itemIdOf } from "@/lib/items";
+import { freshDraft, ITEM, itemIdOf } from "@/lib/items";
+import { binder, hasContent } from "@/lib/binder";
 import { plan, SHAPE_KO, withHandleStyle } from "@/lib/pattern";
 import { store } from "@/lib/store";
 import type { Draft, Project } from "@/lib/types";
@@ -80,8 +81,14 @@ async function thumbOf(file: File) {
 const fromThumb = (url: string): NonNullable<ChatRequest["image"]> => ({ data: url.split(",")[1], mediaType: "image/jpeg" });
 
 /** What the app says now, appended to each message: the work the conversation is about, or the wizard's step. */
-function stateLine(d: Draft, where: string) {
+function stateLine(d: Draft, where: string, works?: Project[]) {
   const it = ITEM[itemIdOf(d)];
+  // on no work and outside 도안 만들기 (Kim, 12/2): the works it might be about, by name, and the pattern being made
+  if (works) {
+    const list = works.slice(0, 12).map(p => `${p.name.trim() || "이름 없는 작품"}(${ITEM[itemIdOf(p)].name})`).join(", ");
+    const making = hasContent(d) ? `${d.name.trim() || "이름 없음"}${d.itemPicked !== false ? `, ${it.name}` : ""}` : "없음";
+    return `(지금 상태: 어떤 도안 이야기인지 아직 모름, 사용자의 작품: ${list || "없음"}, 만들던 새 도안: ${making})`;
+  }
   const parts = [where, d.name.trim() ? `이름 ${d.name.trim()}` : "",
     d.itemPicked !== false ? `품목 ${it.id}(${it.name}) 모양 ${d.shape} a ${d.a}${d.shape !== "circle" ? ` b ${d.b}` : ""}${it.kind === "base-body" ? ` h ${d.h}` : ""}${d.handle && d.handle !== "none" ? ` 손잡이 ${d.handleCm ?? ""}cm` : ""}` : "품목 아직 안 고름",
     `실 ${yarnWeightText(d)}`, `바늘 ${hookMmOf(d)}mm`, d.colorName ? `색 ${d.colorName}` : "", d.materials?.length ? `재질 ${d.materials.join("·")}` : ""];
@@ -149,7 +156,7 @@ export function AiHost() {
 type Busy = { id: string; text: string; ctl: AbortController };
 
 export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draft: Draft; step: number; onApply: (patch: Partial<Draft>) => void; page?: boolean }) {
-  const { chat, setChat, projects, updateProject, active } = useApp();
+  const { chat, setChat, projects, updateProject, active, setDraft } = useApp(), book = useBook();
   // phones keep Yarni's own sheet (Kim, 11/25: 전처럼 거의 전체화면, 위아래로 끌어서 끄기) though their pages are the web's
   const all = useChats(), pm = usePhone(), m = pm === null ? null : pm, phone = !!pm, router = useRouter(), path = usePathname();
   const open = page || !!chat.open, convId = chat.conv && chat.conv !== "new" ? chat.conv : null, sheet = !page && phone && !!chat.sheet;
@@ -292,6 +299,15 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
   useEffect(() => { if (!rowMenu) return; const f = () => setRowMenu(null); addEventListener("click", f); return () => removeEventListener("click", f); }, [rowMenu]);
 
   const projectOf = (c: Conversation | null) => (c?.projectId ? projects.find(p => p.id === c.projectId) ?? null : null);
+  // the talk is on no work and outside 도안 만들기: Yarni is told the works it may be about, and says which (Kim, 12/2)
+  const loose = (c: Conversation | null) => !projectOf(c) && !(step > 0 && !stepOff);
+  const stateOf = (c: Conversation) => {
+    const base: Draft = projectOf(c) ?? draft;
+    const where = projectOf(c) ? "연결된 작품" : step > 0 && !stepOff ? `도안 만들기 ${step}단계(${STEP_KO[step]})` : "도안 만들기 전";
+    return stateLine(base, where, loose(c) ? [...projects].sort((a, b) => (b.updatedAt ?? b.created) - (a.updatedAt ?? a.created)) : undefined);
+  };
+  /** a work named by Yarni: the same name, else the one whose name holds it */
+  const named = (name?: string) => { if (!name) return null; const n = name.replace(/\s+/g, ""); return projects.find(p => p.name.replace(/\s+/g, "") === n) ?? projects.find(p => p.name.trim() && (p.name.includes(name) || name.includes(p.name.trim()))) ?? null; };
   const work = conv ? projectOf(conv) : newLink ? projects.find(p => p.id === newLink) ?? null : null;
   const workTag = (p: Project | null) => { if (!p) return null; const total = plan(withHandleStyle(p)).rows.length; return `${p.name} · ${Math.min(p.current || 0, total)}/${total}단`; };
   const stepTag = step > 0 && !stepOff && !work && !conv ? `지금 · ${step}/4 ${STEP_KO[step]}${draft.itemPicked ? ` · ${ITEM[itemIdOf(draft)].name}` : ""}` : null;
@@ -307,7 +323,14 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
     const res = await ask({ messages: apiTurns(turnsOf(c0.msgs)), image, wantTitle }, ctl.signal, t => setBusy(b => (b && b.id === id ? { ...b, text: t } : b)));
     const c = chats.get(id);
     if (c) {
-      const base: Draft = projectOf(c) ?? draft;
+      let base: Draft = projectOf(c) ?? draft, target: CMsg["target"];
+      if (res.ok && !res.stopped && loose(c)) {
+        // which pattern: one of the works (the talk is tied to it), a new one, or not known yet (the card asks)
+        const w = res.reply.about === "work" ? named(res.reply.work) : null;
+        if (w) { chats.patch(id, { projectId: w.id }); base = w; }
+        else if (res.reply.about === "new") { base = freshDraft(); target = "new"; }
+        else target = "pick";
+      }
       if (!res.ok) {
         chats.push(id, { role: "note", text: ERR[res.error] || FALLBACK, err: res.error, retry: !FATAL.includes(res.error), at: Date.now() });
         if (FATAL.includes(res.error)) offChat();
@@ -316,7 +339,7 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
       } else {
         const r = res.reply;
         chats.push(id, { role: "assistant", text: r.reply || "알겠습니다.", turn: res.raw, at: Date.now(),
-          ...(res.stopped ? { stopped: true } : { chips: r.chips.slice(0, 4), proposal: proposalFrom(r.set, base) ?? undefined }) });
+          ...(res.stopped ? { stopped: true } : { chips: r.chips.slice(0, 4), ...(r.about === "general" ? {} : { proposal: proposalFrom(r.set, base) ?? undefined, ...(target ? { target } : {}) }) }) });
         if (r.title && !c.titled) chats.patch(id, { title: r.title, titled: true });
       }
     }
@@ -332,14 +355,12 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
       setLanding(true); setTimeout(() => setLanding(false), 300);
       setChat(x => ({ ...x, conv: c!.id }));
     }
-    const base: Draft = projectOf(c) ?? draft;
-    const where = projectOf(c) ? "연결된 작품" : step > 0 && !stepOff ? `도안 만들기 ${step}단계(${STEP_KO[step]})` : "도안 만들기 전";
     const img = file ?? pending?.file;
     setInputState(""); chats.setDraft(c.id, ""); setPending(null);
     const thumb = img ? await thumbOf(img).catch(() => undefined) : undefined;
     // 모양's Yarni: ask only what is needed (one short question at a time), then settle the piece in set
     const shapeHint = chat.shape && !projectOf(c) ? " 지금 모양 화면에서 무엇을 뜰지 정하는 중이야. 품목·크기·손잡이·입구 중 꼭 필요한 것만 한 번에 하나씩 짧게 물어보고, 정해지면 바로 set에 품목과 크기를 넣어 제안해." : "";
-    chats.push(c.id, { role: "user", text, img: thumb, at: Date.now(), turn: `${text}\n\n${stateLine(base, where)}${shapeHint}${img ? " 사진 한 장이 첨부됐어." : ""}` });
+    chats.push(c.id, { role: "user", text, img: thumb, at: Date.now(), turn: `${text}\n\n${stateOf(c)}${shapeHint}${img ? " 사진 한 장이 첨부됐어." : ""}` });
     let image: ChatRequest["image"];
     if (img) { try { image = await encodeImage(img); } catch { chats.push(c.id, { role: "note", text: ERR.image_rejected, err: "image_rejected", at: Date.now() }); return; } }
     await run(c.id, image);
@@ -355,18 +376,20 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
   const editAt = (i: number, text: string) => {
     if (!conv || busy || !text.trim()) return;
     const old = conv.msgs[i]; chats.cut(conv.id, i); setEditing(null);
-    const base: Draft = projectOf(conv) ?? draft;
-    const where = projectOf(conv) ? "연결된 작품" : step > 0 && !stepOff ? `도안 만들기 ${step}단계(${STEP_KO[step]})` : "도안 만들기 전";
-    chats.push(conv.id, { role: "user", text, img: old.img, at: Date.now(), turn: `${text}\n\n${stateLine(base, where)}${old.img ? " 사진 한 장이 첨부됐어." : ""}` });
+    chats.push(conv.id, { role: "user", text, img: old.img, at: Date.now(), turn: `${text}\n\n${stateOf(conv)}${old.img ? " 사진 한 장이 첨부됐어." : ""}` });
     void run(conv.id, old.img ? fromThumb(old.img) : undefined);
   };
-  const apply = (i: number, msg: CMsg) => {
+  /** `to`: where the proposal goes when the talk was on no pattern (its card asked): a work, or a new pattern */
+  const apply = (i: number, msg: CMsg, to?: Project | "new") => {
     if (!conv || !msg.proposal) return;
-    if (work) updateProject(work.id, msg.proposal.patch as Partial<Project>); // the pattern is planned from these values: it recalculates
+    const w = to && to !== "new" ? to : work;
+    if (w) { if (w !== work) chats.patch(conv.id, { projectId: w.id }); updateProject(w.id, msg.proposal.patch as Partial<Project>); } // the pattern is planned from these values: it recalculates
+    // a new pattern (Kim, 12/2): the one being made is kept in the binder (불러오기), the values go on a new draft
+    else if (to === "new" || msg.target === "new") { const patch = msg.proposal.patch; setDraft({ ...binder.add(draft), ...patch, ...(patch.item ? { itemPicked: true } : {}) }); }
     // 모양 (Kim: 이대로 적용하고 다음 단계로): the piece made at once, the window closes, the parts open
     else if (shapeRef.current) { onApply({ ...msg.proposal.patch, itemPicked: true }); setChat(c => ({ ...c, applied: (c.applied ?? 0) + 1, shape: false, open: false })); }
     else { onApply(msg.proposal.patch); setChat(c => ({ ...c, applied: (c.applied ?? 0) + 1 })); }
-    chats.setMsg(conv.id, i, { done: "applied" });
+    chats.setMsg(conv.id, i, { done: "applied", ...(to === "new" ? { target: "new" as const } : {}) });
   };
   const copy = async (k: string, text: string) => {
     let ok = false;
@@ -569,7 +592,9 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
               <div className="aic-ai-body">
                 <Markdown text={x.text} />
                 {x.stopped && <p className="aic-stopped">여기서 멈췄습니다</p>}
-                {x.proposal && <ProposalCard lines={diffLines(work ?? draft, x.proposal)} done={x.done} shape={!!chat.shape && !work} onApply={() => apply(i, x)} onKeep={() => { chats.setMsg(conv.id, i, { done: "kept" }); if (chat.shape) inputRef.current?.focus(); }} />}
+                {x.proposal && <ProposalCard lines={diffLines(work ?? (x.target === "new" ? freshDraft() : draft), x.proposal)} done={x.done} shape={!!chat.shape && !work} onApply={() => apply(i, x)}
+                  targets={!work && x.target === "pick" && !x.done ? [...projects].sort((a, b) => (b.updatedAt ?? b.created) - (a.updatedAt ?? a.created)).slice(0, 3).map(p => ({ label: `'${p.name.trim() || "이름 없는 작품"}'에 적용`, on: () => apply(i, x, p) })).concat([{ label: "새 도안으로", on: () => apply(i, x, "new") }]) : undefined}
+                  made={!work && x.done === "applied" && x.target !== undefined && x.target !== "pick" ? () => { setChat(c => ({ ...c, open: false })); book.startWizard(); } : undefined} onKeep={() => { chats.setMsg(conv.id, i, { done: "kept" }); if (chat.shape) inputRef.current?.focus(); }} />}
                 <div className="aic-acts aic-ai-acts">
                   <button type="button" onClick={() => copy(`a${i}`, x.text)}>{Ic.copy}<span>{copied === `a${i}` ? "복사했습니다" : "복사"}</span></button>
                   {i === lastAi && i === conv.msgs.length - 1 && <button type="button" disabled={!!busy || chat.off} onClick={() => again(i)}>{Ic.again}<span>다시 답하기</span></button>}
@@ -748,13 +773,23 @@ export function AiPanel({ draft, step: stepProp, onApply, page = false }: { draf
   );
 }
 
-function ProposalCard({ lines, done, shape, onApply, onKeep }: { lines: { k: string; from?: string; to: string }[]; done?: CMsg["done"]; shape?: boolean; onApply: () => void; onKeep: () => void }) {
+/** `targets`: the talk was on no pattern - which one it goes to, asked here (Kim, 12/2); `made`: put on a new pattern -
+ *  the way to it */
+function ProposalCard({ lines, done, shape, onApply, onKeep, targets, made }: { lines: { k: string; from?: string; to: string }[]; done?: CMsg["done"]; shape?: boolean; onApply: () => void; onKeep: () => void;
+  targets?: { label: string; on: () => void }[]; made?: () => void }) {
   return (
     <div className="aic-prop">
       <p className="aic-prop-kick">제안 · 도안에 반영</p>
       <ul>{lines.map((l, i) => <li key={i}>{l.k && <span>{l.k} </span>}{l.from && <><s>{l.from}</s> → </>}<b>{l.to}</b></li>)}</ul>
       <p className="aic-prop-note">코 수는 앱의 공식이 다시 계산합니다.</p>
-      {done ? <p className="aic-prop-done">{done === "applied" ? "✓ 도안에 반영했습니다" : shape ? "이야기를 이어 갑니다" : "그대로 두었습니다"}</p> : shape ? <>
+      {done ? <p className="aic-prop-done">{done === "applied" ? "✓ 도안에 반영했습니다" : shape ? "이야기를 이어 갑니다" : "그대로 두었습니다"}
+        {made && <button type="button" className="aic-prop-go" onClick={made}>도안 만들기로 →</button>}</p> : targets ? <>
+        <p className="aic-prop-ask">어느 도안에 적용하시겠습니까?</p>
+        <div className="aic-prop-btns">
+          {targets.map((t, k) => <button key={t.label} type="button" className={k === targets.length - 1 ? undefined : "is-go"} onClick={t.on}>{t.label}</button>)}
+          <button type="button" onClick={onKeep}>그대로 두겠습니다</button>
+        </div>
+      </> : shape ? <>
         {/* 모양 (Kim): asked, not taken by itself - on to the next step as it is, or more talk first */}
         <p className="aic-prop-ask">이대로 적용하고 다음 단계로 넘어가시겠습니까, 아니면 더 이야기를 나누시겠습니까?</p>
         <div className="aic-prop-btns">

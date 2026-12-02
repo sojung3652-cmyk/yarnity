@@ -436,3 +436,7 @@
 .aic-root.is-phone .aic-drawer .aic-row-title,.aic-root.is-phone .aic-newrow{font-size:13.5px}
 .aic-root.is-phone .aic-newrow{min-height:44px}
 .aic-root.is-phone .aic-prop ul{font-size:13px}
+
+/* the card asks which pattern (Kim, 12/2); the way to a new pattern once it is written */
+.aic-prop-btns button.is-go{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aic-prop-go{margin-left:10px;padding:0;border:0;background:none;font:600 13px "Noto Serif KR",serif;color:#8B6064;cursor:pointer;text-decoration:underline;text-underline-offset:3px}

@@ -132,3 +132,5 @@ html body .tk-card .measure .btn{min-height:42px;padding:6px 22px;border:0;borde
 .tk-patch-fill{width:100%}
 /* the head's labels: plain ivory, as the page titles (Kim, 11/30) */
 html body .tk-head .ps-label>span{box-sizing:border-box;height:auto;min-height:40px;padding:6px 22px;border:0;border-image:none;border-radius:0;background:url(/brand/label_title.webp) center / 100% 100% no-repeat;box-shadow:none;filter:drop-shadow(-1.5px 2.5px 2px rgba(88,62,46,.14))}
+/* (Kim, 12/2) 나의 도안집 at the right end of the title row */
+.tk-head-r .tk-back{order:9;margin:0}

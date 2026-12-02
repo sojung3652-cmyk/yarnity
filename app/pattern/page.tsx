@@ -105,7 +105,7 @@ export function PatternScreen({ example }: { example?: Example } = {}) {
   return (
     <main id="view-pattern" className="ps-main">
       <div className="ps-actions">
-        {/* the way back, top left (Kim): to 나의 도안집 - going back in the history reopened the book a just-made
+        {/* the way back, top right (Kim, 12/2; it was at the left): to 나의 도안집 - going back in the history reopened the book a just-made
             pattern came from, over this page */}
         <span className="ps-back"><ClothLabel side="back" type="button" onClick={() => router.push("/my")}>← 뒤로</ClothLabel></span>
         <div className="ps-btns">

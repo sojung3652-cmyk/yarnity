@@ -33,3 +33,20 @@ describe("a work's rows, everywhere", () => {
     expect(statusOf({ ...(p as object), current: total } as never)).toBe("done");
   });
 });
+
+// 작품 추가 (Kim, 12/2): works not in 나의 도안집, by a name, each with its own count
+describe("added works", () => {
+  it("adds by name, counts it, keeps each count apart, and takes it out", async () => {
+    const { addOwn, dropOwn, setOwnN, EMPTY } = await import("@/lib/counter");
+    let s = addOwn(EMPTY, "  엄마 목도리 ", 1000);
+    expect(s.own).toEqual([{ id: "c" + (1000).toString(36), name: "엄마 목도리", n: 0 }]);
+    expect([s.cur, s.link]).toEqual([s.own[0].id, null]);
+    s = setOwnN(s, 7);
+    s = addOwn(s, "컵 받침", 2000); s = setOwnN(s, 3);
+    expect(s.own.map(o => o.n)).toEqual([7, 3]);
+    expect(addOwn(s, "   ").own.length).toBe(2);
+    s = dropOwn(s, s.cur!);
+    expect([s.own.length, s.cur]).toEqual([1, null]);
+    expect(setOwnN(s, 4).n).toBe(4); // counting on its own
+  });
+});
